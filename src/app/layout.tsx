@@ -1,0 +1,28 @@
+import type { Metadata, Viewport } from "next";
+
+import { siteConfig } from "@/config/site";
+import { manrope, sourceSerif } from "@/lib/fonts";
+import { cn } from "@/lib/utils";
+
+import "./globals.css";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
+  title: {
+    default: siteConfig.name,
+    template: `%s · ${siteConfig.name}`,
+  },
+  description: siteConfig.description,
+};
+
+export const viewport: Viewport = {
+  themeColor: siteConfig.themeColor,
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="en" className={cn(manrope.variable, sourceSerif.variable)}>
+      <body>{children}</body>
+    </html>
+  );
+}

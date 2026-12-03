@@ -1,0 +1,194 @@
+/*
+ * ============================================================================
+ *  Apnaite theme: the single source of truth for the look of the app.
+ * ============================================================================
+ *
+ *  To rebrand, edit only section 1 (PALETTE).
+ *  Every component uses the semantic names in section 2, so a palette change
+ *  reaches the whole app.
+ *
+ *  1. PALETTE    raw colours from the Figma handoff. Edit these.
+ *  2. SEMANTIC   what each colour is FOR (background, text, border ...).
+ *  3. TAILWIND   exposes section 2 as classes: bg-surface, text-foreground ...
+ *
+ *  Rule for components: never write a hex code or a palette name in a
+ *  component. Use the semantic classes (bg-primary, text-muted-foreground,
+ *  border-border ...).
+ */
+
+/* ---------------------------------------------------------------------------
+ * 1. PALETTE: values taken from "Apnaite · Website Design Handoff" (Figma)
+ * ------------------------------------------------------------------------- */
+:root {
+  /* Teal: brand, header, sidebar */
+  --palette-teal-950: #0f2d34; /* header, sidebar, dark sections */
+  --palette-teal-900: #163f47; /* brand: logo, primary buttons, hero */
+  --palette-teal-800: #1f5059; /* hover on dark surfaces */
+  --palette-teal-100: #e3ecea; /* selected rows, tinted tiles */
+
+  /* Lime: accent */
+  --palette-lime-500: #b8d465; /* CTA on dark, highlight word, progress */
+  --palette-lime-400: #c7de86; /* hover for lime */
+  --palette-lime-100: #eef4d8; /* badges ("Accepting RSVPs") */
+  --palette-lime-800: #596a23; /* lime as readable text on light */
+
+  /* Cream and neutrals */
+  --palette-cream-50: #fdfdf6;
+  --palette-cream-100: #f5f5e7; /* page background */
+  --palette-white: #ffffff; /* cards */
+  --palette-ink-900: #202d2a; /* body text */
+  --palette-ink-600: #4f504e; /* secondary text */
+  --palette-stone-200: #dee4d4; /* borders, dividers */
+  --palette-stone-500: #7a7c74; /* input borders, strong dividers */
+
+  /* Status */
+  --palette-green-700: #2f6b4f;
+  --palette-green-100: #e1efe6;
+  --palette-amber-700: #8c6418;
+  --palette-amber-100: #f6ecd6;
+  --palette-red-700: #a8322d;
+  --palette-red-100: #f6e1df;
+}
+
+/* ---------------------------------------------------------------------------
+ * 2. SEMANTIC TOKENS: what each colour is used for.
+ *    "-foreground" means the text/icon colour that sits on that surface.
+ *    ".scope-default" re-applies these inside a dark area (e.g. a white card
+ *    placed on the dark hero).
+ * ------------------------------------------------------------------------- */
+:root,
+.scope-default {
+  /* Page and surfaces */
+  --background: var(--palette-cream-100);
+  --foreground: var(--palette-ink-900);
+
+  --surface: var(--palette-white); /* cards, panels, inputs */
+  --surface-foreground: var(--palette-ink-900);
+
+  --surface-subtle: var(--palette-cream-50); /* nested areas inside cards */
+
+  --inverse: var(--palette-teal-950); /* header, sidebar, hero, footer */
+  --inverse-foreground: var(--palette-cream-100);
+  --inverse-muted: color-mix(in oklab, var(--palette-cream-100) 70%, transparent);
+  --inverse-hover: var(--palette-teal-800);
+
+  /* Text */
+  --muted-foreground: var(--palette-ink-600);
+
+  /* Brand actions */
+  --primary: var(--palette-teal-900);
+  --primary-hover: var(--palette-teal-950);
+  --primary-foreground: var(--palette-cream-100);
+  --primary-subtle: var(--palette-teal-100);
+
+  --accent: var(--palette-lime-500);
+  --accent-hover: var(--palette-lime-400);
+  --accent-foreground: var(--palette-teal-950);
+  --accent-subtle: var(--palette-lime-100);
+  --accent-text: var(--palette-lime-800); /* accent used as text on light */
+
+  /* Lines and focus */
+  --border: var(--palette-stone-200);
+  --border-strong: var(--palette-stone-500);
+  --input: var(--palette-stone-500);
+  --ring: var(--palette-teal-900);
+
+  /* Status */
+  --success: var(--palette-green-700);
+  --success-subtle: var(--palette-green-100);
+  --warning: var(--palette-amber-700);
+  --warning-subtle: var(--palette-amber-100);
+  --danger: var(--palette-red-700);
+  --danger-subtle: var(--palette-red-100);
+
+  /* Highlighted word in headings, eyebrow labels */
+  --highlight: var(--palette-lime-800);
+}
+
+.scope-default {
+  color: var(--foreground);
+}
+
+/* ---------------------------------------------------------------------------
+ * 2b. DARK AREAS: inside the dark header, hero, sidebar and dark cards.
+ *     Components add the class "scope-inverse"; everything inside then
+ *     picks readable colours automatically.
+ * ------------------------------------------------------------------------- */
+.scope-inverse {
+  --foreground: var(--palette-cream-100);
+  --muted-foreground: color-mix(in oklab, var(--palette-cream-100) 72%, transparent);
+  --surface: var(--palette-teal-900);
+  --surface-foreground: var(--palette-cream-100);
+  --surface-subtle: var(--palette-teal-800);
+  --border: color-mix(in oklab, var(--palette-cream-100) 16%, transparent);
+  --border-strong: color-mix(in oklab, var(--palette-cream-100) 32%, transparent);
+  --input: color-mix(in oklab, var(--palette-cream-100) 32%, transparent);
+  --ring: var(--palette-lime-500);
+  --highlight: var(--palette-lime-500);
+  --accent-text: var(--palette-lime-500);
+  --primary-subtle: var(--palette-teal-800);
+  color: var(--foreground);
+}
+
+/* ---------------------------------------------------------------------------
+ * 3. TAILWIND MAPPING: turns the tokens above into utility classes.
+ *    Default Tailwind colours (red-500, blue-600 ...) are switched off on
+ *    purpose, so every colour has to come from this theme.
+ * ------------------------------------------------------------------------- */
+@theme inline {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-foreground: var(--surface-foreground);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-inverse: var(--inverse);
+  --color-inverse-foreground: var(--inverse-foreground);
+  --color-inverse-muted: var(--inverse-muted);
+  --color-inverse-hover: var(--inverse-hover);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-subtle: var(--primary-subtle);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-accent-text: var(--accent-text);
+
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-danger: var(--danger);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-highlight: var(--highlight);
+
+  /* Fonts (files are loaded in src/lib/fonts.ts) */
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), ui-serif, Georgia, serif;
+
+  /* Corners */
+  --radius-sm: 0.375rem; /* 6px: badges, small chips */
+  --radius-md: 0.625rem; /* 10px: buttons, inputs */
+  --radius-lg: 1rem; /* 16px: cards */
+  --radius-xl: 1.5rem; /* 24px: hero media, large panels */
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px rgb(15 45 52 / 0.06), 0 1px 1px rgb(15 45 52 / 0.04);
+  --shadow-popover: 0 8px 24px rgb(15 45 52 / 0.12), 0 2px 6px rgb(15 45 52 / 0.08);
+
+  /* Layout: 1120px desktop frame from Figma */
+  --container-page: 70rem;
+}

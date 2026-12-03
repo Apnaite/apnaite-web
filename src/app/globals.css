@@ -1,0 +1,39 @@
+@import "tailwindcss";
+@import "../styles/theme.css";
+
+/*
+ * Base styles only. Colours come from src/styles/theme.css; don't add any here.
+ */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    min-height: 100dvh;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-serif font-medium tracking-tight text-balance;
+  }
+
+  p {
+    @apply text-pretty;
+  }
+
+  ::selection {
+    @apply bg-accent text-accent-foreground;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+@utility container-page {
+  @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8;
+}
