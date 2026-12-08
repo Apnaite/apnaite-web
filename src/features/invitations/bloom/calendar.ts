@@ -61,7 +61,7 @@ function foldLine(line: string) {
 
 export function weddingCalendar(
   invitation: BloomInvitation,
-  timing?: { time: string; durationMinutes: number },
+  timing?: { time: string; durationMinutes: number; title?: string; location?: string },
 ) {
   const date = new Date(`${invitation.weddingDate}T00:00:00Z`);
   const nextDay = new Date(date.getTime() + 86_400_000).toISOString().slice(0, 10);
@@ -81,14 +81,15 @@ export function weddingCalendar(
     `DTSTAMP:${stamp}`,
     eventStart ? `DTSTART:${asTimestamp(eventStart)}` : `DTSTART;VALUE=DATE:${day}`,
     eventEnd ? `DTEND:${asTimestamp(eventEnd)}` : `DTEND;VALUE=DATE:${nextDay.replaceAll("-", "")}`,
-    `SUMMARY:${calendarText(`${invitation.names.join(" & ")}’s wedding`)}`,
-    `LOCATION:${calendarText(`${invitation.venue}, ${invitation.address}`)}`,
+    `SUMMARY:${calendarText(timing?.title ?? `${invitation.names.join(" & ")}’s wedding`)}`,
+    `LOCATION:${calendarText(timing?.location ?? `${invitation.venue}, ${invitation.address}`)}`,
     ...(timing
       ? [
           "BEGIN:VALARM",
           "TRIGGER:-P1D",
           "ACTION:DISPLAY",
-          "DESCRIPTION:Wedding tomorrow",
+          "DESCRIPTION:" +
+            calendarText(timing.title ? timing.title + " tomorrow" : "Wedding tomorrow"),
           "END:VALARM",
         ]
       : []),

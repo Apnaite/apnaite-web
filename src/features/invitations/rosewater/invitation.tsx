@@ -1,44 +1,48 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
 
-import { bloomDesign, decodeBloomInvitation } from "../bloom/content";
+import { bloomDesign } from "../bloom/content";
+import { useInvitationDetails } from "../components/use-invitation-details";
 import { RosewaterCelebrations, RosewaterGallery } from "./celebrations";
 import { rosewaterDesign, rosewaterSample } from "./content";
 import { RosewaterCover, RosewaterFamily } from "./cover";
 import { RosewaterPhotos, RosewaterVenue, RosewaterWishes } from "./guest-chapters";
 import styles from "./invitation.module.css";
 
-function subscribeToFragment(callback: () => void) {
-  window.addEventListener("hashchange", callback);
-  return () => window.removeEventListener("hashchange", callback);
-}
-
-function readFragment() {
-  const prefix = "#details=";
-  return window.location.hash.startsWith(prefix) ? window.location.hash.slice(prefix.length) : null;
-}
-
-function noFragment() {
-  return null;
-}
-
 export function RosewaterInvitation() {
-  const fragment = useSyncExternalStore(subscribeToFragment, readFragment, noFragment);
-  const isSample = fragment === null;
-  const invite = isSample ? rosewaterSample : decodeBloomInvitation(fragment);
+  const {
+    payload,
+    pending,
+    unsupported,
+    invitation: invite,
+    isSample,
+  } = useInvitationDetails(rosewaterSample);
   const baseArt = rosewaterDesign.images;
 
   if (!invite) {
     return (
       <main className={styles.invitation}>
         <section className={styles.incomplete}>
-          <h1>This invitation link is incomplete.</h1>
-          <p>Ask the host to send the full invitation link.</p>
-          <a className={styles.action} href={rosewaterDesign.guest}>
-            Open sample invitation
-          </a>
+          {pending ? (
+            <p role="status">Opening your invitation…</p>
+          ) : (
+            <>
+              <h1>
+                {unsupported
+                  ? "This invitation needs a newer browser."
+                  : "This invitation link is incomplete."}
+              </h1>
+              <p>
+                {unsupported
+                  ? "Open the same link in an updated browser."
+                  : "Ask the host to send the full invitation link."}
+              </p>
+              <a className={styles.action} href={rosewaterDesign.guest}>
+                Open sample invitation
+              </a>
+            </>
+          )}
         </section>
       </main>
     );
@@ -56,7 +60,7 @@ export function RosewaterInvitation() {
           </Link>
         </header>
       )}
-      <div key={fragment ?? "sample"} className={styles.folio}>
+      <div key={payload ?? "sample"} className={styles.folio}>
         <RosewaterCover invite={invite} baseArt={baseArt} />
         <RosewaterFamily invite={invite} baseArt={baseArt} isSample={isSample} />
         <RosewaterCelebrations invite={invite} baseArt={baseArt} />

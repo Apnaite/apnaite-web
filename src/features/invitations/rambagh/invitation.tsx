@@ -1,9 +1,9 @@
 "use client";
 
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
 
-import { decodeBloomInvitation } from "../bloom/content";
+import { useInvitationDetails } from "../components/use-invitation-details";
 
 import { RambaghCelebrations, RambaghGallery } from "./celebrations";
 import { rambaghDesign, rambaghSample } from "./content";
@@ -11,29 +11,37 @@ import { RambaghPhotos, RambaghVenue, RambaghWishes } from "./guest-chapters";
 import { RambaghFamily, RambaghOpening } from "./opening";
 import styles from "./invitation.module.css";
 
-function subscribe(callback: () => void) {
-  window.addEventListener("hashchange", callback);
-  return () => window.removeEventListener("hashchange", callback);
-}
-
-function readDetails() {
-  const prefix = "#details=";
-  return window.location.hash.startsWith(prefix) ? window.location.hash.slice(prefix.length) : null;
-}
-
 export function RambaghInvitation() {
-  const payload = useSyncExternalStore(subscribe, readDetails, () => null);
-  const isSample = payload === null;
-  const invite = isSample ? rambaghSample : decodeBloomInvitation(payload);
+  const {
+    payload,
+    pending,
+    unsupported,
+    invitation: invite,
+    isSample,
+  } = useInvitationDetails(rambaghSample);
   const baseArt = rambaghDesign.images;
 
   if (!invite) {
     return (
       <main className={styles.invitation}>
         <section className={styles.invalid}>
-          <h1>This invitation link is incomplete.</h1>
-          <p>Ask the hosts for the full link.</p>
-          <a href={rambaghDesign.guest}>Open sample invitation</a>
+          {pending ? (
+            <p role="status">Opening your invitation…</p>
+          ) : (
+            <>
+              <h1>
+                {unsupported
+                  ? "This invitation needs a newer browser."
+                  : "This invitation link is incomplete."}
+              </h1>
+              <p>
+                {unsupported
+                  ? "Open the same link in an updated browser."
+                  : "Ask the hosts for the full link."}
+              </p>
+              <a href={rambaghDesign.guest}>Open sample invitation</a>
+            </>
+          )}
         </section>
       </main>
     );
@@ -41,6 +49,16 @@ export function RambaghInvitation() {
 
   return (
     <main className={styles.invitation}>
+      {isSample && (
+        <header className={styles.sampleHeader}>
+          <Link href="/" className={styles.sampleBrand}>
+            Apnaite
+          </Link>
+          <Link href={rambaghDesign.editor} className={styles.sampleAction}>
+            Use this design <ArrowUpRight size={14} aria-hidden />
+          </Link>
+        </header>
+      )}
       <div key={payload ?? "sample"} className={styles.content}>
         <RambaghOpening invite={invite} baseArt={baseArt} />
         <RambaghFamily invite={invite} baseArt={baseArt} />

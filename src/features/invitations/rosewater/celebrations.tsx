@@ -285,7 +285,7 @@ export function RosewaterCelebrations({
             <h3 id={detailTitleId}>{event.title}</h3>
             <p className={styles.detailTime}>
               <time dateTime={event.time}>{displayTime(event.time)}</time>
-              {invite.venue ? <span>{invite.venue}</span> : null}
+              <span>{[event.location, invite.venue].filter(Boolean).join(" · ")}</span>
             </p>
             {event.description ? (
               <p className={styles.eventDescription}>{event.description}</p>

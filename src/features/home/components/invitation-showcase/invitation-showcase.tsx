@@ -37,7 +37,7 @@ export function InvitationShowcase() {
             {invitationShowcase.description}
           </Text>
         </header>
-        <TemplateGrid templates={invitationTemplates} />
+        <TemplateGrid templates={invitationTemplates} scrollPreviewId="sheesh-mahal" />
       </Container>
     </Section>
   );

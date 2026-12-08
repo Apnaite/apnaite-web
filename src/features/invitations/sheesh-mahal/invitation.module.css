@@ -1,0 +1,278 @@
+@font-face {
+  font-family: "Sheesh Corinthia";
+  src: url("/fonts/sheesh-mahal/corinthia.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Sheesh Cormorant";
+  src: url("/fonts/rambagh-palace/cormorant-garamond.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Sheesh Cormorant";
+  src: url("/fonts/rambagh-palace/cormorant-garamond-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+.page,
+.message {
+  --sheesh-ink: #f3eadb;
+  --sheesh-gold: #e4c680;
+  --sheesh-muted: #d4c6d1;
+  --sheesh-script: "Sheesh Corinthia", "Apple Chancery", cursive;
+  --sheesh-serif: "Sheesh Cormorant", var(--font-source-serif, Georgia), serif;
+  min-height: 100dvh;
+  background: #16101b;
+  color: var(--sheesh-ink);
+  font-family: var(--sheesh-serif);
+}
+
+.invitation {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 580px);
+  margin-inline: auto;
+  background:
+    radial-gradient(ellipse at 70% 25%, #33265455, transparent 50%),
+    url("/images/invitation-templates/sheesh-mahal/paper.jpg") repeat,
+    #1b142e;
+}
+
+.toolbar {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px 28px;
+  background: linear-gradient(180deg, #100d1ad9, transparent);
+  font: 650 0.76rem / 1.2 var(--font-manrope, sans-serif);
+}
+
+.toolbar a {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 5px;
+  padding-inline: 11px;
+  border: 1px solid #ebd7b35c;
+  border-radius: 999px;
+  background: #18121fbe;
+  color: var(--sheesh-ink);
+}
+
+.toolbar a:last-child {
+  border-color: #d5b571a8;
+  color: #f2daa0;
+}
+
+.opening {
+  position: relative;
+  display: grid;
+  height: min(100svh, 1000px);
+  min-height: 540px;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  background: #14141d;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.greeting,
+.names {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  width: min(70%, 365px);
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+}
+
+.greeting {
+  top: 10.6%;
+  color: #f9eee0;
+  text-shadow: 0 2px 3px #000;
+}
+
+.greeting p {
+  color: var(--sheesh-gold);
+  font: 400 clamp(1.85rem, 7.8vw, 2.9rem) / 0.95 var(--sheesh-script);
+}
+
+.greeting span,
+.place {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.87rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.names {
+  top: 48.8%;
+  opacity: 0;
+  transform: translate(-50%, -46%);
+  color: #f8ecd4;
+  text-shadow: 0 2px 8px #08050b;
+}
+
+.opening[data-lit="true"] .names {
+  animation: names-in 1.05s cubic-bezier(0.22, 0.8, 0.26, 1) both;
+}
+
+@keyframes names-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -42%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+.names > p:first-child {
+  margin: 0 0 4px;
+  font-size: 0.94rem;
+  line-height: 1.15;
+}
+
+.names h1 {
+  display: grid;
+  justify-items: center;
+  margin: 7px 0 3px;
+  font: 400 clamp(2.45rem, 9vw, 3.75rem) / 0.83 var(--sheesh-script);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.names h1 span {
+  max-width: 100%;
+}
+
+.names h1 em {
+  margin-block: 4px 6px;
+  font: 400 clamp(1.25rem, 4vw, 1.8rem) / 1 var(--sheesh-script);
+}
+
+.divider {
+  width: 102px;
+  height: auto;
+  margin: 10px auto 0;
+}
+
+.names .place {
+  margin-top: 4px;
+  color: #f4e6ce;
+  font-size: 0.69rem;
+  font-weight: 650;
+}
+
+.scroll,
+.motion {
+  position: absolute;
+  z-index: 2;
+  color: var(--sheesh-ink);
+  cursor: pointer;
+}
+
+.lightHint {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  bottom: 5.4%;
+  color: var(--sheesh-ink);
+  text-align: center;
+  font: italic 1.24rem / 1.25 var(--sheesh-serif);
+  text-shadow: 0 1px 5px #000;
+  pointer-events: none;
+}
+
+.scroll {
+  bottom: 7px;
+  left: 50%;
+  display: grid;
+  min-height: 45px;
+  justify-items: center;
+  gap: 2px;
+  padding: 5px 15px;
+  transform: translateX(-50%);
+  color: #efcf91;
+  font: 400 1.68rem / 1 var(--sheesh-script);
+  text-shadow: 0 1px 5px #100913;
+}
+
+.motion {
+  right: 14px;
+  bottom: 46px;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid #efda9a;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f7e8bb, #b38943);
+  color: #3e260c;
+}
+
+.page :is(button, a):focus-visible {
+  outline: 2px solid #f4d38d;
+  outline-offset: 3px;
+}
+
+.message {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 25px;
+  text-align: center;
+}
+
+.message h1 {
+  font-size: 1.9rem;
+}
+
+.message a {
+  color: var(--sheesh-gold);
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .toolbar + .opening .greeting {
+    top: 13%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opening[data-lit="true"] .names {
+    animation: none;
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+
+  video.scene {
+    visibility: hidden;
+  }
+}

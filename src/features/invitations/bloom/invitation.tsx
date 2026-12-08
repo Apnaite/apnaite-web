@@ -11,33 +11,14 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState } from "react";
 
+import { useInvitationDetails } from "../components/use-invitation-details";
 import { useInvitationReveal } from "../components/use-invitation-reveal";
 
 import { scheduleDay, scheduleTime, weddingCalendar, weddingDateLabel } from "./calendar";
-import {
-  bloomDesign,
-  bloomIllustrations,
-  bloomSample,
-  decodeBloomInvitation,
-  type BloomInvitation,
-} from "./content";
+import { bloomDesign, bloomIllustrations, bloomSample, type BloomInvitation } from "./content";
 import styles from "./bloom.module.css";
-
-function subscribeToInvite(callback: () => void) {
-  window.addEventListener("hashchange", callback);
-  return () => window.removeEventListener("hashchange", callback);
-}
-
-function getPayload() {
-  const prefix = "#details=";
-  return window.location.hash.startsWith(prefix) ? window.location.hash.slice(prefix.length) : null;
-}
-
-function getServerPayload() {
-  return null;
-}
 
 function firstInitial(name: string) {
   const segment = new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(name);
@@ -247,10 +228,47 @@ function GuestReply({ invitation, isSample }: { invitation: BloomInvitation; isS
 }
 
 export function BloomInvitationPage() {
-  const payload = useSyncExternalStore(subscribeToInvite, getPayload, getServerPayload);
-  const personalized = payload ? decodeBloomInvitation(payload) : null;
-  const invitation = personalized ?? bloomSample;
-  const isSample = payload === null;
+  const { payload, pending, unsupported, invitation, isSample } = useInvitationDetails(bloomSample);
+  if (!invitation) {
+    return (
+      <main className={styles.invitation}>
+        <section className={`${styles.chapter} ${styles.chapterDark}`}>
+          {pending ? (
+            <p role="status">Opening your invitation…</p>
+          ) : (
+            <>
+              <h1 className={styles.chapterHeading}>
+                {unsupported
+                  ? "This invitation needs a newer browser."
+                  : "This invitation link is incomplete."}
+              </h1>
+              <p className={styles.intro}>
+                {unsupported
+                  ? "Open the same link in an updated browser."
+                  : "Ask your host for the full link, or open the sample invitation."}
+              </p>
+              <div className={styles.actions}>
+                <a href={bloomDesign.guest} className={styles.buttonQuiet}>
+                  Open the sample
+                </a>
+              </div>
+            </>
+          )}
+        </section>
+      </main>
+    );
+  }
+
+  return <BloomInvitation key={payload ?? "sample"} invitation={invitation} isSample={isSample} />;
+}
+
+function BloomInvitation({
+  invitation,
+  isSample,
+}: {
+  invitation: BloomInvitation;
+  isSample: boolean;
+}) {
   const { open: isOpen, openFromTap, stage, title: namesHeading } = useInvitationReveal();
   const schedule = useRef<HTMLElement>(null);
   const [first, second] = invitation.names;
@@ -263,24 +281,6 @@ export function BloomInvitationPage() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     schedule.current?.scrollIntoView({ behavior: reduce ? "instant" : "smooth" });
     schedule.current?.focus({ preventScroll: true });
-  }
-
-  if (!isSample && !personalized) {
-    return (
-      <main className={styles.invitation}>
-        <section className={`${styles.chapter} ${styles.chapterDark}`}>
-          <h1 className={styles.chapterHeading}>This invitation link is incomplete.</h1>
-          <p className={styles.intro}>
-            Ask your host for the full link, or open the sample invitation.
-          </p>
-          <div className={styles.actions}>
-            <a href={bloomDesign.guest} className={styles.buttonQuiet}>
-              Open the sample
-            </a>
-          </div>
-        </section>
-      </main>
-    );
   }
 
   return (
@@ -391,6 +391,7 @@ export function BloomInvitationPage() {
                 </time>
                 <div className={styles.eventText}>
                   <h3>{event.title}</h3>
+                  {event.location && <p>{event.location}</p>}
                   {event.description && <p>{event.description}</p>}
                   {event.outfit && (
                     <p className={styles.outfit}>
@@ -445,7 +446,7 @@ export function BloomInvitationPage() {
               ? "Try the reply guests can send to their hosts."
               : "Let us know which celebrations you’ll join and send a note for the couple."}
           </p>
-          <GuestReply key={payload ?? "sample"} invitation={invitation} isSample={isSample} />
+          <GuestReply invitation={invitation} isSample={isSample} />
         </section>
       </div>
       <footer className={styles.signoff}>

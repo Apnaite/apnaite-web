@@ -1,6 +1,6 @@
 "use client";
 
-import { Play, Square } from "lucide-react";
+import { ArrowUpRight, Play, Square } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
@@ -11,7 +11,7 @@ import styles from "./template-grid.module.css";
 type PreviewId = InvitationTemplate["id"];
 type Playback = {
   element: HTMLVideoElement;
-  mode: "hover" | "manual";
+  mode: "hover" | "manual" | "scroll";
 };
 
 function release(element: HTMLVideoElement) {
@@ -20,9 +20,16 @@ function release(element: HTMLVideoElement) {
   element.load();
 }
 
-export function TemplateGrid({ templates }: { templates: readonly InvitationTemplate[] }) {
+export function TemplateGrid({
+  templates,
+  scrollPreviewId,
+}: {
+  templates: readonly InvitationTemplate[];
+  scrollPreviewId?: PreviewId;
+}) {
   const grid = useRef<HTMLUListElement>(null);
   const playback = useRef<Playback | null>(null);
+  const scrolledPreview = useRef<PreviewId | null>(null);
   const [requested, setRequested] = useState<PreviewId | null>(null);
   const [playing, setPlaying] = useState<PreviewId | null>(null);
   const [status, setStatus] = useState("");
@@ -35,6 +42,28 @@ export function TemplateGrid({ templates }: { templates: readonly InvitationTemp
     setRequested(null);
     setPlaying(null);
   }, []);
+
+  const begin = useCallback(
+    (template: InvitationTemplate, element: HTMLVideoElement, mode: Playback["mode"]) => {
+      if (document.hidden || playback.current?.element === element) return;
+      if (template.id === scrollPreviewId) scrolledPreview.current = template.id;
+      stop();
+      setStatus("");
+
+      const next: Playback = { element, mode };
+      playback.current = next;
+      setRequested(template.id);
+      // Load only when the preview is requested, including muted inline playback on scroll.
+      element.src = template.video;
+      element.muted = true;
+      void element.play().catch(() => {
+        if (playback.current !== next) return;
+        stop(element);
+        if (mode === "manual") setStatus(`The walkthrough for ${template.title} could not play.`);
+      });
+    },
+    [scrollPreviewId, stop],
+  );
 
   useEffect(() => {
     const list = grid.current;
@@ -55,7 +84,7 @@ export function TemplateGrid({ templates }: { templates: readonly InvitationTemp
       if (document.hidden) stop();
     };
     const onMotionPreference = () => {
-      if (reduced.matches && playback.current?.mode === "hover") stop();
+      if (reduced.matches && playback.current?.mode !== "manual") stop();
     };
 
     const onPageHide = () => stop();
@@ -75,23 +104,37 @@ export function TemplateGrid({ templates }: { templates: readonly InvitationTemp
     };
   }, [stop, templates]);
 
-  function begin(template: InvitationTemplate, element: HTMLVideoElement, mode: Playback["mode"]) {
-    if (document.hidden || playback.current?.element === element) return;
-    stop();
-    setStatus("");
+  useEffect(() => {
+    if (!scrollPreviewId || scrolledPreview.current === scrollPreviewId) return;
+    const template = templates.find((item) => item.id === scrollPreviewId);
+    const element = grid.current?.querySelector<HTMLVideoElement>("video[data-scroll-preview]");
+    if (!template || !element) return;
 
-    const next: Playback = { element, mode };
-    playback.current = next;
-    setRequested(template.id);
-    // Assign the source and attempt playback inside the interaction so mobile can allow it.
-    element.src = template.video;
-    element.muted = true;
-    void element.play().catch(() => {
-      if (playback.current !== next) return;
-      stop(element);
-      if (mode === "manual") setStatus(`The walkthrough for ${template.title} could not play.`);
-    });
-  }
+    const compact = window.matchMedia("(max-width: 42rem), (hover: none) and (pointer: coarse)");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let previous = Math.max(0, window.scrollY);
+
+    function onScroll() {
+      const current = Math.max(0, window.scrollY);
+      const down = current > previous;
+      previous = current;
+      if (!down || !compact.matches || reduced.matches || document.hidden) return;
+      if (!element || !template || playback.current || scrolledPreview.current === template.id)
+        return;
+
+      // A compact viewport need only show half of the space the poster could occupy.
+      const { top, bottom, height } = element.getBoundingClientRect();
+      const viewport = window.innerHeight;
+      const exposed = Math.min(bottom, viewport) - Math.max(top, 0);
+      if (exposed <= 0 || exposed < Math.min(height, viewport) * 0.55) return;
+
+      window.removeEventListener("scroll", onScroll);
+      begin(template, element, "scroll");
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [begin, scrollPreviewId, templates]);
 
   return (
     <>
@@ -100,6 +143,7 @@ export function TemplateGrid({ templates }: { templates: readonly InvitationTemp
           <TemplateCard
             key={template.id}
             template={template}
+            scrollPreview={template.id === scrollPreviewId}
             requested={requested === template.id}
             playing={playing === template.id}
             begin={begin}
@@ -125,6 +169,7 @@ export function TemplateGrid({ templates }: { templates: readonly InvitationTemp
 
 function TemplateCard({
   template,
+  scrollPreview,
   requested,
   playing,
   begin,
@@ -133,6 +178,7 @@ function TemplateCard({
   onFailure,
 }: {
   template: InvitationTemplate;
+  scrollPreview: boolean;
   requested: boolean;
   playing: boolean;
   begin: (template: InvitationTemplate, element: HTMLVideoElement, mode: Playback["mode"]) => void;
@@ -186,7 +232,7 @@ function TemplateCard({
             src={template.poster}
             alt=""
             fill
-            sizes="(min-width: 62rem) 22rem, (min-width: 42rem) 44vw, 90vw"
+            sizes="(min-width: 76rem) 18rem, (min-width: 52rem) 23rem, (min-width: 42rem) 44vw, 90vw"
             className={styles.poster}
           />
           <video
@@ -196,6 +242,7 @@ function TemplateCard({
             preload="none"
             aria-hidden
             className={styles.video}
+            data-scroll-preview={scrollPreview || undefined}
             data-playing={playing ? "true" : undefined}
             onPlaying={(event) => onPlaying(event.currentTarget)}
             onEnded={stopCurrent}
@@ -204,15 +251,24 @@ function TemplateCard({
         </span>
         <span className={styles.title}>{template.title}</span>
       </Link>
-      <button
-        type="button"
-        className={styles.control}
-        aria-label={`${requested ? "Stop" : "Play"} ${template.title} walkthrough`}
-        onClick={togglePlayback}
-      >
-        {requested ? <Square size={15} aria-hidden /> : <Play size={16} aria-hidden />}
-        <span>{requested ? "Stop video" : "Play video"}</span>
-      </button>
+      <div className={styles.actions}>
+        <Link
+          href={template.editor}
+          className={styles.create}
+          aria-label={`Use this design: ${template.title}`}
+        >
+          Use this design <ArrowUpRight size={15} aria-hidden />
+        </Link>
+        <button
+          type="button"
+          className={styles.control}
+          aria-label={`${requested ? "Stop" : "Play"} ${template.title} walkthrough`}
+          onClick={togglePlayback}
+        >
+          {requested ? <Square size={15} aria-hidden /> : <Play size={16} aria-hidden />}
+          <span>{requested ? "Stop video" : "Play video"}</span>
+        </button>
+      </div>
     </li>
   );
 }

@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 
 const revealDistance = 24;
 
-export function useInvitationReveal() {
+type ScrollReveal = (stage: HTMLElement, position: number) => void;
+
+export function useInvitationReveal(onScrollReveal?: ScrollReveal) {
   const [openedBy, setOpenedBy] = useState<"tap" | "scroll" | null>(null);
   const stage = useRef<HTMLElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
@@ -28,6 +30,7 @@ export function useInvitationReveal() {
       if (position < revealAt || (start >= revealAt && bottom < viewport * 0.2)) return;
 
       window.removeEventListener("scroll", onScroll);
+      onScrollReveal?.(stage.current, position);
       setOpenedBy((current) => current ?? "scroll");
     }
 
@@ -41,7 +44,7 @@ export function useInvitationReveal() {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
     };
-  }, [openedBy]);
+  }, [onScrollReveal, openedBy]);
 
   useEffect(() => {
     if (openedBy === "tap") title.current?.focus({ preventScroll: true });

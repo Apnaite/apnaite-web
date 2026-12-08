@@ -68,8 +68,6 @@ export const bloomSample: BloomInvitation = {
   ],
 };
 
-const MAX_PAYLOAD_LENGTH = 10_000;
-
 function cleanText(value: unknown, max: number) {
   if (typeof value !== "string" || value.length > max) return null;
   return value.trim();
@@ -194,26 +192,6 @@ export function validateBloomInvitation(value: unknown): BloomInvitation | null 
     family,
     events,
   };
-}
-
-export function encodeBloomInvitation(invitation: BloomInvitation) {
-  const bytes = new TextEncoder().encode(JSON.stringify({ v: 1, invitation }));
-  return btoa(String.fromCharCode(...bytes))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replace(/=+$/, "");
-}
-
-export function decodeBloomInvitation(payload: string): BloomInvitation | null {
-  if (payload.length > MAX_PAYLOAD_LENGTH || !/^[A-Za-z0-9_-]+$/.test(payload)) return null;
-  try {
-    const binary = atob(payload.replaceAll("-", "+").replaceAll("_", "/"));
-    const bytes = Uint8Array.from(binary, (byte) => byte.charCodeAt(0));
-    const parsed = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
-    return parsed?.v === 1 ? validateBloomInvitation(parsed.invitation) : null;
-  } catch {
-    return null;
-  }
 }
 
 export const bloomIllustrations = [
