@@ -15,12 +15,6 @@
     min-height: 100dvh;
   }
 
-  h1,
-  h2,
-  h3 {
-    @apply font-serif font-medium tracking-tight text-balance;
-  }
-
   p {
     @apply text-pretty;
   }
@@ -35,5 +29,7 @@
 }
 
 @utility container-page {
-  @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8;
+  /* 1240px max, with side gutters that grow from 20px (phones) to 64px (desktop) */
+  width: min(var(--container-page), calc(100% - clamp(2.5rem, 9vw, 8rem)));
+  margin-inline: auto;
 }

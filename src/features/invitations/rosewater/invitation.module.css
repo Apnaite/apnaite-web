@@ -1,0 +1,128 @@
+.invitation {
+  --font-rosewater-display: var(--font-source-serif), Georgia, serif;
+  --rose-ink: #3f2630;
+  --rose-wine: #743746;
+  --rose-paper: #fff7e8;
+  --rose-rule: #a2606440;
+
+  min-block-size: 100svh;
+  padding-inline: clamp(0.85rem, 3.6vw, 2.5rem);
+  overflow: clip;
+  background:
+    radial-gradient(ellipse at 5% 3%, #f7e0d8 0, transparent 37rem),
+    radial-gradient(ellipse at 100% 38%, #f3d5d1 0, transparent 39rem), #f4e5d5;
+  color: var(--rose-ink);
+}
+
+.invitation :where(a, button, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--rose-wine);
+  outline-offset: 4px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  max-inline-size: 72rem;
+  min-block-size: 4.6rem;
+  margin: auto;
+  padding-block: 0.5rem;
+}
+
+.brand {
+  color: var(--rose-ink);
+  font-family: var(--font-rosewater-display);
+  font-size: clamp(1.2rem, 3vw, 1.48rem);
+  font-weight: 630;
+  letter-spacing: -0.05em;
+  text-decoration: none;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-block-size: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid #793c4e50;
+  border-radius: 0.25rem;
+  background: #fff8ebd9;
+  color: #5d2636;
+  font-size: 0.81rem;
+  font-weight: 760;
+  text-decoration: none;
+}
+
+.action:hover {
+  border-color: #8b4955;
+  background: #fffbf1;
+}
+
+.folio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.8rem, 6.5vw, 4.8rem);
+  max-inline-size: 66rem;
+  margin-inline: auto;
+  padding-block: clamp(0.35rem, 1.3vw, 1.1rem) clamp(2rem, 6vw, 4rem);
+}
+
+.header + .folio {
+  padding-block-start: clamp(0.35rem, 1.3vw, 1.1rem);
+}
+
+.footer {
+  max-inline-size: 38rem;
+  margin-inline: auto;
+  padding: 2.8rem 0.5rem 3.8rem;
+  border-block-start: 1px solid #78363444;
+  text-align: center;
+}
+
+.salutation {
+  color: #6a3941;
+  font-family: var(--font-rosewater-display);
+  font-size: 1.1rem;
+  font-style: italic;
+}
+
+.names,
+.incomplete h1 {
+  margin-block: 0.1em 0.35em;
+  color: var(--rose-ink);
+  font-family: var(--font-rosewater-display);
+  font-size: clamp(2.2rem, 6.8vw, 4.5rem);
+  font-weight: 450;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem 1.1rem;
+}
+
+.actions a:not(.action),
+.footer > a {
+  display: inline-grid;
+  min-block-size: 44px;
+  align-items: center;
+  color: #743746;
+  font-size: 0.82rem;
+  text-underline-offset: 0.22em;
+}
+
+.incomplete {
+  display: grid;
+  min-block-size: 80svh;
+  align-content: center;
+  justify-items: center;
+  gap: 0.65rem;
+  text-align: center;
+}

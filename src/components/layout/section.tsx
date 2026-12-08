@@ -4,21 +4,28 @@ import type { ElementType } from "react";
 import type { PolymorphicProps } from "@/lib/polymorphic";
 import { cn } from "@/lib/utils";
 
-const sectionVariants = cva("w-full", {
+const sectionVariants = cva("w-full scroll-mt-[88px]", {
   variants: {
     tone: {
       default: "bg-background text-foreground",
+      /** Lighter cream band ("How it works", "Good to know"). */
+      subtle: "bg-surface-subtle text-foreground",
+      /** Soft green band ("See it in action"). */
+      tint: "bg-tint text-foreground",
       surface: "bg-surface text-surface-foreground",
+      /** Brand teal: hero, closing call to action. */
+      brand: "scope-inverse bg-primary",
+      /** Darkest teal: header, footer. */
       inverse: "scope-inverse bg-inverse",
     },
     spacing: {
       none: "",
-      sm: "py-8 sm:py-10",
-      md: "py-12 sm:py-16",
-      lg: "py-16 sm:py-24",
+      sm: "py-[clamp(2.8rem,6vw,5.6rem)]",
+      md: "py-[clamp(2.8rem,6.7vw,5.45rem)]",
+      lg: "py-[clamp(4rem,8vw,7rem)]",
     },
   },
-  defaultVariants: { tone: "default", spacing: "md" },
+  defaultVariants: { tone: "default", spacing: "lg" },
 });
 
 type SectionProps<E extends ElementType> = PolymorphicProps<

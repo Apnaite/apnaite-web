@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
@@ -19,18 +19,21 @@ export function AccordionItem({ title, children, className, ...props }: Accordio
     <details className={cn("group border-b border-border", className)} {...props}>
       <summary
         className={cn(
-          "flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-sm font-semibold",
+          "flex min-h-[3.8rem] cursor-pointer list-none items-center justify-between gap-4 py-3 pl-px text-[0.9375rem] leading-[1.4] font-bold",
           "[&::-webkit-details-marker]:hidden",
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+          "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
         )}
       >
         {title}
-        <Plus
+        <Plus aria-hidden className="mr-1.5 size-5 shrink-0 text-primary group-open:hidden" />
+        <Minus
           aria-hidden
-          className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-45"
+          className="mr-1.5 hidden size-5 shrink-0 text-primary group-open:block"
         />
       </summary>
-      <div className="pb-4 text-sm leading-relaxed text-muted-foreground">{children}</div>
+      <div className="max-w-[68ch] pr-7 pb-5 pl-px text-sm leading-[1.65] text-muted-foreground">
+        {children}
+      </div>
     </details>
   );
 }

@@ -1,0 +1,99 @@
+@font-face {
+  font-family: "Rambagh Display";
+  src: url("/fonts/rambagh-palace/cinzel-decorative.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Rambagh Body";
+  src: url("/fonts/rambagh-palace/cormorant-garamond.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Rambagh Body";
+  src: url("/fonts/rambagh-palace/cormorant-garamond-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400 600;
+  font-display: swap;
+}
+
+.invitation {
+  --font-rambagh-display: "Rambagh Display", Georgia, serif;
+  --font-rambagh-body: "Rambagh Body", Georgia, serif;
+  --rambagh-card-width: 40rem;
+  --rambagh-card-gap: clamp(0.8rem, 3.3vw, 1.35rem);
+
+  min-block-size: 100svh;
+  overflow: clip;
+  background: #e7e0c8;
+  color: #433d24;
+  font-family: var(--font-rambagh-body);
+}
+
+.content {
+  display: block;
+  inline-size: min(100%, 53rem);
+  margin-inline: auto;
+  padding: clamp(0.7rem, 2.8vw, 1.4rem) clamp(1.3rem, 7.7vw, 4rem) 0;
+}
+
+.content > :not(:first-child) {
+  margin-block-start: var(--rambagh-card-gap);
+}
+
+.previewTools {
+  display: grid;
+  justify-items: center;
+  gap: 0.55rem;
+  padding: 1.5rem 1rem 2.4rem;
+  text-align: center;
+}
+
+.previewTools a,
+.invalid a {
+  display: inline-block;
+  padding: 0.48rem 0.85rem;
+  color: #443b22;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  font-size: 1.075rem;
+  font-weight: 600;
+}
+
+.previewTools > a {
+  border: 1px solid #927f50;
+  border-radius: 999px;
+  background: #f6f1de;
+  text-decoration: none;
+}
+
+.previewTools nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.invalid {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.5rem;
+  min-block-size: 80svh;
+  padding-inline: 1.25rem;
+  text-align: center;
+}
+
+.invalid h1 {
+  font-family: var(--font-rambagh-display);
+  font-size: clamp(1.4rem, 5vw, 2.7rem);
+}
+
+.invitation :is(a, button, textarea, input, [tabindex]):focus-visible {
+  outline: 2px solid #7c6735;
+  outline-offset: 3px;
+}

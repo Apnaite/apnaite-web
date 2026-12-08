@@ -1,14 +1,14 @@
 import localFont from "next/font/local";
 
-/** Body and UI text. Exposed as the CSS variable --font-manrope, used by `font-sans`. */
+/**
+ * Body and UI text. One variable font file covers every weight from 200 to 800,
+ * so classes like font-[650] or font-extrabold all work. Used by `font-sans`.
+ * Licence: src/assets/fonts/OFL-Manrope.txt
+ */
 export const manrope = localFont({
   variable: "--font-manrope",
   display: "swap",
-  src: [
-    { path: "../assets/fonts/manrope-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "../assets/fonts/manrope-latin-600-normal.woff2", weight: "600", style: "normal" },
-    { path: "../assets/fonts/manrope-latin-700-normal.woff2", weight: "700", style: "normal" },
-  ],
+  src: [{ path: "../assets/fonts/manrope-variable.ttf", weight: "200 800", style: "normal" }],
 });
 
 /** Headings. Exposed as --font-source-serif, used by `font-serif`. */

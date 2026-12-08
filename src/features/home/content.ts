@@ -1,0 +1,186 @@
+/**
+ * All homepage text and sample data. Edit words here; the components only handle layout.
+ * Source: "Apnaite-Wedding-Landing" design (The Wedding House / Under the Lights).
+ */
+import { gateFx } from "./components/arrival/atmosphere/photo-fx";
+import type { ArrivalScene } from "./components/arrival/types";
+
+export const sections = {
+  howItWorks: "how-it-works",
+  invitations: "invitations",
+} as const;
+
+/* ------------------------------------------------------------ Hero scenes */
+
+/** Scroll scene: a carved gate swings open and the camera walks into the courtyard. */
+export const weddingHouseScene: ArrivalScene = {
+  id: "wedding-house",
+  approach: { src: "/images/landing/gate.webp", width: 1536, height: 1024, fx: gateFx },
+  interior: { src: "/images/landing/courtyard.webp", width: 1536, height: 1024 },
+  gate: {
+    left: "/images/landing/gate-leaf-left.webp",
+    right: "/images/landing/gate-leaf-right.webp",
+  },
+  heading: { lead: "Bring everyone", highlight: "together." },
+  description:
+    "Design your invitation, send it to your people, and plan every function in one place.",
+  arrival: {
+    title: "Invite your people.",
+    description: "Add your event details and share one link for the schedule and RSVPs.",
+    createInvitation: "Create invitation",
+  },
+  prompts: {
+    start: "Scroll to open the gate",
+    travel: "Continue to the courtyard",
+    end: "See sample invitations",
+  },
+};
+
+/** Alternative scroll scene: from under the lights to the mandap. Swap it in on the homepage. */
+export const underTheLightsScene: ArrivalScene = {
+  id: "under-the-lights",
+  approach: { src: "/images/landing/canopy.webp", width: 1536, height: 1024 },
+  interior: { src: "/images/landing/mandap.webp", width: 1536, height: 1024 },
+  heading: { lead: "The people make", highlight: "the party." },
+  description:
+    "Design your invitation, send it to your people, and plan every function in one place.",
+  arrival: {
+    label: "Ananya & Rohan · Jaipur",
+    title: "A place for everyone.",
+    description:
+      "Give guests one invite for the whole celebration and know who’s coming to each function.",
+  },
+  prompts: {
+    start: "Enter the wedding",
+    end: "Explore Apnaite",
+  },
+};
+
+/* ----------------------------------------------------------- How it works */
+
+export const howItWorks = {
+  eyebrow: "How it works",
+  title: "From invite to headcount.",
+  description: "Each household gets one invitation. You see who can come to every function.",
+  steps: [
+    {
+      art: "invite",
+      title: "Create your invitation",
+      description: "Add names, venues and the schedule for each function.",
+    },
+    {
+      art: "share",
+      title: "Share on WhatsApp",
+      description: "Send a private link to each household in the chats you already use.",
+    },
+    {
+      art: "counts",
+      title: "See RSVPs by function",
+      description: "Families reply together. You get a headcount for each part of the celebration.",
+    },
+  ],
+  /** Text inside the three small illustrations. */
+  art: {
+    invite: {
+      date: "19–20 December · Jaipur",
+      title: "Wedding Weekend",
+      functions: "Welcome lunch · Wedding dinner",
+    },
+    share: {
+      title: "You’re invited!",
+      message: "See the weekend and reply for your family.",
+      link: "apnaite.in/i/your-invite",
+    },
+    counts: {
+      label: "Confirmed guests",
+      rows: [
+        { name: "Mehendi", count: 64 },
+        { name: "Wedding ceremony", count: 89 },
+      ],
+    },
+  },
+} as const;
+
+/* -------------------------------------------------------- See it in action */
+
+export const sampleRsvp = {
+  title: "See it in action.",
+  description:
+    "Reply for a sample household and see the host’s headcounts update for each function.",
+  action: "Try a sample RSVP",
+  preview: {
+    label: "Sample event · Jaipur",
+    title: "Wedding Weekend",
+    badge: "Reply received",
+    counts: [
+      { name: "Mehendi", before: 81, after: 84 },
+      { name: "Wedding ceremony", after: 72 },
+    ],
+    note: "A reply for 2 adults and 1 child adds 3 to the mehendi headcount.",
+  },
+};
+
+/* ------------------------------------------------------- Invitation styles */
+
+export const invitationStyles = {
+  title: "An invitation worth opening.",
+  description: "See the invitation, event details and RSVP your guests receive.",
+  listHeading: "More celebrations",
+};
+
+export const invitationShowcase = {
+  heading: { lead: "Choose a", highlight: "design." },
+  description: "Open an invitation to see what your guests will receive.",
+} as const;
+
+export const invitationOccasions = {
+  title: "Choose your occasion.",
+  description: "Pick the function or celebration you’re inviting people to.",
+  options: [
+    { id: "wedding", label: "Wedding", photo: "/images/landing/mandap.webp" },
+    { id: "mehendi", label: "Mehendi", photo: "/images/showcase/mehendi.webp" },
+    { id: "haldi", label: "Haldi", photo: "/images/showcase/haldi.webp" },
+    { id: "sangeet", label: "Sangeet", photo: "/images/showcase/sangeet.webp" },
+    { id: "reception", label: "Reception", photo: "/images/showcase/reception.webp" },
+    { id: "griha-pravesh", label: "Griha Pravesh", photo: "/images/showcase/griha-pravesh.webp" },
+    { id: "birthday", label: "Birthday", photo: "/images/invitation-gallery/birthday.png" },
+    {
+      id: "family-gathering",
+      label: "Family gathering",
+      photo: "/images/occasions/family-gathering.webp",
+    },
+  ],
+} as const;
+
+export type InvitationOccasionId = (typeof invitationOccasions.options)[number]["id"];
+
+/* ------------------------------------------------------------------ FAQ */
+
+export const faq = {
+  title: "Good to know.",
+  items: [
+    {
+      question: "Do guests need an account?",
+      answer:
+        "Guests reply directly from the private invitation link you share with their household.",
+    },
+    {
+      question: "Can I send one invite for several functions?",
+      answer:
+        "Yes. Add each function to the invitation so guests can reply separately for the mehendi, sangeet, ceremony and any other gatherings.",
+    },
+    {
+      question: "How do family RSVPs work?",
+      answer:
+        "One person replies for the household and enters the number of adults and children attending. The headcounts update for the functions they select.",
+    },
+  ],
+};
+
+/* ------------------------------------------------------------- Closing */
+
+export const planPanel = {
+  title: "Start with an invitation.",
+  description: "Personalise a sample design and see what your guests would receive.",
+  action: "Plan an event",
+};

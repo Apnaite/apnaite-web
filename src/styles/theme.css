@@ -17,29 +17,34 @@
  */
 
 /* ---------------------------------------------------------------------------
- * 1. PALETTE: values taken from "Apnaite · Website Design Handoff" (Figma)
+ * 1. PALETTE: values from the "Wedding House" landing page design
  * ------------------------------------------------------------------------- */
 :root {
   /* Teal: brand, header, sidebar */
-  --palette-teal-950: #0f2d34; /* header, sidebar, dark sections */
+  --palette-teal-950: #102f33; /* header, sidebar, footer, dark sections */
   --palette-teal-900: #163f47; /* brand: logo, primary buttons, hero */
-  --palette-teal-800: #1f5059; /* hover on dark surfaces */
+  --palette-teal-800: #204952; /* tiles and hover on dark surfaces */
   --palette-teal-100: #e3ecea; /* selected rows, tinted tiles */
 
   /* Lime: accent */
   --palette-lime-500: #b8d465; /* CTA on dark, highlight word, progress */
   --palette-lime-400: #c7de86; /* hover for lime */
-  --palette-lime-100: #eef4d8; /* badges ("Accepting RSVPs") */
-  --palette-lime-800: #596a23; /* lime as readable text on light */
+  --palette-lime-200: #dcf1ae; /* highlighted word on dark photos */
+  --palette-lime-100: #e4edcc; /* badges, success notes */
+  --palette-lime-800: #516034; /* lime as readable text on light ("HOW IT WORKS") */
 
   /* Cream and neutrals */
-  --palette-cream-50: #fdfdf6;
+  --palette-cream-50: #fcfbf3; /* light section bands */
   --palette-cream-100: #f5f5e7; /* page background */
-  --palette-white: #ffffff; /* cards */
-  --palette-ink-900: #202d2a; /* body text */
-  --palette-ink-600: #4f504e; /* secondary text */
-  --palette-stone-200: #dee4d4; /* borders, dividers */
-  --palette-stone-500: #7a7c74; /* input borders, strong dividers */
+  --palette-cream-0: #fffef8; /* cards */
+  --palette-ink-900: #19312e; /* body text */
+  --palette-ink-600: #52655e; /* secondary text */
+  --palette-stone-200: #d5dfd1; /* borders, dividers */
+  --palette-stone-500: #899d82; /* input borders, hover borders */
+
+  /* Sage: soft green bands */
+  --palette-sage-100: #e7eddf; /* "See it in action" band */
+  --palette-sage-200: #dce7d2; /* illustration backgrounds */
 
   /* Status */
   --palette-green-700: #2f6b4f;
@@ -62,10 +67,12 @@
   --background: var(--palette-cream-100);
   --foreground: var(--palette-ink-900);
 
-  --surface: var(--palette-white); /* cards, panels, inputs */
+  --surface: var(--palette-cream-0); /* cards, panels, inputs */
   --surface-foreground: var(--palette-ink-900);
 
-  --surface-subtle: var(--palette-cream-50); /* nested areas inside cards */
+  --surface-subtle: var(--palette-cream-50); /* light bands, nested areas */
+  --tint: var(--palette-sage-100); /* soft green bands */
+  --tint-strong: var(--palette-sage-200);
 
   --inverse: var(--palette-teal-950); /* header, sidebar, hero, footer */
   --inverse-foreground: var(--palette-cream-100);
@@ -124,8 +131,8 @@
   --border-strong: color-mix(in oklab, var(--palette-cream-100) 32%, transparent);
   --input: color-mix(in oklab, var(--palette-cream-100) 32%, transparent);
   --ring: var(--palette-lime-500);
-  --highlight: var(--palette-lime-500);
-  --accent-text: var(--palette-lime-500);
+  --highlight: var(--palette-lime-200);
+  --accent-text: var(--palette-lime-400);
   --primary-subtle: var(--palette-teal-800);
   color: var(--foreground);
 }
@@ -145,6 +152,8 @@
   --color-surface: var(--surface);
   --color-surface-foreground: var(--surface-foreground);
   --color-surface-subtle: var(--surface-subtle);
+  --color-tint: var(--tint);
+  --color-tint-strong: var(--tint-strong);
   --color-inverse: var(--inverse);
   --color-inverse-foreground: var(--inverse-foreground);
   --color-inverse-muted: var(--inverse-muted);
@@ -181,14 +190,15 @@
 
   /* Corners */
   --radius-sm: 0.375rem; /* 6px: badges, small chips */
-  --radius-md: 0.625rem; /* 10px: buttons, inputs */
-  --radius-lg: 1rem; /* 16px: cards */
+  --radius-md: 0.4375rem; /* 7px: buttons, inputs */
+  --radius-lg: 1rem; /* 16px: cards, dialogs */
   --radius-xl: 1.5rem; /* 24px: hero media, large panels */
 
   /* Elevation */
   --shadow-card: 0 1px 2px rgb(15 45 52 / 0.06), 0 1px 1px rgb(15 45 52 / 0.04);
-  --shadow-popover: 0 8px 24px rgb(15 45 52 / 0.12), 0 2px 6px rgb(15 45 52 / 0.08);
+  --shadow-popover: 0 12px 26px rgb(25 49 46 / 0.08);
+  --shadow-float: 0 18px 42px rgb(22 63 71 / 0.1);
 
-  /* Layout: 1120px desktop frame from Figma */
-  --container-page: 70rem;
+  /* Layout: content width */
+  --container-page: 77.5rem; /* 1240px */
 }

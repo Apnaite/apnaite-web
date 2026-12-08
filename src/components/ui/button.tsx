@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
   [
-    "inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-semibold whitespace-nowrap",
+    "inline-flex shrink-0 items-center justify-center gap-2 font-bold whitespace-nowrap",
     "transition-colors duration-150 select-none",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
     "disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
@@ -31,21 +31,26 @@ export const buttonVariants = cva(
       },
       size: {
         sm: "h-8 px-3 text-xs",
-        md: "h-10 px-4 text-sm",
-        lg: "h-12 px-6 text-base",
+        md: "h-11 px-[1.1875rem] text-sm",
+        lg: "h-[3.125rem] px-5 text-sm",
         icon: "size-10",
         "icon-sm": "size-8",
+      },
+      /** rounded: most buttons. pill: header and dialog buttons on the landing page. */
+      shape: {
+        rounded: "rounded-md",
+        pill: "rounded-full",
       },
       fullWidth: { true: "w-full" },
     },
     compoundVariants: [{ variant: "link", className: "h-auto px-0" }],
-    defaultVariants: { variant: "primary", size: "md" },
+    defaultVariants: { variant: "primary", size: "md", shape: "rounded" },
   },
 );
 
 type ButtonVariantProps = VariantProps<typeof buttonVariants>;
 
-type ButtonAsButton = ButtonVariantProps & ComponentProps<"button"> & { href?: undefined };
+export type ButtonAsButton = ButtonVariantProps & ComponentProps<"button"> & { href?: undefined };
 type ButtonAsLink = ButtonVariantProps & ComponentProps<typeof Link> & { href: string };
 
 export type ButtonProps = ButtonAsButton | ButtonAsLink;
@@ -55,8 +60,8 @@ export type ButtonProps = ButtonAsButton | ButtonAsLink;
  * <Button>Save</Button>
  * <Button href="/events/new" variant="accent">Plan an event</Button>
  */
-export function Button({ variant, size, fullWidth, className, ...props }: ButtonProps) {
-  const classes = cn(buttonVariants({ variant, size, fullWidth }), className);
+export function Button({ variant, size, shape, fullWidth, className, ...props }: ButtonProps) {
+  const classes = cn(buttonVariants({ variant, size, shape, fullWidth }), className);
 
   if (props.href !== undefined) {
     return <Link className={classes} {...(props as ComponentProps<typeof Link>)} />;

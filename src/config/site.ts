@@ -2,8 +2,8 @@
 export const siteConfig = {
   name: "Apnaite",
   description:
-    "Send personal invitation links on WhatsApp, collect RSVPs for every function, and plan rooms and arrivals in one place.",
+    "Create a private invitation, collect family RSVPs and plan every function with Apnaite.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   /** Matches --inverse in src/styles/theme.css (browser UI colour on mobile). */
-  themeColor: "#0f2d34",
+  themeColor: "#102f33",
 } as const;

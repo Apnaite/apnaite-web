@@ -31,20 +31,42 @@ Open http://localhost:3000
 
 ```
 src/
-  app/            routes, layouts, globals.css (base styles only)
-  styles/
-    theme.css     ALL colours, fonts, radii, shadows. The only file to edit for a rebrand.
-  assets/fonts/   Manrope (body) and Source Serif 4 (headings), self-hosted
+  app/
+    (home)/           homepage (page.tsx) + footer-only layout
+    (marketing)/      layout with the normal header + footer, for future public pages
+    (dev)/ui/         component preview, only on `npm run dev`
+    layout.tsx        fonts, metadata
+    globals.css       base styles only
+    icon.svg          favicon
+  features/
+    home/
+      content.ts      ALL homepage text, sample data and the two hero scenes
+      components/
+        arrival/      scroll-animated hero (gate opens → courtyard)
+        how-it-works/ steps + their little illustrations
+        sample-dialog/  "Try a sample RSVP" / "Plan an event" dialog
+        *.tsx         one file per section
+    invitations/
+      templates.ts    invitation designs (sample data)
+      components/     InvitationArt (drawn invitation cards)
   components/
-    ui/           small reusable pieces: Button, Input, Badge, Card ...
-    layout/       page frames: header, footer, host sidebar
-  config/site.ts  app name, description, URL
-  lib/
-    fonts.ts      font loading
-    utils.ts      cn() for merging class names
+    ui/               design-system pieces: Button, Card, Dialog, Field ...
+    layout/           Section, Container, Stack, SiteHeader, SiteFooter, SectionHeader
+    brand/            Logo
+  config/             routes, navigation links, site name
+  styles/theme.css    ALL colours, fonts, radii, shadows
+  assets/fonts/       Manrope (variable, 200–800) + Source Serif 4
+public/images/landing/  hero photos and gate panels
 ```
 
-Imports use the `@/` alias: `import { cn } from "@/lib/utils"`.
+**Where does new code go?**
+
+- A piece used on many pages (a button, a badge) → `components/ui`.
+- A piece that belongs to one product area (the invitation card) → `features/<area>/components`.
+- Text and sample data → the feature's `content.ts`, not inside components.
+- Complex animation or illustration CSS → a `*.module.css` file next to the component
+  (see `arrival.module.css`). Everything else → Tailwind classes.
+- A URL → `config/routes.ts`.
 
 ## Theme
 
@@ -75,6 +97,22 @@ Use only the semantic classes in components:
 Tailwind's default colours (`red-500`, `blue-600` ...) are turned off, so nothing can
 bypass the theme. If you need a new colour, add it to the palette, give it a
 semantic token, and map it in section 3.
+
+## Homepage hero
+
+The hero is a scroll animation: scrolling opens the gate, walks into the courtyard and
+fades in a caption. `use-arrival-progress.ts` turns scroll position into CSS variables
+(`--gate-left`, `--approach` ...) and `arrival.module.css` draws them. Visitors who prefer
+reduced motion, and very short screens, get a still version.
+
+There are two scenes in `features/home/content.ts`: `weddingHouseScene` (gate) and
+`underTheLightsScene` (canopy → mandap). Swap them in `app/(home)/page.tsx`.
+
+While the gate is still closed, `arrival/atmosphere/` brings the photo to life: flower
+cut-outs (`public/images/landing/fx/`) sway in a shared wind, the two wall lanterns glow and
+petals blow across the screen. Everything fades out as the doors open. Positions, sway
+strength and lantern brightness live in `photo-fx.ts`; `courtyardFx` is ready there but not switched on. A photo without `fx` simply
+stays still.
 
 ## Components
 

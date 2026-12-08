@@ -1,0 +1,145 @@
+/* Small illustrations above each "How it works" step. Artwork colours, not UI tokens. */
+
+.frame {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 160px;
+  aspect-ratio: 2.18;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.label {
+  color: #53673d;
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+/* 1 · Invitation on warm paper */
+.invite {
+  background: linear-gradient(140deg, #f1ead9, #ece4d1);
+}
+.paper {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 90%;
+  max-width: 212px;
+  padding: 17px 13px;
+  border: 1px solid #decfba;
+  border-radius: 3px;
+  background: #fffff6;
+  box-shadow: 8px 8px 0 #dfd1b8;
+  color: var(--palette-teal-900);
+  text-align: center;
+  transform: rotate(-3deg);
+  transition: transform 0.4s ease;
+}
+.paper strong {
+  font: 500 21px / 1.16 var(--font-serif);
+}
+
+/* 2 · WhatsApp-style message bubble */
+.share {
+  background: var(--palette-sage-200);
+}
+.bubble,
+.counts {
+  position: relative;
+  width: 89%;
+  max-width: 228px;
+  padding: 12px 15px;
+  border: 1px solid #c4d3b7;
+  border-radius: 10px;
+  background: #f7f8ed;
+  transition: transform 0.4s ease;
+}
+.bubble::after {
+  position: absolute;
+  right: -6px;
+  bottom: 12px;
+  width: 10px;
+  height: 10px;
+  border-top: 1px solid #c4d3b7;
+  border-right: 1px solid #c4d3b7;
+  background: #f7f8ed;
+  transform: rotate(45deg);
+  content: "";
+}
+.bubble strong,
+.bubble span,
+.bubble small {
+  display: block;
+  line-height: 1.35;
+}
+.bubble strong {
+  color: var(--palette-teal-900);
+  font-size: 13px;
+}
+.bubble span {
+  margin-block: 4px 9px;
+  color: var(--palette-ink-600);
+  font-size: 11px;
+}
+.bubble small {
+  position: relative;
+  padding: 6px 21px 6px 8px;
+  border-radius: 4px;
+  background: #e2ebd5;
+  color: #23513e;
+  font-size: 10px;
+}
+.bubble small i {
+  position: absolute;
+  right: 7px;
+  font-style: normal;
+}
+
+/* 3 · Headcount card on dark teal */
+.countsFrame {
+  background: #244d51;
+}
+.counts {
+  padding-block: 12px 8px;
+  border-color: #65837c;
+}
+.counts .label {
+  display: block;
+  margin-block-end: 5px;
+}
+.counts p {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  padding-block: 6px;
+  border-top: 1px solid var(--palette-stone-200);
+  color: var(--palette-teal-900);
+  font-size: 11px;
+  line-height: 1.2;
+}
+.counts b {
+  color: #385723;
+  font-size: 13px;
+}
+
+/* Gentle lift when the step card is hovered */
+@media (prefers-reduced-motion: no-preference) {
+  :global(.group):hover .paper {
+    transform: rotate(-1deg) translateY(-3px);
+  }
+  :global(.group):hover .bubble,
+  :global(.group):hover .counts {
+    transform: translateY(-3px);
+  }
+}
+
+@media (max-width: 680px) {
+  .frame {
+    min-height: 149px;
+    aspect-ratio: 2.12;
+  }
+}

@@ -1,0 +1,370 @@
+.chapter {
+  --guest-ink: #4b2237;
+  --guest-quiet: #67514c;
+  --guest-paper: #fffaf1;
+  --guest-rule: #e3cbbb;
+  --guest-accent: #9b6848;
+  --guest-serif: var(--font-rosewater-display, Georgia), Georgia, serif;
+  max-inline-size: 66rem;
+  margin: 0 auto;
+  scroll-margin-block-start: 6rem;
+  color: var(--guest-ink);
+  border: 1px solid var(--guest-rule);
+  border-radius: 1.2rem;
+  background: var(--guest-paper);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.wishes,
+.photoContent,
+.venueContent {
+  padding: clamp(1.35rem, 5vw, 4rem);
+}
+
+.wishLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(2rem, 6vw, 5rem);
+}
+
+.chapterHeader > * {
+  margin-block: 0;
+}
+
+.chapterHeader .motif {
+  color: var(--guest-accent);
+  margin-block-end: 1.1rem;
+}
+
+.chapterHeader .eyebrow {
+  color: var(--guest-quiet);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  font-weight: 700;
+  line-height: 1.55;
+  text-transform: uppercase;
+}
+
+.chapterHeader h2 {
+  margin-block: 0.6rem 0.75rem;
+  font-family: var(--guest-serif);
+  font-size: clamp(2.2rem, 5.5vw, 4.2rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.chapterHeader > p:not(.eyebrow) {
+  max-width: 34ch;
+  color: var(--guest-quiet);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.chapterHeader p + p:not(.eyebrow) {
+  margin-block-start: 0.25rem;
+}
+
+.form {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+.form label {
+  display: grid;
+  gap: 0.35rem;
+  width: 100%;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.form input,
+.form textarea {
+  width: 100%;
+  min-height: 2.85rem;
+  box-sizing: border-box;
+  border: 1px solid #ae897d;
+  border-radius: 0.5rem;
+  padding: 0.65rem 0.8rem;
+  background: #fffdfa;
+  color: var(--guest-ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 450;
+}
+
+.form textarea {
+  resize: vertical;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 2.8rem;
+  max-width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--guest-ink);
+  border-radius: 999px;
+  padding: 0.55rem 1rem;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--guest-ink);
+  color: #fffaf6;
+}
+
+.secondary {
+  background: var(--guest-paper);
+  color: var(--guest-ink);
+}
+
+.primary svg,
+.secondary svg {
+  flex: none;
+}
+
+.primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.chapter :is(a, button, input, textarea):focus-visible {
+  outline: 3px solid #426f62;
+  outline-offset: 3px;
+}
+
+.helper,
+.status {
+  margin: 0;
+  color: var(--guest-quiet);
+  font-size: 0.87rem;
+  line-height: 1.55;
+}
+
+.status:not(:empty) {
+  margin-top: 0.55rem;
+  color: var(--guest-ink);
+  font-weight: 650;
+}
+
+.notesArea {
+  margin-block-start: 2.1rem;
+  border-block-start: 1px solid var(--guest-rule);
+  padding-block-start: 1.1rem;
+}
+
+.notesArea h3 {
+  margin: 0 0 0.8rem;
+  color: var(--guest-quiet);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.notes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.note {
+  margin: 0;
+  border-inline-start: 2px solid #b5796b;
+  background: #f8eddf;
+  padding: 1rem 1.1rem;
+}
+
+.note blockquote {
+  margin: 0 0 0.6rem;
+  font-family: var(--guest-serif);
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.note figcaption {
+  color: var(--guest-quiet);
+  font-size: 0.79rem;
+  font-weight: 650;
+}
+
+.photos,
+.venue {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+
+.photos {
+  background: #fbecdf;
+}
+
+.photos .photoContent > .helper {
+  margin-block-start: 0.5rem;
+}
+
+.drop {
+  position: relative;
+  margin-block: 1.35rem 0.9rem;
+  border: 1px dashed #a78678;
+  padding: 0.95rem;
+  border-radius: 0.65rem;
+  background: #fff8ef;
+}
+
+.drop .helper {
+  margin-block-start: 0.45rem;
+}
+
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+
+.actions:not(:empty) {
+  margin-block-start: 0.8rem;
+}
+
+.previews {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.preview {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--guest-rule);
+  border-radius: 0.5rem;
+  background: var(--guest-paper);
+}
+
+.preview img,
+.placeholder {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 0.45rem 0.45rem 0 0;
+  object-fit: cover;
+}
+
+.placeholder {
+  background: #f5e4d8;
+  padding: 0.3rem;
+  box-sizing: border-box;
+  color: var(--guest-quiet);
+  font-size: 0.72rem;
+}
+
+.fileName {
+  display: block;
+  overflow: hidden;
+  padding: 0.25rem 0.4rem;
+  color: var(--guest-quiet);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.72rem;
+}
+
+.remove {
+  position: absolute;
+  inset-block-start: 0.2rem;
+  inset-inline-end: 0.2rem;
+  display: grid;
+  min-width: 1.9rem;
+  min-height: 1.9rem;
+  place-items: center;
+  border: 1px solid var(--guest-rule);
+  border-radius: 50%;
+  background: var(--guest-paper);
+  color: var(--guest-ink);
+  cursor: pointer;
+}
+
+.photoArt,
+.venueArt {
+  position: relative;
+  min-height: 16rem;
+  overflow: hidden;
+  background: #f7eadc;
+}
+
+.photoArt img,
+.venueArt img {
+  object-fit: cover;
+}
+
+.photoArt img {
+  object-position: 59% 50%;
+}
+
+.venueArt img {
+  object-position: 48% 63%;
+}
+
+.venueArt::after {
+  content: "";
+  position: absolute;
+  inset: 0.8rem;
+  pointer-events: none;
+  border: 1px solid #ffeed3;
+}
+
+.venue .actions:not(:empty) {
+  margin-block-start: 1.2rem;
+}
+
+@media (max-width: 720px) {
+  .wishLayout,
+  .photos,
+  .venue {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wishLayout {
+    gap: 1.4rem;
+  }
+
+  .photoArt,
+  .venueArt {
+    min-height: 0;
+    aspect-ratio: 2 / 1;
+  }
+}
+
+@media (max-width: 420px) {
+  .notes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .previews {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
