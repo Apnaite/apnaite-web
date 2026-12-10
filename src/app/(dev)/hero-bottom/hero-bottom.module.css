@@ -3,7 +3,11 @@
   padding: clamp(32px, 5vw, 76px) clamp(18px, 4vw, 64px) 72px;
   color: var(--foreground);
   background:
-    radial-gradient(ellipse at 50% 0%, color-mix(in oklab, var(--tint) 65%, transparent), transparent 46rem),
+    radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in oklab, var(--tint) 65%, transparent),
+      transparent 46rem
+    ),
     var(--background);
 }
 
@@ -81,7 +85,13 @@
 .shade {
   z-index: -1;
   background:
-    linear-gradient(180deg, rgb(12 32 34 / 0.66) 0%, rgb(12 32 34 / 0.2) 33%, rgb(12 32 34 / 0.32) 57%, rgb(9 31 33 / 0.94) 100%),
+    linear-gradient(
+      180deg,
+      rgb(12 32 34 / 0.66) 0%,
+      rgb(12 32 34 / 0.2) 33%,
+      rgb(12 32 34 / 0.32) 57%,
+      rgb(9 31 33 / 0.94) 100%
+    ),
     linear-gradient(90deg, rgb(8 26 28 / 0.22), transparent 55%, rgb(8 26 28 / 0.2));
 }
 

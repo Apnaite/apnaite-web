@@ -41,8 +41,23 @@ export function TemplateGrid({
   const playback = useRef<Playback | null>(null);
   const animationFrame = useRef<number | null>(null);
   const interactionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const activeIndexRef = useRef(0);
-  const [activeIndex, setActiveIndex] = useState(0);
+  // The carousel starts in the middle cycle, on the requested preview (or the first design).
+  const templateCount = templates.length;
+  const preferred = scrollPreviewId
+    ? templates.findIndex((template) => template.id === scrollPreviewId)
+    : 0;
+  const startIndex = templateCount ? templateCount * 2 + Math.max(0, preferred) : 0;
+  const startKey = (scrollPreviewId ?? "") + ":" + templates.map(({ id }) => id).join(",");
+
+  const activeIndexRef = useRef(startIndex);
+  const [activeIndex, setActiveIndex] = useState(startIndex);
+  // When the designs or the requested preview change, start again from the new position.
+  // Adjusting state during render (instead of in an effect) avoids an extra render pass.
+  const [currentStartKey, setCurrentStartKey] = useState(startKey);
+  if (currentStartKey !== startKey) {
+    setCurrentStartKey(startKey);
+    setActiveIndex(startIndex);
+  }
   const [requestedKey, setRequestedKey] = useState<string | null>(null);
   const [playingKey, setPlayingKey] = useState<string | null>(null);
   const [status, setStatus] = useState("");
@@ -66,7 +81,6 @@ export function TemplateGrid({
       ).flat(),
     [templates],
   );
-  const templateCount = templates.length;
   const activeCycle = templateCount ? Math.floor(activeIndex / templateCount) : 0;
   const activeItem = items[activeIndex];
   const advanceDelay = activeItem?.template.previewHoldMs ?? AUTO_ADVANCE_MS;
@@ -125,7 +139,8 @@ export function TemplateGrid({
       void element.play().catch(() => {
         if (playback.current !== next) return;
         stop(element);
-        if (mode === "manual") setStatus("The walkthrough for " + template.title + " could not play.");
+        if (mode === "manual")
+          setStatus("The walkthrough for " + template.title + " could not play.");
       });
     },
     [stop],
@@ -167,14 +182,9 @@ export function TemplateGrid({
 
   useEffect(() => {
     if (!templateCount) return;
-    const preferred = scrollPreviewId
-      ? templates.findIndex((template) => template.id === scrollPreviewId)
-      : 0;
-    const start = templateCount * 2 + Math.max(0, preferred);
-    activeIndexRef.current = start;
-    setActiveIndex(start);
-    scrollToIndex(start, false);
-  }, [scrollPreviewId, scrollToIndex, templateCount, templates]);
+    activeIndexRef.current = startIndex;
+    scrollToIndex(startIndex, false);
+  }, [startIndex, startKey, scrollToIndex, templateCount]);
 
   useEffect(() => {
     const list = grid.current;
@@ -238,7 +248,8 @@ export function TemplateGrid({
       !visible ||
       !tabVisible ||
       templateCount < 2
-    ) return;
+    )
+      return;
 
     const timer = window.setInterval(() => {
       selectIndex(activeIndexRef.current + 1);
@@ -344,7 +355,9 @@ export function TemplateGrid({
       <p className={styles.trackHint}>
         Drag or swipe to explore <span aria-hidden>·</span> centred invitations play automatically
       </p>
-      <p className="sr-only" role="status">{status}</p>
+      <p className="sr-only" role="status">
+        {status}
+      </p>
     </div>
   );
 }
@@ -419,7 +432,10 @@ function TemplateCard({
       onPointerLeave={dismissHover}
       onFocus={() => setHovered(index)}
       onBlur={(event) => {
-        if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) {
+        if (
+          !(event.relatedTarget instanceof Node) ||
+          !event.currentTarget.contains(event.relatedTarget)
+        ) {
           setHovered(null);
         }
       }}

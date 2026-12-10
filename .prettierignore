@@ -2,3 +2,6 @@
 node_modules
 package-lock.json
 next-env.d.ts
+
+# Self-contained invitation page, hand-tuned whitespace: format by hand
+public/arjun-meera-envelope-world.html

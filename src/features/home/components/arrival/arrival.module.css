@@ -199,7 +199,10 @@
   }
 
   /* Keep the Wedding House cue hidden during the opening phase; scrolling itself opens the gate. */
-  .arrival[data-scene="wedding-house"][data-ready]:not([data-phase="travelling"]):not([data-phase="arrived"]) .trigger {
+  .arrival[data-scene="wedding-house"][data-ready]:not([data-phase="travelling"]):not(
+      [data-phase="arrived"]
+    )
+    .trigger {
     visibility: hidden;
     pointer-events: none;
   }
