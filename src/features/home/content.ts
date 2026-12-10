@@ -30,7 +30,6 @@ export const weddingHouseScene: ArrivalScene = {
     createInvitation: "Create invitation",
   },
   prompts: {
-    start: "Scroll to open the gate",
     travel: "Continue to the courtyard",
     end: "See sample invitations",
   },

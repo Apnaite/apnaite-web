@@ -1,7 +1,11 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-import type { BloomInvitation } from "../bloom/content";
-import { decodeInvitationDetails, readInvitationFragment } from "../share-link";
+import { validateBloomInvitation, type BloomInvitation } from "../bloom/content";
+import {
+  decodeInvitationDetails,
+  readInvitationFragment,
+  type InvitationValidator,
+} from "../share-link";
 
 function subscribe(callback: () => void) {
   window.addEventListener("hashchange", callback);
@@ -18,22 +22,26 @@ function getServerFragment() {
 }
 
 export function useInvitationDetails(sample: BloomInvitation) {
+  return useSharedInvitationDetails(sample, validateBloomInvitation);
+}
+
+export function useSharedInvitationDetails<T>(sample: T, validate: InvitationValidator<T>) {
   const payload = useSyncExternalStore(subscribe, readFragment, getServerFragment);
   const [decoded, setDecoded] = useState<{
     payload: string;
-    result: Awaited<ReturnType<typeof decodeInvitationDetails>>;
+    result: Awaited<ReturnType<typeof decodeInvitationDetails<T>>>;
   }>();
 
   useEffect(() => {
     if (payload == null) return;
     let active = true;
-    void decodeInvitationDetails(payload).then((result) => {
+    void decodeInvitationDetails(payload, validate).then((result) => {
       if (active) setDecoded({ payload, result });
     });
     return () => {
       active = false;
     };
-  }, [payload]);
+  }, [payload, validate]);
 
   const result = decoded && decoded.payload === payload ? decoded.result : null;
   const isSample = payload === null;

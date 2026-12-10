@@ -1,0 +1,112 @@
+"use client";
+
+import { ArrowDown, MapPin, MessageCircle } from "lucide-react";
+import Image from "next/image";
+import { useId, useRef } from "react";
+
+import { scheduleTime } from "../bloom/calendar";
+import type { CardDesign } from "./content";
+import { coverDate, type CardDetails } from "./details";
+import { CardCover } from "./cover";
+import styles from "./paper.module.css";
+
+export function CardSheets({
+  design,
+  details,
+  isEditorPreview = false,
+}: {
+  design: CardDesign;
+  details: CardDetails;
+  isEditorPreview?: boolean;
+}) {
+  const detailsRef = useRef<HTMLElement>(null);
+  const detailsId = useId();
+  const headingId = useId();
+  const location = details.venue + ", " + details.address;
+  const maps = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(location);
+  const reply = encodeURIComponent(
+    "Hi! I’m replying to your invitation for " +
+      details.title +
+      " on " +
+      coverDate(details.date) +
+      ".",
+  );
+
+  function showDetails() {
+    const section = detailsRef.current;
+    if (!section) return;
+    // The share URL stores the guest details in its fragment, so keep it on page turns.
+    section.focus({ preventScroll: true });
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    section.scrollIntoView({ behavior: reduceMotion ? "instant" : "smooth", block: "start" });
+  }
+
+  return (
+    <div className={styles.spreadRegion}>
+      <div className={styles.spread}>
+        <div className={styles.coverPage}>
+          <CardCover design={design} details={details} titleAs={isEditorPreview ? "p" : "h1"} />
+          <button
+            type="button"
+            className={styles.turnPage}
+            aria-controls={detailsId}
+            onClick={showDetails}
+          >
+            View event details <ArrowDown size={16} aria-hidden />
+          </button>
+        </div>
+
+        <section
+          id={detailsId}
+          ref={detailsRef}
+          tabIndex={-1}
+          aria-labelledby={headingId}
+          className={styles.sheet + " " + styles.detailSheet}
+          data-design={design.id}
+        >
+          <div className={styles.detailTrim}>
+            <Image src={design.artwork} alt="" fill sizes="(max-width: 45rem) 92vw, 30rem" />
+          </div>
+          <div className={styles.detailCopy}>
+            <h2 id={headingId} className={styles.detailsTitle}>
+              Event details
+            </h2>
+            <dl className={styles.facts}>
+              <div>
+                <dt>When</dt>
+                <dd>
+                  <time dateTime={details.date + "T" + details.time + ":00+05:30"}>
+                    <span>{coverDate(details.date)}</span>
+                    <span>{scheduleTime(details.date, details.time)} IST</span>
+                  </time>
+                </dd>
+              </div>
+              <div>
+                <dt>Where</dt>
+                <dd>
+                  <span>{details.venue}</span>
+                  <span className={styles.address}>{details.address}</span>
+                </dd>
+              </div>
+            </dl>
+            {details.note && <p className={styles.note}>{details.note}</p>}
+            <div className={styles.detailActions}>
+              <a href={maps} target="_blank" rel="noreferrer">
+                <MapPin size={15} aria-hidden /> Directions
+              </a>
+              {details.whatsapp && (
+                <a
+                  href={"https://wa.me/" + details.whatsapp + "?text=" + reply}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <MessageCircle size={15} aria-hidden /> RSVP on WhatsApp
+                </a>
+              )}
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

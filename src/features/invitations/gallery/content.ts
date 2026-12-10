@@ -2,15 +2,49 @@ import { bloomDesign } from "../bloom/content";
 import { rambaghDesign } from "../rambagh/content";
 import { rosewaterDesign } from "../rosewater/content";
 import { sheeshMahalDesign } from "../sheesh-mahal/content";
+import { shubhVivahDesign } from "../shubh-vivah/content";
 
-const designs = [rambaghDesign, bloomDesign, rosewaterDesign, sheeshMahalDesign] as const;
+const designs = [
+  rambaghDesign,
+  bloomDesign,
+  rosewaterDesign,
+  sheeshMahalDesign,
+  shubhVivahDesign,
+] as const;
+
+const presentation = {
+  "rambagh-palace": {
+    style: "Heirloom scroll",
+    description: "An illustrated floral scroll with a graceful, traditional reveal.",
+  },
+  "bloom-and-brass": {
+    style: "Botanical garden",
+    description: "Hand-painted florals and a brass scroll, made to unfold.",
+  },
+  "rosewater-folio": {
+    style: "Keepsake folio",
+    description: "A soft floral invitation framed like a letter to keep.",
+  },
+  "sheesh-mahal": {
+    style: "Palace after dark",
+    description: "A candlelit palace entrance with a diya-lit reveal.",
+  },
+  "shubh-vivah": {
+    style: "Marigold courtyard",
+    description: "A cream envelope opens onto a sunlit wedding aisle and mandap.",
+    previewHoldMs: 7200,
+  },
+} as const;
 
 export type InvitationTemplate = Pick<
   (typeof designs)[number],
   "id" | "title" | "guest" | "editor"
 > & {
+  style: string;
+  description: string;
   poster: string;
   video: string;
+  previewHoldMs?: number;
 };
 
 export const invitationTemplates: readonly InvitationTemplate[] = designs.map(
@@ -19,7 +53,8 @@ export const invitationTemplates: readonly InvitationTemplate[] = designs.map(
     title,
     guest,
     editor,
+    ...presentation[id],
     poster: `/images/invitation-previews/${id}.webp`,
-    video: `/videos/invitation-previews/${id}.mp4`,
+    video: `/videos/invitation-previews/${id}.mp4${id === shubhVivahDesign.id ? "?v=centered-entrance" : ""}`,
   }),
 );

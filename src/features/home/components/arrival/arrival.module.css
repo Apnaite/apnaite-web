@@ -198,6 +198,12 @@
     pointer-events: auto;
   }
 
+  /* Keep the Wedding House cue hidden during the opening phase; scrolling itself opens the gate. */
+  .arrival[data-scene="wedding-house"][data-ready]:not([data-phase="travelling"]):not([data-phase="arrived"]) .trigger {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
   /* Button label follows the phase */
   .arrival[data-ready]:not([data-phase="arrived"]) .promptStart {
     display: inline;

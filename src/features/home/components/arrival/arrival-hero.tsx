@@ -166,7 +166,9 @@ export function ArrivalHero({ scene, header }: ArrivalHeroProps) {
             "inline-flex min-h-[2.875rem] items-center justify-center gap-3 rounded-full border border-border-strong bg-inverse/90 px-5 py-3 text-sm font-extrabold transition-colors hover:bg-primary",
           )}
         >
-          <span className={styles.promptStart}>{scene.prompts.start}</span>
+          {scene.prompts.start ? (
+            <span className={styles.promptStart}>{scene.prompts.start}</span>
+          ) : null}
           {scene.prompts.travel ? (
             <span className={styles.promptTravel}>{scene.prompts.travel}</span>
           ) : null}

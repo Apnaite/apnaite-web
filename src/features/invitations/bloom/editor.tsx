@@ -224,7 +224,7 @@ export function BloomEditor({
     setError(undefined);
     try {
       const { origin, hostname } = window.location;
-      const url = await createInvitationUrl(origin, design.guest, details);
+      const url = await createInvitationUrl(origin, design.guest, details, validateBloomInvitation);
       if (revision.current !== submitted) return;
       const text = "You’re invited to the wedding of " + details.names.join(" & ") + "!\n" + url;
       setStatus("");

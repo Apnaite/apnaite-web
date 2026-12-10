@@ -1,0 +1,353 @@
+[data-design="ivory-marigold"].sheet,
+[data-design="ivory-marigold"].sampleStage {
+  --paper: #fff5df;
+  --paper-ink: #392b15;
+  --paper-accent: #805015;
+  --paper-mat: #f0e4cd;
+}
+
+[data-design="indigo-heirloom"].sheet,
+[data-design="indigo-heirloom"].sampleStage {
+  --paper: #fbf2db;
+  --paper-ink: #173352;
+  --paper-accent: #305979;
+  --paper-mat: #e2e8ec;
+}
+
+[data-design="champagne-evening"].sheet,
+[data-design="champagne-evening"].sampleStage {
+  --paper: #f8e7cb;
+  --paper-ink: #442a22;
+  --paper-accent: #744a28;
+  --paper-mat: #eee4d9;
+}
+
+[data-design="berry-birthday"].sheet,
+[data-design="berry-birthday"].sampleStage {
+  --paper: #fae3e6;
+  --paper-ink: #601730;
+  --paper-accent: #8e254b;
+  --paper-mat: #f1dde2;
+}
+
+[data-design="olive-terracotta"].sheet,
+[data-design="olive-terracotta"].sampleStage {
+  --paper: #fae9c9;
+  --paper-ink: #3a3e25;
+  --paper-accent: #545a33;
+  --paper-mat: #e9e6d6;
+}
+
+.sheet {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--paper-ink) 16%, transparent);
+  border-radius: 0.25rem;
+  background-color: var(--paper);
+  box-shadow: var(--shadow-float);
+  color: var(--paper-ink);
+  container-type: inline-size;
+}
+
+.cover {
+  align-items: center;
+  aspect-ratio: 4 / 5;
+}
+
+.coverArt {
+  z-index: -1;
+  object-fit: cover;
+}
+
+.coverCopy {
+  display: grid;
+  width: 75%;
+  justify-items: center;
+  gap: 3.2cqw;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.coverLabel,
+.coverDate {
+  font-size: 3.1cqw;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.coverLabel {
+  color: var(--paper-accent);
+}
+
+.coverDate {
+  font-size: 3.6cqw;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+}
+
+.coverTitle {
+  font: 500 12.5cqw / 0.99 var(--font-serif);
+  letter-spacing: -0.045em;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.coverTitle[data-long] {
+  font-size: 8.2cqw;
+  line-height: 1.04;
+}
+
+.rule {
+  display: block;
+  width: 10cqw;
+  height: 1px;
+  background: var(--paper-accent);
+  opacity: 0.7;
+}
+
+.cover[data-design="indigo-heirloom"] .coverTitle {
+  font-style: italic;
+  letter-spacing: -0.035em;
+}
+
+.cover[data-design="champagne-evening"] .coverCopy {
+  justify-items: start;
+  text-align: start;
+  width: 72%;
+}
+
+.cover[data-design="champagne-evening"] .coverTitle {
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+
+.cover[data-design="berry-birthday"] .coverCopy {
+  transform: translateY(-8cqw);
+}
+
+.cover[data-design="berry-birthday"] .coverTitle {
+  font-style: italic;
+}
+
+.cover[data-design="olive-terracotta"] .coverTitle {
+  letter-spacing: -0.05em;
+}
+
+.spreadRegion {
+  container: invitation-spread / inline-size;
+}
+
+.spread {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.coverPage {
+  min-width: 0;
+}
+
+.turnPage {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin: 0.5rem auto 0;
+  padding-inline: 0.7rem;
+  border-radius: var(--radius-sm);
+  color: var(--primary);
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.turnPage:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@container invitation-spread (min-width: 43.5rem) {
+  .turnPage {
+    display: none;
+  }
+}
+
+.detailSheet {
+  aspect-ratio: 4 / 5;
+  scroll-margin-block: 1rem;
+  grid-template-rows: auto 1fr;
+}
+
+.detailTrim {
+  position: relative;
+  height: clamp(2.65rem, 14cqw, 4.4rem);
+  border-bottom: 1px solid color-mix(in oklab, var(--paper-ink) 19%, transparent);
+}
+
+.detailTrim img {
+  object-fit: cover;
+  object-position: center top;
+}
+
+.detailCopy {
+  display: grid;
+  align-content: center;
+  gap: clamp(0.75rem, 4cqw, 1.25rem);
+  padding: 6cqw 8cqw 7cqw;
+  overflow-wrap: anywhere;
+}
+
+.detailsTitle {
+  font: 500 clamp(2rem, 9cqw, 3.5rem) / 1.03 var(--font-serif);
+  letter-spacing: -0.04em;
+}
+
+.facts {
+  display: grid;
+  gap: clamp(0.65rem, 3cqw, 0.95rem);
+  padding-block: clamp(0.6rem, 3cqw, 0.9rem);
+  border-block: 1px solid color-mix(in oklab, var(--paper-accent) 35%, transparent);
+}
+
+.facts div {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr);
+  gap: 0.65rem;
+  align-items: baseline;
+}
+
+.facts dt {
+  color: var(--paper-accent);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.facts dd {
+  font-size: clamp(0.88rem, 4cqw, 1.06rem);
+  font-weight: 750;
+  line-height: 1.45;
+}
+
+.facts dd span {
+  display: block;
+}
+
+.facts dd span + span {
+  font-weight: 600;
+}
+
+.address,
+.note {
+  white-space: pre-line;
+}
+
+.note {
+  font-family: var(--font-serif);
+  font-size: clamp(0.94rem, 4cqw, 1.15rem);
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.detailActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.detailActions a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.4rem;
+  padding-inline: 0.7rem;
+  border: 1px solid color-mix(in oklab, var(--paper-accent) 56%, transparent);
+  border-radius: 100vw;
+  color: var(--paper-ink);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.detailActions a:hover {
+  background: color-mix(in oklab, var(--paper-ink) 8%, var(--paper));
+}
+
+.sampleStage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  aspect-ratio: 6 / 5;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--paper-ink) 12%, transparent);
+  border-radius: var(--radius-lg);
+  background: radial-gradient(
+    at top left,
+    color-mix(in oklab, var(--paper-mat) 52%, var(--surface)) 0%,
+    var(--paper-mat) 100%
+  );
+}
+
+.sampleCover {
+  position: relative;
+  isolation: isolate;
+  width: 57%;
+  transform: rotate(-4deg);
+  transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sampleCover::before {
+  position: absolute;
+  z-index: -1;
+  inset: 2% -7% -2% 7%;
+  transform: rotate(10deg);
+  border: 1px solid color-mix(in oklab, var(--paper-ink) 19%, transparent);
+  border-radius: 0.25rem;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 5px,
+      color-mix(in oklab, var(--paper-ink) 8%, transparent) 5px 6px,
+      transparent 6px 11px
+    ),
+    var(--paper);
+  box-shadow: var(--shadow-card);
+  content: "";
+}
+
+.sampleStage:hover .sampleCover,
+.sampleStage:focus-visible .sampleCover {
+  transform: translateY(-3px) rotate(-1deg);
+}
+
+.sampleAction {
+  position: absolute;
+  right: 0.65rem;
+  bottom: 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.32rem 0.56rem 0.32rem 0.7rem;
+  border: 1px solid color-mix(in oklab, var(--paper-ink) 19%, transparent);
+  border-radius: 100vw;
+  background: var(--surface);
+  color: var(--primary);
+  font-size: 0.69rem;
+  font-weight: 800;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sampleCover {
+    transition: none;
+  }
+}

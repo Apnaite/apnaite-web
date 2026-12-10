@@ -1,23 +1,138 @@
-.grid {
-  display: grid;
-  width: min(100%, 26rem);
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(25px, 5vw, 48px) clamp(18px, 3vw, 34px);
+.carousel {
+  --card-width: clamp(16rem, 21vw, 20rem);
+  width: 100%;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: min(100%, 84rem);
+  margin: 0 auto 2px;
+}
+
+.toolbar > p {
+  margin: 0;
+  color: var(--inverse-muted);
+  font: 500 0.9rem/1.45 var(--font-sans);
+}
+
+.controls {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.controlButton,
+.pauseButton {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid color-mix(in oklab, var(--inverse-foreground) 30%, transparent);
+  border-radius: 999px;
+  color: var(--inverse-foreground);
+  background: color-mix(in oklab, var(--inverse-hover) 52%, var(--inverse));
+  font: 700 0.72rem/1 var(--font-sans);
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.controlButton {
+  width: 40px;
   padding: 0;
-  margin: 0 auto;
+}
+
+.pauseButton {
+  padding: 0 13px;
+}
+
+.controlButton:hover,
+.pauseButton:hover {
+  border-color: var(--accent);
+  background: var(--inverse-hover);
+}
+
+.track {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: clamp(8px, 1.2vw, 18px);
+  overflow-x: auto;
+  overflow-y: visible;
+  /* Center the active card inside this track, even when the page has a max-width wrapper. */
+  padding: 52px max(18px, calc((100% - var(--card-width)) / 2)) 62px;
+  margin: 0;
   list-style: none;
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
 }
 
 .card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 0 0 var(--card-width);
   min-width: 0;
+  flex-direction: column;
+  scroll-snap-align: center;
+  transform: translateY(16px) scale(0.76);
+  transform-origin: center center;
+  opacity: 0.48;
+  filter: saturate(0.72) brightness(0.82);
+  transition:
+    transform 650ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 450ms ease,
+    filter 450ms ease;
+  will-change: transform;
 }
 
-.link {
-  display: grid;
-  gap: 10px;
-  border-radius: 14px;
-  color: var(--inverse-foreground);
-  text-decoration: none;
+.card[data-distance="1"] {
+  z-index: 2;
+  transform: translateY(8px) scale(0.9);
+  opacity: 0.76;
+  filter: saturate(0.88) brightness(0.92);
+}
+
+.card[data-distance="0"] {
+  z-index: 5;
+  transform: translateY(-15px) scale(1.09);
+  opacity: 1;
+  filter: none;
+}
+
+.track[data-hovering="true"] .card:not([data-hovered="true"]) {
+  z-index: 0;
+  transform: translateY(18px) scale(0.74);
+  opacity: 0.4;
+  filter: saturate(0.68) brightness(0.75);
+}
+
+.card[data-hovered="true"],
+.card:focus-within {
+  z-index: 20;
+  transform: translateY(-27px) scale(1.17);
+  opacity: 1;
+  filter: none;
+}
+
+.card[data-hovered="true"] .frame,
+.card:focus-within .frame {
+  box-shadow: 0 34px 82px color-mix(in oklab, var(--inverse) 66%, transparent);
 }
 
 .frame {
@@ -25,10 +140,10 @@
   display: block;
   overflow: hidden;
   aspect-ratio: 9 / 16;
-  border: 1px solid var(--border-strong);
-  border-radius: 14px;
+  border: 1px solid color-mix(in oklab, var(--inverse-foreground) 24%, transparent);
+  border-radius: 17px;
   background: var(--inverse-hover);
-  box-shadow: 0 13px 32px #071b1b4a;
+  box-shadow: 0 18px 42px color-mix(in oklab, var(--inverse) 44%, transparent);
 }
 
 .poster,
@@ -43,52 +158,105 @@
 .video {
   opacity: 0;
   pointer-events: none;
+  transition: opacity 300ms ease;
 }
 
 .video[data-playing="true"] {
   opacity: 1;
 }
 
-.title {
-  padding-inline: 2px;
-  font:
-    500 clamp(1.28rem, 2.05vw, 1.65rem) / 1.1 var(--font-source-serif, Georgia),
-    serif;
-  letter-spacing: -0.025em;
+.previewHint {
+  position: absolute;
+  right: 9px;
+  bottom: 9px;
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 9px;
+  border: 1px solid color-mix(in oklab, var(--inverse-foreground) 34%, transparent);
+  border-radius: 999px;
+  color: var(--inverse-foreground);
+  background: color-mix(in oklab, var(--inverse) 78%, transparent);
+  backdrop-filter: blur(8px);
+  font: 700 0.61rem/1 var(--font-sans);
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
 }
 
-.link:hover .title {
-  color: var(--highlight);
+.card:hover .previewHint,
+.card:focus-within .previewHint,
+.card[data-active="true"] .previewHint {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.cardInfo {
+  padding: 13px 2px 0;
+  text-align: center;
+}
+
+.style {
+  margin: 0 0 4px;
+  color: var(--accent-subtle);
+  font: 800 0.6rem/1.25 var(--font-sans);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.titleLink {
+  display: inline-block;
+  border-radius: 3px;
+  color: var(--inverse-foreground);
+  text-decoration: none;
+  font: 500 clamp(1.05rem, 1.5vw, 1.32rem)/1.15 var(--font-serif);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.titleLink:hover {
+  color: var(--accent-subtle);
 }
 
 .actions {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-block-start: 0.7rem;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 10px;
+  opacity: 0;
+  transform: translateY(5px);
+  transition:
+    opacity 220ms ease,
+    transform 220ms ease;
+}
+
+.card[data-distance="0"] .actions,
+.card:hover .actions,
+.card:focus-within .actions {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .create,
-.control {
+.videoButton {
   display: inline-flex;
-  min-height: 44px;
+  min-height: 37px;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 0 12px;
+  gap: 5px;
+  padding: 0 10px;
   border: 1px solid transparent;
   border-radius: 999px;
-  font: inherit;
-  font-size: 0.77rem;
-  font-weight: 750;
-  line-height: 1;
+  font: 750 0.68rem/1 var(--font-sans);
+  white-space: nowrap;
 }
 
 .create {
-  background: var(--accent);
   color: var(--accent-foreground);
+  background: var(--accent);
   text-decoration: none;
 }
 
@@ -96,35 +264,157 @@
   background: var(--accent-hover);
 }
 
-.control {
-  border-color: var(--inverse-muted);
-  background: var(--palette-teal-950);
+.videoButton {
+  border-color: color-mix(in oklab, var(--inverse-foreground) 32%, transparent);
   color: var(--inverse-foreground);
+  background: color-mix(in oklab, var(--inverse) 60%, transparent);
   cursor: pointer;
 }
 
-.control:hover {
+.videoButton:hover {
   border-color: var(--accent);
-  background: var(--palette-teal-800);
+  background: var(--inverse-hover);
 }
 
-.link:focus-visible,
+.trackHint {
+  margin: -5px 0 0;
+  color: var(--inverse-muted);
+  text-align: center;
+  font: 500 0.73rem/1.4 var(--font-sans);
+}
+
+.trackHint span {
+  padding-inline: 5px;
+  color: var(--accent);
+}
+
+.controlButton:focus-visible,
+.pauseButton:focus-visible,
+.previewLink:focus-visible,
+.titleLink:focus-visible,
 .create:focus-visible,
-.control:focus-visible {
+.videoButton:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
-@media (min-width: 42rem) {
-  .grid {
-    width: min(100%, 48rem);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (max-width: 54rem) {
+  .carousel {
+    --card-width: clamp(15.5rem, 30vw, 18.5rem);
+  }
+
+  .track {
+    gap: 5px;
+    padding-block: 42px 54px;
+    padding-inline: max(16px, calc((100% - var(--card-width)) / 2));
+  }
+
+  .toolbar {
+    align-items: flex-end;
+  }
+
+  .toolbar > p {
+    max-width: 28ch;
+    font-size: 0.8rem;
+  }
+
+  .card[data-distance="1"] {
+    transform: translateY(8px) scale(0.84);
+    opacity: 0.7;
+  }
+
+  .card[data-distance="0"] {
+    transform: translateY(-9px) scale(1.06);
+  }
+
+  .card[data-hovered="true"],
+  .card:focus-within {
+    transform: translateY(-18px) scale(1.12);
   }
 }
 
-@media (min-width: 76rem) {
-  .grid {
-    width: min(100%, 75rem);
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+@media (max-width: 34rem) {
+  .carousel {
+    --card-width: 75vw;
+  }
+
+  .toolbar {
+    align-items: center;
+  }
+
+  .toolbar > p {
+    max-width: 20ch;
+    font-size: 0.72rem;
+  }
+
+  .controls {
+    gap: 5px;
+  }
+
+  .controlButton {
+    width: 34px;
+    min-height: 36px;
+  }
+
+  .pauseButton {
+    min-height: 36px;
+    padding-inline: 10px;
+    font-size: 0.67rem;
+  }
+
+  .track {
+    gap: 0;
+    padding-block: 36px 47px;
+  }
+
+  .card[data-distance="0"] {
+    transform: translateY(-5px) scale(1.04);
+  }
+
+  .card[data-distance="1"] {
+    transform: translateY(7px) scale(0.84);
+  }
+
+  .track[data-hovering="true"] .card:not([data-hovered="true"]) {
+    transform: translateY(10px) scale(0.76);
+  }
+
+  .card[data-hovered="true"],
+  .card:focus-within {
+    transform: translateY(-12px) scale(1.1);
+  }
+
+  .actions {
+    opacity: 1;
+    transform: none;
+  }
+
+  .create,
+  .videoButton {
+    min-height: 36px;
+    padding-inline: 8px;
+    font-size: 0.64rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    scroll-behavior: auto;
+  }
+
+  .card,
+  .video,
+  .previewHint,
+  .actions {
+    transition: none;
+  }
+
+  .card,
+  .card[data-distance="0"],
+  .card[data-distance="1"],
+  .track[data-hovering="true"] .card:not([data-hovered="true"]),
+  .card[data-hovered="true"],
+  .card:focus-within {
+    transform: none;
   }
 }

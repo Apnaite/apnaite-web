@@ -15,6 +15,23 @@ npm run dev
 
 Open http://localhost:3000
 
+## Local API
+
+The NestJS API is in `backend/`. It needs Node.js 20.19+ or 22.12+ and a running local
+PostgreSQL server. Create the database and its dedicated login once:
+
+```bash
+createuser --pwprompt apnaite_local
+createdb --owner=apnaite_local apnaite_local
+cp backend/.env.example backend/.env
+npm --prefix backend ci
+```
+
+Replace `replace_me` in `backend/.env` with the role password, URL encoding any
+special characters. Start the API with `npm run dev:api`. It uses port 3001 while
+Next.js runs on 3000. Open [the API health endpoint](http://127.0.0.1:3001/api/health)
+to confirm that the API can query PostgreSQL.
+
 ## Scripts
 
 | Command             | What it does                                          |

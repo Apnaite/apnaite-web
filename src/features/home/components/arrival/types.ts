@@ -17,7 +17,7 @@ export type ArrivalScene = {
   /** Card that fades in once the camera has arrived. */
   arrival: { label?: string; title: string; description: string; createInvitation?: string };
   /** Label of the scroll button for each phase of the animation. */
-  prompts: { start: string; travel?: string; end: string };
+  prompts: { start?: string; travel?: string; end: string };
 };
 
 export type ArrivalPhase = "opening" | "travelling" | "arrived";

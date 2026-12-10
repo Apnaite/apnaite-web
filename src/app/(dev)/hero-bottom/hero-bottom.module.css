@@ -1,0 +1,474 @@
+.page {
+  min-height: 100svh;
+  padding: clamp(32px, 5vw, 76px) clamp(18px, 4vw, 64px) 72px;
+  color: var(--foreground);
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in oklab, var(--tint) 65%, transparent), transparent 46rem),
+    var(--background);
+}
+
+.intro {
+  width: min(850px, 100%);
+  margin: 0 auto clamp(32px, 4vw, 54px);
+  text-align: center;
+}
+
+.pageEyebrow,
+.kicker,
+.bottomEyebrow,
+.inviteLabel {
+  margin: 0;
+  font: 800 0.72rem/1.2 var(--font-sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.pageEyebrow {
+  color: var(--accent-text);
+}
+
+.intro h1 {
+  margin: 14px 0 12px;
+  font: 500 clamp(2.1rem, 4.5vw, 4rem)/1.04 var(--font-serif);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.intro > p:last-child {
+  max-width: 67ch;
+  margin: 0 auto;
+  color: var(--muted-foreground);
+  font: 400 1rem/1.65 var(--font-sans);
+  text-wrap: pretty;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 2.1vw, 32px);
+  width: min(1540px, 100%);
+  margin: 0 auto;
+}
+
+.option {
+  min-width: 0;
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 0.79;
+  min-height: 460px;
+  border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
+  border-radius: 18px;
+  color: var(--inverse-foreground);
+  background: var(--inverse);
+  box-shadow: 0 18px 46px color-mix(in oklab, var(--inverse) 14%, transparent);
+}
+
+.photo,
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 52%;
+}
+
+.shade {
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgb(12 32 34 / 0.66) 0%, rgb(12 32 34 / 0.2) 33%, rgb(12 32 34 / 0.32) 57%, rgb(9 31 33 / 0.94) 100%),
+    linear-gradient(90deg, rgb(8 26 28 / 0.22), transparent 55%, rgb(8 26 28 / 0.2));
+}
+
+.nav {
+  position: absolute;
+  inset: 18px 18px auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: 700 0.62rem/1 var(--font-sans);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+}
+
+.mark {
+  display: grid;
+  width: 20px;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid color-mix(in oklab, var(--accent) 80%, white);
+  border-radius: 7px 7px 5px 5px;
+  color: var(--accent);
+  font: 700 0.75rem/1 var(--font-serif);
+}
+
+.navLinks {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: color-mix(in oklab, var(--inverse-foreground) 83%, transparent);
+  font-size: 0.58rem;
+}
+
+.navLinks i {
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.plan {
+  padding: 8px 10px;
+  border-radius: 99px;
+  color: var(--accent-foreground);
+  background: var(--accent);
+  white-space: nowrap;
+}
+
+.copy {
+  position: absolute;
+  top: 24%;
+  left: 8%;
+  right: 8%;
+  text-align: center;
+}
+
+.kicker {
+  color: color-mix(in oklab, var(--accent) 90%, white);
+  font-size: 0.58rem;
+  letter-spacing: 0.13em;
+}
+
+.copy h2 {
+  max-width: 10ch;
+  margin: 14px auto 10px;
+  font: 500 clamp(2rem, 3.7vw, 3.35rem)/0.95 var(--font-serif);
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+.copy h2 em {
+  color: var(--accent-subtle);
+  font-weight: 500;
+}
+
+.description {
+  max-width: 34ch;
+  margin: 0 auto;
+  color: color-mix(in oklab, var(--inverse-foreground) 88%, transparent);
+  font: 500 clamp(0.72rem, 1vw, 0.9rem)/1.55 var(--font-sans);
+  text-wrap: balance;
+}
+
+.bottomEyebrow {
+  color: color-mix(in oklab, var(--inverse-foreground) 70%, transparent);
+  font-size: 0.56rem;
+  letter-spacing: 0.17em;
+}
+
+.ribbonContent {
+  position: absolute;
+  right: 7%;
+  bottom: 7%;
+  left: 7%;
+  padding: 18px 18px 17px;
+  border: 1px solid color-mix(in oklab, var(--inverse-foreground) 24%, transparent);
+  border-radius: 15px;
+  background: color-mix(in oklab, var(--inverse) 55%, transparent);
+  backdrop-filter: blur(14px);
+  text-align: center;
+}
+
+.events {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1vw, 16px);
+  margin-top: 12px;
+  color: var(--inverse-foreground);
+  font: 500 clamp(0.7rem, 1.1vw, 0.95rem)/1.2 var(--font-serif);
+}
+
+.events i {
+  width: 4px;
+  height: 4px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.journeyContent {
+  position: absolute;
+  right: 5%;
+  bottom: 7%;
+  left: 5%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 17px 12px 18px;
+  border: 1px solid color-mix(in oklab, var(--inverse-foreground) 22%, transparent);
+  border-radius: 15px;
+  background: color-mix(in oklab, var(--inverse) 60%, transparent);
+  backdrop-filter: blur(14px);
+}
+
+.journeyContent > div {
+  display: grid;
+  gap: 5px;
+  justify-items: center;
+  text-align: center;
+}
+
+.journeyContent > div > span {
+  display: grid;
+  width: 23px;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--accent-foreground);
+  background: var(--accent);
+  font: 800 0.58rem/1 var(--font-sans);
+}
+
+.journeyContent b {
+  font: 700 0.68rem/1.2 var(--font-sans);
+}
+
+.journeyContent small {
+  color: color-mix(in oklab, var(--inverse-foreground) 74%, transparent);
+  font: 400 0.55rem/1.25 var(--font-sans);
+}
+
+.journeyContent > i {
+  color: var(--accent);
+  font: 400 1rem/1 var(--font-sans);
+}
+
+.invitationContent {
+  position: absolute;
+  right: 8%;
+  bottom: 6%;
+  left: 8%;
+  display: grid;
+  justify-items: center;
+  padding: 18px 16px 16px;
+  border: 1px solid color-mix(in oklab, var(--foreground) 15%, transparent);
+  border-radius: 8px;
+  color: var(--foreground);
+  background: color-mix(in oklab, var(--background) 96%, transparent);
+  box-shadow: 0 16px 40px rgb(3 18 20 / 0.3);
+  text-align: center;
+}
+
+.inviteLabel {
+  color: var(--accent-text);
+  font-size: 0.53rem;
+}
+
+.inviteNames {
+  margin: 9px 0 5px;
+  font: 500 clamp(1.25rem, 2vw, 1.9rem)/1 var(--font-serif);
+  letter-spacing: -0.035em;
+}
+
+.inviteNames i {
+  color: var(--accent-text);
+  font-weight: 400;
+  font-style: italic;
+}
+
+.inviteDetails {
+  color: var(--muted-foreground);
+  font: 700 0.56rem/1.2 var(--font-sans);
+  letter-spacing: 0.08em;
+}
+
+.inviteRule {
+  width: 38px;
+  height: 1px;
+  margin: 12px 0 10px;
+  background: var(--border);
+}
+
+.inviteLink {
+  color: var(--primary);
+  font: 700 0.66rem/1.2 var(--font-sans);
+}
+
+.inviteLink b {
+  padding-left: 4px;
+  color: var(--accent-text);
+}
+
+.optionInfo {
+  padding: 16px 5px 0;
+}
+
+.optionHeading {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.optionHeading > span {
+  color: var(--accent-text);
+  font: 800 0.72rem/1 var(--font-sans);
+  letter-spacing: 0.12em;
+}
+
+.optionHeading h2 {
+  margin: 0;
+  font: 500 clamp(1.2rem, 1.65vw, 1.55rem)/1.15 var(--font-serif);
+  letter-spacing: -0.025em;
+}
+
+.optionInfo > p {
+  margin: 7px 0 9px 30px;
+  color: var(--muted-foreground);
+  font: 400 0.86rem/1.5 var(--font-sans);
+}
+
+.tag {
+  display: inline-flex;
+  margin-left: 30px;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--accent-text);
+  background: color-mix(in oklab, var(--accent-subtle) 55%, var(--background));
+  font: 800 0.6rem/1 var(--font-sans);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.note {
+  width: min(780px, 100%);
+  margin: 38px auto 0;
+  padding: 16px 20px;
+  border-left: 3px solid var(--accent);
+  color: var(--muted-foreground);
+  background: color-mix(in oklab, var(--surface) 82%, transparent);
+  font: 400 0.92rem/1.6 var(--font-sans);
+}
+
+@media (max-width: 960px) {
+  .grid {
+    grid-template-columns: 1fr;
+    width: min(540px, 100%);
+    gap: 30px;
+  }
+
+  .stage {
+    aspect-ratio: 0.9;
+    min-height: 540px;
+  }
+
+  .copy h2 {
+    font-size: clamp(2.2rem, 8vw, 3.8rem);
+  }
+
+  .description {
+    max-width: 36ch;
+    font-size: 0.9rem;
+  }
+
+  .events {
+    font-size: 1rem;
+  }
+
+  .journeyContent {
+    gap: 14px;
+    padding: 19px 14px 20px;
+  }
+
+  .journeyContent b {
+    font-size: 0.8rem;
+  }
+
+  .journeyContent small {
+    font-size: 0.68rem;
+  }
+
+  .inviteNames {
+    font-size: 1.8rem;
+  }
+
+  .inviteLabel,
+  .inviteDetails {
+    font-size: 0.63rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding-inline: 14px;
+  }
+
+  .stage {
+    min-height: 480px;
+    aspect-ratio: 0.78;
+  }
+
+  .nav {
+    inset: 14px 12px auto;
+  }
+
+  .navLinks {
+    display: none;
+  }
+
+  .copy {
+    top: 25%;
+    left: 6%;
+    right: 6%;
+  }
+
+  .copy h2 {
+    font-size: clamp(2.2rem, 10vw, 3.05rem);
+  }
+
+  .description {
+    font-size: 0.81rem;
+  }
+
+  .ribbonContent {
+    right: 5%;
+    left: 5%;
+    padding: 15px 10px;
+  }
+
+  .events {
+    gap: 9px;
+    font-size: 0.87rem;
+  }
+
+  .journeyContent {
+    gap: 7px;
+    padding-inline: 8px;
+  }
+
+  .journeyContent b {
+    font-size: 0.7rem;
+  }
+
+  .journeyContent small {
+    font-size: 0.55rem;
+  }
+
+  .invitationContent {
+    right: 5%;
+    left: 5%;
+  }
+}

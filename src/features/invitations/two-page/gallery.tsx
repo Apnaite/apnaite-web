@@ -1,0 +1,50 @@
+import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+
+import { Button } from "@/components/ui";
+
+import { cardDesigns } from "./content";
+import { CardCover } from "./cover";
+import styles from "./paper.module.css";
+
+export function CardGallery() {
+  return (
+    <ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-10">
+      {cardDesigns.map((design) => (
+        <li key={design.id} className="min-w-0">
+          <Link
+            href={design.guest}
+            className={styles.sampleStage}
+            data-design={design.id}
+            aria-label={"Preview " + design.title}
+          >
+            <div className={styles.sampleCover} aria-hidden>
+              <CardCover design={design} details={design.sample} titleAs="span" thumbnail />
+            </div>
+            <span className={styles.sampleAction}>
+              Preview <ArrowUpRight size={14} aria-hidden />
+            </span>
+          </Link>
+          <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2 pt-3">
+            <div>
+              <p className="text-xs font-bold text-muted-foreground">{design.occasion}</p>
+              <h2 className="mt-0.5 font-serif text-[clamp(1.4rem,2.1vw,1.8rem)] leading-tight tracking-tight">
+                {design.title}
+              </h2>
+            </div>
+            <Button
+              href={design.editor}
+              variant="outline"
+              shape="pill"
+              size="sm"
+              className="min-h-10"
+              aria-label={"Use " + design.title + " design"}
+            >
+              Use this design
+            </Button>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}

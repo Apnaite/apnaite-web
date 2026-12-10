@@ -1,13 +1,12 @@
-import { validateBloomInvitation, type BloomInvitation } from "./bloom/content";
-
 const fragmentPrefix = "#details=";
 const gzipPrefix = "g.";
 // Six functions and the longest permitted text, including JSON escapes, fit in this budget.
 const maxPayloadBytes = 30_000;
 const maxEncodedLength = Math.ceil((maxPayloadBytes * 4) / 3);
 
-type PayloadResult =
-  { status: "ready"; invitation: BloomInvitation } | { status: "invalid" | "unsupported" };
+export type InvitationValidator<T> = (value: unknown) => T | null;
+
+type PayloadResult<T> = { status: "ready"; invitation: T } | { status: "invalid" | "unsupported" };
 
 const invalid = { status: "invalid" } as const;
 
@@ -50,7 +49,10 @@ export function readInvitationFragment(hash: string) {
   return hash.startsWith(fragmentPrefix) ? hash.slice(fragmentPrefix.length) : null;
 }
 
-export async function decodeInvitationDetails(payload: string): Promise<PayloadResult> {
+export async function decodeInvitationDetails<T>(
+  payload: string,
+  validate: InvitationValidator<T>,
+): Promise<PayloadResult<T>> {
   const compressed = payload.startsWith(gzipPrefix);
   try {
     const bytes = decodeBytes(compressed ? payload.slice(gzipPrefix.length) : payload);
@@ -62,19 +64,20 @@ export async function decodeInvitationDetails(payload: string): Promise<PayloadR
     const decoded = compressed ? await expand(bytes) : bytes;
     if (!decoded) return invalid;
     const envelope = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(decoded));
-    const invitation = envelope?.v === 1 ? validateBloomInvitation(envelope.invitation) : null;
+    const invitation = envelope?.v === 1 ? validate(envelope.invitation) : null;
     return invitation ? { status: "ready", invitation } : invalid;
   } catch {
     return invalid;
   }
 }
 
-export async function createInvitationUrl(
+export async function createInvitationUrl<T>(
   origin: string,
   guestPath: string,
-  details: BloomInvitation,
+  details: T,
+  validate: InvitationValidator<T>,
 ) {
-  const invitation = validateBloomInvitation(details);
+  const invitation = validate(details);
   if (!invitation) throw new Error("Invalid invitation details");
 
   const bytes = new TextEncoder().encode(JSON.stringify({ v: 1, invitation }));
