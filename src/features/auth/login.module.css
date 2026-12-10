@@ -1,0 +1,336 @@
+.page {
+  display: grid;
+  min-height: 100dvh;
+  align-items: center;
+  padding: clamp(1.5rem, 5vh, 3.5rem) 1.5rem;
+  background: var(--background);
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: 46% 54%;
+  width: min(100%, 70rem);
+  min-height: 44rem;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-subtle);
+}
+
+.brand {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  min-width: 0;
+  padding: 2.25rem clamp(1rem, 3vw, 1.875rem);
+  background: var(--inverse);
+}
+
+.logo {
+  justify-self: start;
+  margin-inline-start: 1rem;
+}
+
+.logo svg path:last-child {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: door-open 640ms cubic-bezier(0.2, 0.72, 0.25, 1) both;
+}
+
+.picture {
+  position: relative;
+  isolation: isolate;
+  align-self: center;
+  aspect-ratio: 11 / 10;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--inverse-hover);
+  animation: panel-in 580ms cubic-bezier(0.2, 0.72, 0.25, 1) both;
+}
+
+.picture figcaption {
+  position: absolute;
+  inset: auto 0.95rem 0.95rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--inverse);
+  color: var(--inverse-foreground);
+  font: 500 clamp(1.15rem, 2vw, 1.75rem) / 1.2 var(--font-serif);
+  letter-spacing: -0.022em;
+}
+
+.panel {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 0.8rem;
+  width: min(calc(100% - 3.5rem), 26rem);
+  min-width: 0;
+  padding-block: 2.2rem 4.7rem;
+  margin-inline: auto;
+}
+
+.back a,
+.back button {
+  min-height: 2.3rem;
+  color: var(--muted-foreground);
+  font-size: 0.82rem;
+}
+
+.back svg {
+  color: var(--primary);
+}
+
+.step {
+  align-self: center;
+  min-width: 0;
+  padding-block: 0.75rem;
+  animation: panel-in 280ms cubic-bezier(0.2, 0.72, 0.25, 1) both;
+}
+
+.kicker {
+  color: var(--accent-text);
+  font-size: 0.69rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.title {
+  margin-block: 0.45rem 0;
+  color: var(--primary);
+  font: 500 clamp(2.15rem, 3.6vw, 3.05rem) / 1.06 var(--font-serif);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.google {
+  display: grid;
+  width: 100%;
+  min-height: 3.125rem;
+  grid-template-columns: 2.2rem minmax(0, 1fr) 2.2rem;
+  align-items: center;
+  margin-top: 1.15rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--foreground);
+  cursor: not-allowed;
+  text-align: center;
+  font-size: 0.87rem;
+  font-weight: 800;
+}
+
+.googleMark {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.googleAvailability {
+  color: var(--muted-foreground);
+  text-align: end;
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+
+.divider {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0.74rem;
+  align-items: center;
+  margin-block: 1rem;
+  color: var(--muted-foreground);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.divider::before,
+.divider::after {
+  height: 1px;
+  background: var(--border);
+  content: "";
+}
+
+.form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.form label {
+  font-size: 0.82rem;
+}
+
+.input {
+  height: 3.125rem;
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+}
+
+.phoneField {
+  position: relative;
+}
+
+.countryCode {
+  position: absolute;
+  top: 50%;
+  left: 0.85rem;
+  display: grid;
+  min-height: 1.65rem;
+  align-items: center;
+  padding-inline-end: 0.8rem;
+  transform: translateY(-50%);
+  border-inline-end: 1px solid var(--border);
+  pointer-events: none;
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.withPrefix {
+  padding-inline-start: 4.2rem;
+}
+
+.guest {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin-top: 1.45rem;
+  color: var(--muted-foreground);
+  font-size: 0.81rem;
+  line-height: 1.55;
+}
+
+.guest svg {
+  flex: none;
+  margin-top: 0.17rem;
+  color: var(--primary);
+}
+
+.lead {
+  margin-top: 0.45rem;
+  color: var(--muted-foreground);
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+.devHint {
+  margin-top: 1rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md, 0.5rem);
+  color: var(--muted-foreground);
+  font-size: 0.81rem;
+  line-height: 1.5;
+}
+
+.devHint strong {
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+.codeForm {
+  margin-top: 2rem;
+}
+
+.codeActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-top: 0.55rem;
+}
+
+.codeActions button {
+  min-height: 2.75rem;
+  color: var(--primary);
+}
+
+.timer {
+  color: var(--muted-foreground);
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes door-open {
+  from {
+    opacity: 0.55;
+    transform: perspective(30px) rotateY(-62deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(30px) rotateY(0deg);
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .page {
+    display: block;
+    padding: 0;
+    background: var(--surface-subtle);
+  }
+
+  .shell {
+    display: block;
+    min-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .brand {
+    display: flex;
+    min-height: clamp(4.5rem, 23.5vw, 5.75rem);
+    align-items: center;
+    padding: 0 1.25rem;
+  }
+
+  .logo {
+    margin: 0;
+  }
+
+  .logo svg {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+
+  .picture {
+    display: none;
+  }
+
+  .panel {
+    display: block;
+    width: min(calc(100% - 2.5rem), 26rem);
+    padding-block: 1rem 3rem;
+  }
+
+  .step {
+    padding-block: 1.65rem 0;
+  }
+
+  .title {
+    font-size: clamp(1.95rem, 9.9vw, 3rem);
+  }
+
+  .google {
+    margin-top: 1.45rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo svg path:last-child,
+  .picture,
+  .step {
+    animation: none;
+  }
+}

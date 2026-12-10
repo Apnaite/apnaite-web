@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default function InvitationsPage() {
   return (
     <>
-      <SiteHeader showSignIn={false} action={null} />
+      <SiteHeader action={null} />
       <main id="main">
         <Section id="two-page-invitations" spacing="sm" aria-labelledby="two-page-title">
           <Container>

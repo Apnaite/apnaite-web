@@ -15,22 +15,17 @@ npm run dev
 
 Open http://localhost:3000
 
-## Local API
+## Local sign-in
 
-The NestJS API is in `backend/`. It needs Node.js 20.19+ or 22.12+ and a running local
-PostgreSQL server. Create the database and its dedicated login once:
+Start the NestJS API with `npm run dev` in the sibling `../backend` checkout. Its README
+covers PostgreSQL and migrations. The site forwards every `/api/*` request to
+`APNAITE_API_ORIGIN`, which defaults to `http://127.0.0.1:3001`. For local testing with the
+development login, every code is `111111` (the API's `DEV_OTP_CODE`); the code is also
+printed in the backend terminal. The API's Swagger docs also open at
+http://localhost:3000/api/docs.
 
-```bash
-createuser --pwprompt apnaite_local
-createdb --owner=apnaite_local apnaite_local
-cp backend/.env.example backend/.env
-npm --prefix backend ci
-```
-
-Replace `replace_me` in `backend/.env` with the role password, URL encoding any
-special characters. Start the API with `npm run dev:api`. It uses port 3001 while
-Next.js runs on 3000. Open [the API health endpoint](http://127.0.0.1:3001/api/health)
-to confirm that the API can query PostgreSQL.
+Set `APNAITE_API_ORIGIN` to the hosted API origin when building for deployment, and include
+the frontend's origin in the backend's `FRONTEND_ORIGINS`.
 
 ## Scripts
 

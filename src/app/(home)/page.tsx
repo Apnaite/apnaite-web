@@ -30,7 +30,6 @@ export default function HomePage() {
         header={
           <SiteHeader
             variant="overlay"
-            showSignIn={false}
             action={
               <OpenSampleButton
                 mode="plan"
