@@ -181,5 +181,4 @@ export const faq = {
 export const planPanel = {
   title: "Start with an invitation.",
   description: "Personalise a sample design and see what your guests would receive.",
-  action: "Plan an event",
 };

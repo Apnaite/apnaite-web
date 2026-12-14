@@ -3,9 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Logo } from "@/components/brand/logo";
-import { Button } from "@/components/ui";
 import { mainNav } from "@/config/navigation";
-import { routes } from "@/config/routes";
 import { AccountAction } from "@/features/auth/account-action";
 import { cn } from "@/lib/utils";
 
@@ -20,23 +18,17 @@ type SiteHeaderProps = {
    * overlay: transparent, drawn over a hero photo. Links move to a second row on phones.
    */
   variant?: "solid" | "overlay";
-  /** Main call to action on the right. Defaults to "Plan an event" → sign in. */
+  /** Main call to action on the right. None by default. */
   action?: ReactNode;
   /** Show the "Sign in" link next to the action. */
   showSignIn?: boolean;
   className?: string;
 };
 
-const defaultAction = (
-  <Button href={routes.signIn} variant="accent" shape="pill">
-    Plan an event
-  </Button>
-);
-
 /** Top bar for public pages: logo, main links and the main action. */
 export function SiteHeader({
   variant = "solid",
-  action = defaultAction,
+  action = null,
   showSignIn = true,
   className,
 }: SiteHeaderProps) {

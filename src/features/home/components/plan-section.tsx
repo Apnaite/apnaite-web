@@ -2,9 +2,8 @@ import { Container, Section } from "@/components/layout";
 import { Heading } from "@/components/ui";
 
 import { planPanel } from "../content";
-import { OpenSampleButton } from "./sample-dialog/open-sample-button";
 
-/** Closing panel: "Start with an invitation." with the Plan an event button. */
+/** Closing panel: "Start with an invitation." */
 export function PlanSection() {
   return (
     <Section
@@ -33,15 +32,6 @@ export function PlanSection() {
               {planPanel.description}
             </p>
           </div>
-          <OpenSampleButton
-            mode="plan"
-            template="wedding"
-            variant="accent"
-            size="lg"
-            className="w-full sm:w-auto"
-          >
-            {planPanel.action}
-          </OpenSampleButton>
         </div>
       </Container>
     </Section>

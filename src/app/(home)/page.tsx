@@ -5,7 +5,6 @@ import {
   HowItWorksSection,
   InvitationOccasions,
   InvitationShowcase,
-  OpenSampleButton,
   PlanSection,
   SampleDialogProvider,
   SampleRsvpSection,
@@ -27,21 +26,7 @@ export default function HomePage() {
       </a>
       <ArrivalHero
         scene={weddingHouseScene}
-        header={
-          <SiteHeader
-            variant="overlay"
-            action={
-              <OpenSampleButton
-                mode="plan"
-                variant="accent"
-                shape="pill"
-                className="font-extrabold"
-              >
-                Plan an event
-              </OpenSampleButton>
-            }
-          />
-        }
+        header={<SiteHeader variant="overlay" action={null} />}
       />
       <InvitationShowcase />
       <InvitationOccasions />
