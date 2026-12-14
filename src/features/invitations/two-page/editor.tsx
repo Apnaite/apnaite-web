@@ -7,6 +7,7 @@ import { Button, Field, Heading, Input, Textarea } from "@/components/ui";
 import { routes } from "@/config/routes";
 
 import { cardToEvent } from "../events/adapters";
+import { newId } from "../events/ids";
 import { PublishPanel } from "../events/publish-panel";
 import { usePublishing, type Published } from "../events/use-publishing";
 import { createInvitationUrl } from "../share-link";
@@ -34,13 +35,18 @@ export function CardEditor({
 }: {
   design: CardDesign;
   /** A saved invitation opened from its edit link. */
-  existing?: { published: Published; details: CardDetails };
+  existing?: { published: Published; details: CardDetails; functionId: string };
   onDeleted?: () => void;
 }) {
   const [draft, setDraft] = useState(existing?.details ?? emptyDraft);
+  // The card's one function keeps this id from the first save, so guest access stays attached.
+  const [functionId] = useState(() => existing?.functionId ?? newId());
   const publishing = usePublishing(
     design.id,
-    existing && { published: existing.published, content: cardToEvent(existing.details, design) },
+    existing && {
+      published: existing.published,
+      content: cardToEvent(existing.details, design, functionId),
+    },
   );
   const [review, setReview] = useState<Review | null>(null);
   const [pending, setPending] = useState(false);
@@ -149,7 +155,7 @@ export function CardEditor({
             <div className="text-sm leading-relaxed text-muted-foreground">
               <PublishPanel
                 publishing={publishing}
-                content={cardToEvent(review.details, design)}
+                content={cardToEvent(review.details, design, functionId)}
                 shareMessage={"You’re invited!\n" + review.details.title}
                 isLocal={review.isLocal}
                 onDeleted={onDeleted}

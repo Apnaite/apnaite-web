@@ -23,6 +23,7 @@ export type Person = {
 };
 
 export type EventFunction = {
+  id?: string;
   name: string;
   kind?: string;
   date: string;
@@ -69,5 +70,81 @@ export type ManagedEvent = EventContent & {
 export type InvitationView = EventContent & {
   template: { id: string; format: string; version: number };
   link: { kind: string };
+  /** Set for personal links. */
+  viewer: InvitationViewer | null;
   event: { type: string; status: string; revision: number };
+};
+
+export type InvitationViewer = {
+  name: string;
+  /** "Dear Verma ji & family", or the guest's name. */
+  greeting: string;
+  maxAdults: number;
+  maxChildren: number;
+};
+
+// ------------------------------------------------------------------ guest list (host only)
+
+export type Side = "BRIDE" | "GROOM" | "BOTH" | "NONE";
+export type Audience = "ALL_INVITEES" | "RESTRICTED";
+
+export type LinkState = {
+  linkToken: string | null;
+  firstOpenedAt: string | null;
+  lastOpenedAt: string | null;
+  openCount: number;
+};
+
+export type GuestListFunction = {
+  id: string;
+  name: string;
+  kind: string;
+  date: string | null;
+  startTime: string | null;
+  audience: Audience;
+};
+
+export type GuestGroup = LinkState & {
+  id: string;
+  name: string;
+  side: Side;
+  functionIds: string[];
+  guestCount: number;
+  seesFunctionIds: string[];
+};
+
+export type FunctionOverride = { functionId: string; access: "ALLOW" | "DENY" };
+
+export type Guest = LinkState & {
+  id: string;
+  name: string;
+  salutation: string | null;
+  phone: string | null;
+  side: Side;
+  maxAdults: number;
+  maxChildren: number;
+  notes: string | null;
+  groupIds: string[];
+  overrides: FunctionOverride[];
+  seesFunctionIds: string[];
+  lastSentAt: string | null;
+};
+
+export type GuestList = {
+  functions: GuestListFunction[];
+  openLink: { linkToken: string | null; seesFunctionIds: string[] };
+  groups: GuestGroup[];
+  guests: Guest[];
+};
+
+export type GuestInput = {
+  name?: string;
+  salutation?: string | null;
+  phone?: string | null;
+  side?: Side;
+  maxAdults?: number;
+  maxChildren?: number;
+  notes?: string | null;
+  groupIds?: string[];
+  overrides?: FunctionOverride[];
 };

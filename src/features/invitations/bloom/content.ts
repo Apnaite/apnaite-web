@@ -7,6 +7,8 @@ export const bloomDesign = {
 } as const;
 
 export interface BloomEvent {
+  /** Set once saved (or chosen by the editor), so edits keep guest access to the function. */
+  id?: string;
   title: string;
   date: string;
   time: string;
@@ -149,7 +151,13 @@ export function validateBloomInvitation(value: unknown): BloomInvitation | null 
       !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)
     )
       return null;
+    const id =
+      typeof fields.id === "string" &&
+      /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(fields.id)
+        ? fields.id
+        : undefined;
     events.push({
+      ...(id ? { id } : {}),
       title,
       date,
       time,

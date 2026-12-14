@@ -8,6 +8,7 @@ import { Button, Field, Input, Textarea } from "@/components/ui";
 import { routes } from "@/config/routes";
 
 import { bloomToEvent } from "../events/adapters";
+import { newId } from "../events/ids";
 import { PublishPanel } from "../events/publish-panel";
 import { usePublishing, type Published } from "../events/use-publishing";
 import { createInvitationUrl } from "../share-link";
@@ -23,7 +24,17 @@ const maxEvents = 6;
 const pair = [0, 1] as const;
 
 function newFunction(key: number, date: string, title = ""): DraftEvent {
-  return { key, title, date, time: "", description: "", outfit: "", location: "", subSchedule: "" };
+  return {
+    key,
+    id: newId(),
+    title,
+    date,
+    time: "",
+    description: "",
+    outfit: "",
+    location: "",
+    subSchedule: "",
+  };
 }
 
 function emptyDraft(sample: BloomInvitation): Draft {

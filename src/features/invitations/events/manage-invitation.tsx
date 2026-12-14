@@ -10,6 +10,7 @@ import { CardEditor } from "../two-page/editor";
 import { eventToBloom, eventToCard } from "./adapters";
 import { getEvent, InvitationApiError } from "./api";
 import { findDesign } from "./designs";
+import { GuestsPanel } from "./guests-panel";
 import type { ManagedEvent } from "./types";
 
 type State =
@@ -42,9 +43,41 @@ function Message({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
+type Tab = "invitation" | "guests";
+
+const tabs: { id: Tab; label: string }[] = [
+  { id: "invitation", label: "Invitation" },
+  { id: "guests", label: "Guests & links" },
+];
+
+/** Switches between the editor and the guest list. The editor stays mounted, keeping unsaved edits. */
+function TabBar({ tab, onChange }: { tab: Tab; onChange: (tab: Tab) => void }) {
+  return (
+    <nav
+      aria-label="Manage invitation"
+      className="sticky top-0 z-40 flex justify-center gap-1 border-b border-border bg-surface/95 px-4 py-2 backdrop-blur"
+    >
+      {tabs.map(({ id, label }) => (
+        <Button
+          key={id}
+          type="button"
+          size="sm"
+          shape="pill"
+          variant={tab === id ? "primary" : "ghost"}
+          aria-current={tab === id ? "page" : undefined}
+          onClick={() => onChange(id)}
+        >
+          {label}
+        </Button>
+      ))}
+    </nav>
+  );
+}
+
 export function ManageInvitation({ eventId }: { eventId: string }) {
   const key = useSyncExternalStore(subscribe, readKey, () => null);
   const [state, setState] = useState<State>({ status: "loading" });
+  const [tab, setTab] = useState<Tab>("invitation");
 
   useEffect(() => {
     if (!key) return;
@@ -114,34 +147,52 @@ export function ManageInvitation({ eventId }: { eventId: string }) {
     revision: event.revision,
   };
   const onDeleted = () => setState({ status: "deleted" });
-
-  if (entry?.kind === "animated") {
-    const invitation = eventToBloom(event, entry.sample);
-    if (invitation) {
-      return (
-        <BloomEditor
-          design={entry.design}
-          sample={entry.sample}
-          previewInstruction={entry.previewInstruction}
-          existing={{ published, invitation }}
-          onDeleted={onDeleted}
-        />
-      );
-    }
-  } else if (entry?.kind === "card") {
-    const details = eventToCard(event);
-    if (details) {
-      return (
-        <CardEditor design={entry.design} existing={{ published, details }} onDeleted={onDeleted} />
-      );
-    }
+  const editor = renderEditor();
+  if (!editor) {
+    return (
+      <Message title="This invitation can’t be edited here yet">
+        <Text className="text-muted-foreground">
+          Its design isn’t available in this version of the editor.
+        </Text>
+      </Message>
+    );
   }
 
   return (
-    <Message title="This invitation can’t be edited here yet">
-      <Text className="text-muted-foreground">
-        Its design isn’t available in this version of the editor.
-      </Text>
-    </Message>
+    <>
+      <TabBar tab={tab} onChange={setTab} />
+      <div hidden={tab !== "invitation"}>{editor}</div>
+      {tab === "guests" && <GuestsPanel eventId={event.id} manageToken={key} title={event.title} />}
+    </>
   );
+
+  function renderEditor() {
+    if (entry?.kind === "animated") {
+      const invitation = eventToBloom(event, entry.sample);
+      if (invitation) {
+        return (
+          <BloomEditor
+            design={entry.design}
+            sample={entry.sample}
+            previewInstruction={entry.previewInstruction}
+            existing={{ published, invitation }}
+            onDeleted={onDeleted}
+          />
+        );
+      }
+    } else if (entry?.kind === "card") {
+      const details = eventToCard(event);
+      const functionId = event.functions[0]?.id;
+      if (details && functionId) {
+        return (
+          <CardEditor
+            design={entry.design}
+            existing={{ published, details, functionId }}
+            onDeleted={onDeleted}
+          />
+        );
+      }
+    }
+    return null;
+  }
 }

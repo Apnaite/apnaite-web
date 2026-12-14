@@ -1,4 +1,12 @@
-import type { CreatedEvent, EventContent, ManagedEvent } from "./types";
+import type {
+  Audience,
+  CreatedEvent,
+  EventContent,
+  GuestInput,
+  GuestList,
+  ManagedEvent,
+  Side,
+} from "./types";
 
 export class InvitationApiError extends Error {
   constructor(
@@ -11,7 +19,7 @@ export class InvitationApiError extends Error {
 }
 
 const messages: Record<number, string> = {
-  404: "This edit link isn’t valid, or the invitation was deleted.",
+  404: "This edit link isn’t valid, or the invitation (or this guest or group) was deleted.",
   409: "This invitation was changed in another tab or device. Reload to see the latest version.",
   429: "Too many invitations from this network. Try again in an hour.",
 };
@@ -40,7 +48,12 @@ async function request<T>(path: string, init: RequestInit & { manageToken?: stri
   const message =
     response.status === 400 && typeof error?.message === "string"
       ? "Check the details: " + error.message
-      : (messages[response.status] ?? unavailable);
+      : // A 409 from the guest list says what clashed ("There is already a group called …").
+        response.status === 409 &&
+          typeof error?.message === "string" &&
+          !path.match(/^\/events\/[^/]+$/)
+        ? error.message
+        : (messages[response.status] ?? unavailable);
   throw new InvitationApiError(response.status, message);
 }
 
@@ -73,4 +86,56 @@ export function deleteEvent(eventId: string, manageToken: string) {
     method: "DELETE",
     manageToken,
   });
+}
+
+// ------------------------------------------------------------------ guest list
+
+function eventPath(eventId: string, rest: string) {
+  return "/events/" + encodeURIComponent(eventId) + rest;
+}
+
+/** Calls for one event's guest list, all with its manage token. */
+export function guestListApi(eventId: string, manageToken: string) {
+  const call = <T>(method: string, rest: string, body?: unknown) =>
+    request<T>(eventPath(eventId, rest), {
+      method,
+      manageToken,
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+  const id = encodeURIComponent;
+
+  return {
+    list: () => call<GuestList>("GET", "/guests"),
+    setAudience: (functionId: string, audience: Audience) =>
+      call<void>("PATCH", "/functions/" + id(functionId), { audience }),
+    createGroup: (group: { name: string; side?: Side; functionIds: string[] }) =>
+      call<{ id: string }>("POST", "/groups", group),
+    updateGroup: (groupId: string, group: { name?: string; functionIds?: string[] }) =>
+      call<void>("PATCH", "/groups/" + id(groupId), group),
+    deleteGroup: (groupId: string) => call<void>("DELETE", "/groups/" + id(groupId)),
+    newGroupLink: (groupId: string) =>
+      call<{ linkToken: string }>("POST", "/groups/" + id(groupId) + "/new-link"),
+    createGuests: (guests: GuestInput[]) =>
+      call<{
+        created: { id: string; name: string }[];
+        skipped: { name: string; phone: string; existingGuest: string }[];
+      }>("POST", "/guests", { guests }),
+    updateGuest: (guestId: string, guest: GuestInput) =>
+      call<void>("PATCH", "/guests/" + id(guestId), guest),
+    deleteGuest: (guestId: string) => call<void>("DELETE", "/guests/" + id(guestId)),
+    newGuestLink: (guestId: string) =>
+      call<{ linkToken: string }>("POST", "/guests/" + id(guestId) + "/new-link"),
+    markSent: (guestId: string) =>
+      call<{ lastSentAt: string }>("POST", "/guests/" + id(guestId) + "/sent"),
+  };
+}
+
+export type GuestListApi = ReturnType<typeof guestListApi>;
+
+/** Tells the server a guest opened their link. Fire and forget. */
+export function reportOpened(linkToken: string) {
+  void fetch("/api/invites/" + encodeURIComponent(linkToken) + "/opened", {
+    method: "POST",
+    keepalive: true,
+  }).catch(() => undefined);
 }

@@ -37,6 +37,7 @@ export function bloomToEvent(invitation: BloomInvitation): EventContent {
       mapUrl: invitation.mapUrl || null,
     },
     functions: invitation.events.map((event) => ({
+      ...(event.id ? { id: event.id } : {}),
       name: event.title,
       date: event.date,
       startTime: event.time,
@@ -72,6 +73,7 @@ export function eventToBloom(content: EventContent, sample: BloomInvitation) {
       }),
     },
     events: content.functions.map((item) => ({
+      id: item.id,
       title: item.name,
       date: item.date,
       time: item.startTime,
@@ -85,14 +87,21 @@ export function eventToBloom(content: EventContent, sample: BloomInvitation) {
   });
 }
 
-export function cardToEvent(details: CardDetails, design: CardDesign): EventContent {
+/** `functionId` keeps the card's one function the same across edits. */
+export function cardToEvent(
+  details: CardDetails,
+  design: CardDesign,
+  functionId: string,
+): EventContent {
   return {
     title: details.title,
     date: details.date,
     story: details.note ? { note: details.note } : null,
     people: contact(details.whatsapp),
     venue: { name: details.venue, address: details.address, mapUrl: null },
-    functions: [{ name: design.occasion, date: details.date, startTime: details.time }],
+    functions: [
+      { id: functionId, name: design.occasion, date: details.date, startTime: details.time },
+    ],
     customization: {},
   };
 }

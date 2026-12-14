@@ -9,6 +9,8 @@ import type { BloomInvitation } from "@/features/invitations/bloom/content";
 import { BloomInvitationPage } from "@/features/invitations/bloom/invitation";
 import { eventToBloom, eventToCard } from "@/features/invitations/events/adapters";
 import { findDesign, isLinkToken, previewImage } from "@/features/invitations/events/designs";
+import { GuestArrival } from "@/features/invitations/events/guest-arrival";
+import { NoFunctionsYet } from "@/features/invitations/events/no-functions";
 import { getInvitation } from "@/features/invitations/events/server";
 import { RambaghInvitation } from "@/features/invitations/rambagh/invitation";
 import { RosewaterInvitation } from "@/features/invitations/rosewater/invitation";
@@ -95,6 +97,24 @@ export default async function InvitationPage({ params }: Props) {
   if (card) return <CardInvitation design={card} />;
 
   const { view, entry } = await savedInvitation(segment);
+  return (
+    <>
+      {/* The no-functions page greets the guest itself. */}
+      <GuestArrival linkToken={segment} viewer={view.functions.length ? view.viewer : null} />
+      {savedPage(segment, view, entry)}
+    </>
+  );
+}
+
+/** The design with the guest's invitation, showing only the functions their link may see. */
+function savedPage(
+  segment: string,
+  view: Awaited<ReturnType<typeof savedInvitation>>["view"],
+  entry: Awaited<ReturnType<typeof savedInvitation>>["entry"],
+) {
+  if (view.functions.length === 0) {
+    return <NoFunctionsYet title={view.title} greeting={view.viewer?.greeting} />;
+  }
   if (entry.kind === "card") {
     const saved = eventToCard(view);
     if (!saved) throw new Error(`Invitation ${segment} doesn't fit ${entry.design.id}.`);
