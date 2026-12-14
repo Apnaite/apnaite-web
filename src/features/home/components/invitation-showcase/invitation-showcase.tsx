@@ -1,17 +1,24 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
-import { useEffect } from "react";
+import { BookOpen, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
 
-import { Container, Section } from "@/components/layout";
-import { Button, Heading, Highlight, Text } from "@/components/ui";
-import { routes } from "@/config/routes";
+import { Section } from "@/components/layout";
+import { Heading, Highlight } from "@/components/ui";
 import { invitationTemplates } from "@/features/invitations/gallery/content";
 import { TemplateGrid } from "@/features/invitations/gallery/template-grid";
+import { cardDesigns } from "@/features/invitations/two-page/content";
 
 import { invitationShowcase, sections } from "../../content";
 
+const formats = [
+  { id: "animated", icon: Sparkles, templates: invitationTemplates },
+  { id: "paper", icon: BookOpen, templates: cardDesigns },
+] as const;
+
 export function InvitationShowcase() {
+  const [format, setFormat] = useState<(typeof formats)[number]>(formats[0]);
+
   useEffect(() => {
     if (window.location.hash !== `#${sections.invitations}`) return;
 
@@ -26,26 +33,44 @@ export function InvitationShowcase() {
     <Section
       id={sections.invitations}
       tone="inverse"
-      spacing="md"
+      spacing="none"
+      className="scroll-mt-0 pt-[clamp(2rem,4.4svh,4.5rem)] pb-[clamp(1.5rem,4svh,3.5rem)]"
       aria-labelledby="invitation-showcase-title"
     >
-      <Container>
-        <header className="mx-auto mb-8 flex max-w-[67rem] flex-wrap items-end justify-between gap-x-5 gap-y-4 sm:mb-10">
-          <div>
-            <Heading as="h2" id="invitation-showcase-title" size="xl">
-              {invitationShowcase.heading.lead}{" "}
-              <Highlight className="text-accent">{invitationShowcase.heading.highlight}</Highlight>
-            </Heading>
-            <Text tone="muted" className="mt-3">
-              {invitationShowcase.description}
-            </Text>
-          </div>
-          <Button href={routes.twoPageInvitations} variant="outline" shape="pill">
-            Browse two-page invitations <ArrowUpRight aria-hidden />
-          </Button>
-        </header>
-        <TemplateGrid templates={invitationTemplates} scrollPreviewId="sheesh-mahal" />
-      </Container>
+      <header className="mb-4 text-center sm:mb-6">
+        <Heading
+          as="h2"
+          id="invitation-showcase-title"
+          size="lg"
+          className="max-sm:text-[clamp(2.125rem,10vw,2.75rem)]"
+        >
+          {invitationShowcase.heading.lead}{" "}
+          <Highlight className="text-accent">{invitationShowcase.heading.highlight}</Highlight>
+        </Heading>
+        <div
+          role="group"
+          aria-label="Invitation format"
+          className="mt-3 inline-flex gap-6 text-sm font-bold sm:mt-4 sm:gap-8 sm:text-base"
+        >
+          {formats.map((choice) => (
+            <button
+              key={choice.id}
+              type="button"
+              aria-pressed={choice.id === format.id}
+              onClick={() => setFormat(choice)}
+              className="flex min-h-11 cursor-pointer items-center gap-2 border-b-2 border-transparent px-1 text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-accent aria-pressed:text-accent motion-reduce:transition-none"
+            >
+              <choice.icon size={17} aria-hidden />
+              {invitationShowcase.formats[choice.id]}
+            </button>
+          ))}
+        </div>
+      </header>
+      <TemplateGrid
+        key={format.id}
+        templates={format.templates}
+        scrollPreviewId={format.id === "animated" ? "sheesh-mahal" : undefined}
+      />
     </Section>
   );
 }

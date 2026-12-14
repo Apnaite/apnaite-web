@@ -15,7 +15,7 @@ export function HowItWorksSection() {
           title={howItWorks.title}
           description={howItWorks.description}
         />
-        <ol className="grid gap-3.5 md:grid-cols-3 md:gap-[clamp(12px,2vw,26px)]">
+        <ol className="grid grid-cols-1 gap-3.5 md:grid-cols-3 md:gap-[clamp(12px,2vw,26px)]">
           {howItWorks.steps.map((step) => (
             <li
               key={step.title}

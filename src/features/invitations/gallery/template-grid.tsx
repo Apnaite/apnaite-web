@@ -1,509 +1,365 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play, Square } from "lucide-react";
+import { ArrowUpRight, Play, Square } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { useCallback, useEffect, type CSSProperties, useRef, useState } from "react";
 
+import type { CardDesign } from "../two-page/content";
+import { CardCover } from "../two-page/cover";
 import type { InvitationTemplate } from "./content";
 import styles from "./template-grid.module.css";
 
-type PreviewId = InvitationTemplate["id"];
-type PlaybackMode = "hover" | "manual" | "scroll";
-type CarouselItem = {
-  key: string;
-  cycle: number;
-  template: InvitationTemplate;
-};
-type Playback = {
-  element: HTMLVideoElement;
-  key: string;
-  mode: PlaybackMode;
-};
+type Design = InvitationTemplate | CardDesign;
 
-const CYCLES = 5;
 const AUTO_ADVANCE_MS = 5200;
+const SIDE_CARDS = 2;
 
-function release(element: HTMLVideoElement) {
-  element.pause();
-  element.removeAttribute("src");
-  element.load();
+function wrap(index: number, length: number) {
+  return ((index % length) + length) % length;
 }
 
 export function TemplateGrid({
   templates,
   scrollPreviewId,
 }: {
-  templates: readonly InvitationTemplate[];
-  scrollPreviewId?: PreviewId;
+  templates: readonly Design[];
+  scrollPreviewId?: InvitationTemplate["id"];
 }) {
-  const grid = useRef<HTMLUListElement>(null);
-  const playback = useRef<Playback | null>(null);
-  const animationFrame = useRef<number | null>(null);
-  const interactionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // The carousel starts in the middle cycle, on the requested preview (or the first design).
-  const templateCount = templates.length;
-  const preferred = scrollPreviewId
-    ? templates.findIndex((template) => template.id === scrollPreviewId)
-    : 0;
-  const startIndex = templateCount ? templateCount * 2 + Math.max(0, preferred) : 0;
-  const startKey = (scrollPreviewId ?? "") + ":" + templates.map(({ id }) => id).join(",");
-
-  const activeIndexRef = useRef(startIndex);
-  const [activeIndex, setActiveIndex] = useState(startIndex);
-  // When the designs or the requested preview change, start again from the new position.
-  // Adjusting state during render (instead of in an effect) avoids an extra render pass.
-  const [currentStartKey, setCurrentStartKey] = useState(startKey);
-  if (currentStartKey !== startKey) {
-    setCurrentStartKey(startKey);
-    setActiveIndex(startIndex);
-  }
-  const [requestedKey, setRequestedKey] = useState<string | null>(null);
-  const [playingKey, setPlayingKey] = useState<string | null>(null);
-  const [status, setStatus] = useState("");
-  const [autoPaused, setAutoPaused] = useState(false);
-  const [pointerInside, setPointerInside] = useState(false);
-  const [focusInside, setFocusInside] = useState(false);
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const [interacting, setInteracting] = useState(false);
+  const track = useRef<HTMLUListElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const count = templates.length;
+  // The first indicator always corresponds to the opening design.
+  const startIndex = templates.findIndex(({ id }) => id === scrollPreviewId);
+  const designs =
+    startIndex > 0
+      ? [...templates.slice(startIndex), ...templates.slice(0, startIndex)]
+      : templates;
+  // Extra copies let cards wrap behind the visible fan without moving the active video.
+  const cards = [...designs, ...designs, ...designs];
+  const [center, setCenter] = useState(count);
+  const drag = useRef<{ id: number; x: number; y: number } | null>(null);
+  const dragged = useRef(false);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const [overGallery, setOverGallery] = useState(false);
   const [visible, setVisible] = useState(false);
-  const [tabVisible, setTabVisible] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [desktop, setDesktop] = useState(false);
+  const [browsing, setBrowsing] = useState(false);
+  const [stopped, setStopped] = useState(false);
+  const [manual, setManual] = useState<number | null>(null);
+  const [finished, setFinished] = useState<number | null>(null);
+  const [message, setMessage] = useState("");
 
-  const items = useMemo<CarouselItem[]>(
-    () =>
-      Array.from({ length: CYCLES }, (_, cycle) =>
-        templates.map((template) => ({
-          key: String(cycle) + "-" + template.id,
-          cycle,
-          template,
-        })),
-      ).flat(),
-    [templates],
-  );
-  const activeCycle = templateCount ? Math.floor(activeIndex / templateCount) : 0;
-  const activeItem = items[activeIndex];
-  const advanceDelay = activeItem?.template.previewHoldMs ?? AUTO_ADVANCE_MS;
+  const front = hovered ?? center;
+  const current = designs[center % count];
+  const animated = current && "video" in current;
+  const playing =
+    animated && visible && !stopped && finished !== front && (!reducedMotion || manual === front);
+  const canAdvance = animated && desktop && !reducedMotion && !browsing && !stopped;
+  const advanceDelay = animated ? (current.previewHoldMs ?? AUTO_ADVANCE_MS) : 0;
 
-  const stop = useCallback((element?: HTMLVideoElement) => {
-    const current = playback.current;
-    if (!current || (element && current.element !== element)) return;
-    playback.current = null;
-    release(current.element);
-    setRequestedKey(null);
-    setPlayingKey(null);
-  }, []);
-
-  const normalizeIndex = useCallback(
-    (index: number) => {
-      if (!templateCount) return 0;
-      if (index < templateCount) return index + templateCount * 2;
-      if (index >= templateCount * (CYCLES - 1)) return index - templateCount * 2;
-      return index;
+  const move = useCallback(
+    (delta: number) => {
+      setCenter((index) => wrap(index + delta, cards.length));
+      setFinished(null);
+      setHovered(null);
+      setManual(null);
+      setMessage("");
     },
-    [templateCount],
+    [cards.length],
   );
-
-  const scrollToIndex = useCallback((index: number, smooth: boolean) => {
-    const list = grid.current;
-    const card = list?.querySelector<HTMLElement>('[data-carousel-index="' + index + '"]');
-    if (!list || !card) return;
-    const listRect = list.getBoundingClientRect();
-    const cardRect = card.getBoundingClientRect();
-    const left =
-      list.scrollLeft + cardRect.left - listRect.left + cardRect.width / 2 - list.clientWidth / 2;
-    list.scrollTo({ left, behavior: smooth ? "smooth" : "auto" });
-  }, []);
-
-  const selectIndex = useCallback(
-    (rawIndex: number, smooth = true) => {
-      const index = normalizeIndex(rawIndex);
-      activeIndexRef.current = index;
-      setActiveIndex(index);
-      scrollToIndex(index, smooth);
-    },
-    [normalizeIndex, scrollToIndex],
-  );
-
-  const begin = useCallback(
-    (template: InvitationTemplate, key: string, element: HTMLVideoElement, mode: PlaybackMode) => {
-      if (document.hidden || playback.current?.key === key) return;
-      stop();
-      setStatus("");
-      const next: Playback = { element, key, mode };
-      playback.current = next;
-      setRequestedKey(key);
-      // Videos stay unloaded until a card reaches the centre or a guest hovers/focuses it.
-      element.src = template.video;
-      element.muted = true;
-      void element.play().catch(() => {
-        if (playback.current !== next) return;
-        stop(element);
-        if (mode === "manual")
-          setStatus("The walkthrough for " + template.title + " could not play.");
-      });
-    },
-    [stop],
-  );
-
-  const markInteraction = useCallback(() => {
-    setInteracting(true);
-    if (interactionTimer.current) clearTimeout(interactionTimer.current);
-    interactionTimer.current = setTimeout(() => setInteracting(false), 2600);
-  }, []);
-
-  const onScroll = useCallback(() => {
-    if (animationFrame.current !== null) cancelAnimationFrame(animationFrame.current);
-    animationFrame.current = requestAnimationFrame(() => {
-      const list = grid.current;
-      if (!list) return;
-      const listCenter = list.getBoundingClientRect().left + list.clientWidth / 2;
-      const cards = Array.from(list.querySelectorAll<HTMLElement>("[data-carousel-index]"));
-      let nearestIndex = activeIndexRef.current;
-      let nearestDistance = Number.POSITIVE_INFINITY;
-
-      for (const card of cards) {
-        const index = Number(card.dataset.carouselIndex);
-        const rect = card.getBoundingClientRect();
-        const distance = Math.abs(rect.left + rect.width / 2 - listCenter);
-        if (distance < nearestDistance) {
-          nearestDistance = distance;
-          nearestIndex = index;
-        }
-      }
-
-      const normalized = normalizeIndex(nearestIndex);
-      if (normalized === activeIndexRef.current) return;
-      activeIndexRef.current = normalized;
-      setActiveIndex(normalized);
-      if (normalized !== nearestIndex) scrollToIndex(normalized, false);
-    });
-  }, [normalizeIndex, scrollToIndex]);
 
   useEffect(() => {
-    if (!templateCount) return;
-    activeIndexRef.current = startIndex;
-    scrollToIndex(startIndex, false);
-  }, [startIndex, startKey, scrollToIndex, templateCount]);
-
-  useEffect(() => {
-    const list = grid.current;
+    const list = track.current;
     if (!list) return;
 
-    const visibilityObserver = new IntersectionObserver(
-      ([entry]) => setVisible(entry.isIntersecting),
-      { threshold: 0.08 },
-    );
-    visibilityObserver.observe(list);
-
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(motion.matches);
-    const onMotionChange = () => {
+    const pointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const preferences = () => {
       setReducedMotion(motion.matches);
-      if (motion.matches && playback.current?.mode !== "manual") stop();
+      setDesktop(pointer.matches);
+      setManual(null);
     };
-    const onVisibility = () => {
-      const shown = !document.hidden;
-      setTabVisible(shown);
-      if (!shown) stop();
-    };
-    const onPageHide = () => stop();
+    let inView = false;
+    const updateVisibility = () => setVisible(inView && !document.hidden);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.intersectionRatio >= 0.2;
+        updateVisibility();
+      },
+      { threshold: 0.2 },
+    );
 
-    motion.addEventListener("change", onMotionChange);
-    document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("pagehide", onPageHide);
-
+    observer.observe(list);
+    preferences();
+    motion.addEventListener("change", preferences);
+    pointer.addEventListener("change", preferences);
+    document.addEventListener("visibilitychange", updateVisibility);
     return () => {
-      visibilityObserver.disconnect();
-      motion.removeEventListener("change", onMotionChange);
-      document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("pagehide", onPageHide);
-      if (animationFrame.current !== null) cancelAnimationFrame(animationFrame.current);
-      if (interactionTimer.current) clearTimeout(interactionTimer.current);
-      const current = playback.current;
-      playback.current = null;
-      if (current) release(current.element);
+      observer.disconnect();
+      motion.removeEventListener("change", preferences);
+      pointer.removeEventListener("change", preferences);
+      document.removeEventListener("visibilitychange", updateVisibility);
     };
-  }, [stop]);
+  }, []);
 
+  // Only the foremost card owns a video. Blocked autoplay falls back to the play button.
   useEffect(() => {
-    if (!visible || !tabVisible) stop();
-  }, [stop, tabVisible, visible]);
+    const clip = video.current;
+    if (!playing || !clip) return;
+    let disposed = false;
+    void clip.play().catch(() => {
+      if (!disposed) setFinished(front);
+    });
+    return () => {
+      disposed = true;
+      clip.pause();
+    };
+  }, [playing, front]);
 
+  // Touch users control the row themselves. Hover pauses rotation and selecting a
+  // design keeps it in place so its full walkthrough can finish.
   useEffect(() => {
-    if (!activeItem || reducedMotion || !visible || !tabVisible || !grid.current) return;
-    const video = Array.from(
-      grid.current.querySelectorAll<HTMLVideoElement>("video[data-carousel-key]"),
-    ).find((element) => element.dataset.carouselKey === activeItem.key);
-    if (video) begin(activeItem.template, activeItem.key, video, "scroll");
-  }, [activeItem, begin, reducedMotion, tabVisible, visible]);
+    if (!canAdvance || !visible || overGallery || count < 2) return;
+    const timer = window.setTimeout(() => move(1), advanceDelay);
+    return () => window.clearTimeout(timer);
+  }, [advanceDelay, canAdvance, center, count, overGallery, move, visible]);
 
-  useEffect(() => {
-    if (
-      autoPaused ||
-      pointerInside ||
-      focusInside ||
-      interacting ||
-      reducedMotion ||
-      !visible ||
-      !tabVisible ||
-      templateCount < 2
-    )
-      return;
-
-    const timer = window.setInterval(() => {
-      selectIndex(activeIndexRef.current + 1);
-    }, advanceDelay);
-    return () => window.clearInterval(timer);
-  }, [
-    activeIndex,
-    advanceDelay,
-    autoPaused,
-    focusInside,
-    interacting,
-    pointerInside,
-    reducedMotion,
-    selectIndex,
-    tabVisible,
-    templateCount,
-    visible,
-  ]);
-
-  const move = (direction: -1 | 1) => {
-    markInteraction();
-    selectIndex(activeIndexRef.current + direction);
-  };
-
-  return (
-    <div className={styles.carousel}>
-      <div className={styles.toolbar}>
-        <p>Hover a card to bring it forward and watch its invitation unfold.</p>
-        <div className={styles.controls}>
-          <button
-            type="button"
-            className={styles.controlButton}
-            aria-label="Previous invitation"
-            onClick={() => move(-1)}
-          >
-            <ArrowLeft size={17} aria-hidden />
-          </button>
-          <button
-            type="button"
-            className={styles.pauseButton}
-            aria-pressed={autoPaused}
-            onClick={() => setAutoPaused((paused) => !paused)}
-          >
-            {autoPaused ? <Play size={14} aria-hidden /> : <Pause size={14} aria-hidden />}
-            {autoPaused ? "Resume" : "Pause"}
-          </button>
-          <button
-            type="button"
-            className={styles.controlButton}
-            aria-label="Next invitation"
-            onClick={() => move(1)}
-          >
-            <ArrowRight size={17} aria-hidden />
-          </button>
-        </div>
-      </div>
-
-      <ul
-        ref={grid}
-        className={styles.track}
-        data-hovering={hoveredIndex !== null ? "true" : undefined}
-        aria-label="Invitation designs"
-        onScroll={onScroll}
-        onMouseEnter={() => setPointerInside(true)}
-        onMouseLeave={() => setPointerInside(false)}
-        onPointerDown={markInteraction}
-        onTouchStart={markInteraction}
-        onWheel={markInteraction}
-        onFocusCapture={() => setFocusInside(true)}
-        onBlurCapture={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) setFocusInside(false);
-        }}
-      >
-        {items.map((item, index) => (
-          <TemplateCard
-            key={item.key}
-            item={item}
-            index={index}
-            activeIndex={activeIndex}
-            hovered={hoveredIndex === index}
-            setHovered={setHoveredIndex}
-            reducedMotion={reducedMotion}
-            accessible={item.cycle === activeCycle}
-            requested={requestedKey === item.key}
-            playing={playingKey === item.key}
-            begin={begin}
-            stop={stop}
-            onPlaying={(key) => {
-              if (playback.current?.key === key) setPlayingKey(key);
-            }}
-            onFailure={(element, key) => {
-              if (playback.current?.key !== key) return;
-              const manual = playback.current.mode === "manual";
-              stop(element);
-              if (manual) {
-                setStatus("The walkthrough for " + item.template.title + " could not load.");
-              }
-            }}
-          />
-        ))}
-      </ul>
-
-      <p className={styles.trackHint}>
-        Drag or swipe to explore <span aria-hidden>·</span> centred invitations play automatically
-      </p>
-      <p className="sr-only" role="status">
-        {status}
-      </p>
-    </div>
-  );
-}
-
-function TemplateCard({
-  item,
-  index,
-  activeIndex,
-  hovered,
-  setHovered,
-  reducedMotion,
-  accessible,
-  requested,
-  playing,
-  begin,
-  stop,
-  onPlaying,
-  onFailure,
-}: {
-  item: CarouselItem;
-  index: number;
-  activeIndex: number;
-  hovered: boolean;
-  setHovered: (index: number | null) => void;
-  reducedMotion: boolean;
-  accessible: boolean;
-  requested: boolean;
-  playing: boolean;
-  begin: (
-    template: InvitationTemplate,
-    key: string,
-    element: HTMLVideoElement,
-    mode: PlaybackMode,
-  ) => void;
-  stop: (element?: HTMLVideoElement) => void;
-  onPlaying: (key: string) => void;
-  onFailure: (element: HTMLVideoElement, key: string) => void;
-}) {
-  const video = useRef<HTMLVideoElement>(null);
-  const distance = Math.min(Math.abs(index - activeIndex), 2);
-  const active = index === activeIndex;
-
-  function promote(event?: PointerEvent) {
-    if (event && event.pointerType !== "mouse") return;
-    setHovered(index);
-    const element = video.current;
-    if (element) begin(item.template, item.key, element, "hover");
-  }
-
-  function dismissHover() {
+  function select(index: number) {
+    setBrowsing(true);
     setHovered(null);
+    const delta = index - (center % count);
+    const shortest = delta - Math.round(delta / count) * count;
+    if (shortest) move(shortest);
   }
 
-  function togglePlayback() {
-    const element = video.current;
-    if (!element) return;
-    if (requested) stop(element);
-    else begin(item.template, item.key, element, "manual");
-  }
+  useEffect(() => {
+    const list = track.current;
+    if (!list || count < 2) return;
+    let last = -Infinity;
+    let travel = 0;
+    let advanced = false;
+    function wheel(event: WheelEvent) {
+      if (event.ctrlKey) return;
+      const shifted = event.shiftKey && !event.deltaX;
+      const dx = shifted ? event.deltaY : event.deltaX;
+      if (!dx || (!shifted && Math.abs(dx) <= Math.abs(event.deltaY))) return;
+      event.preventDefault();
+      // Momentum keeps sending wheel events. Re-arm only after a quiet gap.
+      if (event.timeStamp - last > 240) {
+        travel = 0;
+        advanced = false;
+      }
+      last = event.timeStamp;
+      if (advanced) return;
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerWidth : 1;
+      travel += dx * unit;
+      if (Math.abs(travel) < 24) return;
+      advanced = true;
+      setBrowsing(true);
+      move(Math.sign(travel));
+    }
+    list.addEventListener("wheel", wheel, { passive: false });
+    return () => list.removeEventListener("wheel", wheel);
+  }, [count, move]);
+
+  if (!current) return null;
 
   return (
-    <li
-      className={styles.card}
-      data-carousel-index={index}
-      data-distance={distance}
-      data-active={active ? "true" : undefined}
-      data-hovered={hovered ? "true" : undefined}
-      data-playing={playing ? "true" : undefined}
-      aria-hidden={!accessible}
-      inert={!accessible}
-      onPointerEnter={reducedMotion ? undefined : (event) => promote(event)}
-      onPointerLeave={dismissHover}
-      onFocus={() => setHovered(index)}
-      onBlur={(event) => {
-        if (
-          !(event.relatedTarget instanceof Node) ||
-          !event.currentTarget.contains(event.relatedTarget)
-        ) {
-          setHovered(null);
-        }
+    <div
+      className={styles.carousel}
+      data-paper={!animated || undefined}
+      role="group"
+      aria-label={animated ? "Animated invitations" : "Two-page cards"}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") setOverGallery(true);
+      }}
+      onPointerLeave={() => {
+        setOverGallery(false);
+        setHovered(null);
+      }}
+      onFocusCapture={() => setBrowsing(true)}
+      onKeyDown={(event) => {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        const next = wrap(center + (event.key === "ArrowLeft" ? -1 : 1), count);
+        select(next);
+        event.currentTarget
+          .querySelector<HTMLButtonElement>(`[data-picker="${next}"]`)
+          ?.focus({ preventScroll: true });
       }}
     >
-      <Link
-        href={item.template.guest}
-        className={styles.previewLink}
-        aria-label={"Open " + item.template.title + " invitation"}
-        tabIndex={accessible ? undefined : -1}
+      <ul
+        ref={track}
+        className={styles.track}
+        onPointerDown={(event) => {
+          if (!event.isPrimary || event.button !== 0) return;
+          setBrowsing(true);
+          dragged.current = false;
+          drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        }}
+        onPointerMove={(event) => {
+          const start = drag.current;
+          if (!start || start.id !== event.pointerId || dragged.current) return;
+          const dx = Math.abs(event.clientX - start.x);
+          if (dx > 10 && dx > Math.abs(event.clientY - start.y)) {
+            dragged.current = true;
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }
+        }}
+        onPointerCancel={() => {
+          drag.current = null;
+        }}
+        onPointerLeave={() => {
+          if (!dragged.current) drag.current = null;
+        }}
+        onPointerUp={(event) => {
+          const start = drag.current;
+          if (!start || start.id !== event.pointerId) return;
+          drag.current = null;
+          const dx = start.x - event.clientX;
+          if (count > 1 && Math.abs(dx) >= 32 && Math.abs(dx) > Math.abs(start.y - event.clientY)) {
+            dragged.current = true;
+            move(Math.sign(dx));
+          }
+        }}
+        onClickCapture={(event) => {
+          if (dragged.current && event.detail) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }}
+        onDragStart={(event) => event.preventDefault()}
       >
-        <span className={styles.frame}>
-          <Image
-            src={item.template.poster}
-            alt=""
-            fill
-            sizes="(min-width: 76rem) 18rem, (min-width: 52rem) 22rem, 68vw"
-            className={styles.poster}
-          />
-          <video
-            ref={video}
-            muted
-            playsInline
-            preload="none"
-            aria-hidden
-            className={styles.video}
-            data-carousel-key={item.key}
-            data-playing={playing ? "true" : undefined}
-            onPlaying={() => onPlaying(item.key)}
-            onEnded={(event) => stop(event.currentTarget)}
-            onError={(event) => onFailure(event.currentTarget, item.key)}
-          />
-          <span className={styles.previewHint}>
-            {playing ? "Playing invitation" : "Open invitation"}
-            <ArrowUpRight size={13} aria-hidden />
-          </span>
-        </span>
-      </Link>
-
-      <div className={styles.cardInfo}>
-        <p className={styles.style}>{item.template.style}</p>
-        <Link
-          href={item.template.guest}
-          className={styles.titleLink}
-          tabIndex={accessible ? undefined : -1}
-        >
-          {item.template.title}
-        </Link>
-        <div className={styles.actions}>
-          <Link
-            href={item.template.editor}
-            className={styles.create}
-            aria-label={"Use this design: " + item.template.title}
-            tabIndex={accessible ? undefined : -1}
-          >
-            Use this design <ArrowUpRight size={14} aria-hidden />
-          </Link>
+        {cards.map((design, index) => {
+          const half = Math.floor(cards.length / 2);
+          const distance = wrap(index - center + half, cards.length) - half;
+          const featured = index === front;
+          const inRange = Math.abs(distance) <= SIDE_CARDS;
+          const tabIndex = distance === 0 ? undefined : -1;
+          return (
+            <li
+              className={styles.card}
+              style={{ "--distance": distance } as CSSProperties}
+              data-right={distance > 0 || undefined}
+              key={index + "-" + design.id}
+              aria-hidden={!inRange}
+              inert={!inRange}
+              data-active={distance === 0 || undefined}
+              data-distance={Math.abs(distance)}
+              data-front={featured || undefined}
+              onPointerMove={(event) => {
+                if (event.pointerType === "mouse" && !event.buttons && hovered !== index) {
+                  if (index !== front) setFinished(null);
+                  setHovered(index);
+                }
+              }}
+              onPointerLeave={() => setHovered(null)}
+              onFocus={() => setHovered(index)}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setHovered(null);
+              }}
+            >
+              <div className={styles.artwork}>
+                <Link
+                  className={styles.previewLink}
+                  href={design.guest}
+                  aria-label={`Open ${design.title} invitation`}
+                  tabIndex={tabIndex}
+                  draggable={false}
+                >
+                  {"video" in design ? (
+                    <span className={styles.frame} data-design={design.id}>
+                      <Image
+                        src={design.poster}
+                        alt=""
+                        fill
+                        sizes="(min-width: 60rem) 21rem, 72vw"
+                        className={styles.poster}
+                        draggable={false}
+                      />
+                      {featured && playing && (
+                        <video
+                          ref={video}
+                          src={design.video}
+                          muted
+                          playsInline
+                          preload="none"
+                          aria-hidden
+                          className={styles.video}
+                          onPlaying={(event) => {
+                            event.currentTarget.dataset.playing = "true";
+                          }}
+                          onEnded={() => {
+                            setManual(null);
+                            setFinished(index);
+                          }}
+                          onError={() => {
+                            setFinished(index);
+                            setMessage(
+                              `The ${design.title} preview could not play. Open the invitation to see it.`,
+                            );
+                          }}
+                        />
+                      )}
+                    </span>
+                  ) : (
+                    <CardCover design={design} details={design.sample} titleAs="span" thumbnail />
+                  )}
+                </Link>
+                {featured && "video" in design && (
+                  <button
+                    type="button"
+                    className={styles.videoButton}
+                    aria-label={`${playing ? "Stop" : "Play"} ${design.title} preview`}
+                    tabIndex={tabIndex}
+                    onClick={() => {
+                      setMessage("");
+                      setFinished(null);
+                      setStopped(playing);
+                      setManual(playing ? null : index);
+                    }}
+                  >
+                    {playing ? (
+                      <Square size={12} fill="currentColor" aria-hidden />
+                    ) : (
+                      <Play size={16} fill="currentColor" aria-hidden />
+                    )}
+                  </button>
+                )}
+              </div>
+              <div className={styles.caption}>
+                <h3>{design.title}</h3>
+                <Link
+                  href={design.editor}
+                  className={styles.create}
+                  aria-label={`Use this design: ${design.title}`}
+                  tabIndex={tabIndex}
+                >
+                  Use this design <ArrowUpRight size={16} aria-hidden />
+                </Link>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <div className={styles.picker} role="group" aria-label="Select a design">
+        {designs.map((design, index) => (
           <button
             type="button"
-            className={styles.videoButton}
-            aria-label={(requested ? "Stop" : "Play") + " " + item.template.title + " walkthrough"}
-            onClick={togglePlayback}
-            tabIndex={accessible ? undefined : -1}
-          >
-            {requested ? <Square size={14} aria-hidden /> : <Play size={14} aria-hidden />}
-            <span>{requested ? "Stop" : "Watch"}</span>
-          </button>
-        </div>
+            key={design.id}
+            data-picker={index}
+            title={design.title}
+            aria-label={`Show ${design.title}`}
+            aria-current={design === current || undefined}
+            onClick={() => select(index)}
+          />
+        ))}
       </div>
-    </li>
+      <p className={message ? styles.message : "sr-only"} role="status">
+        {message || (browsing ? current.title : "")}
+      </p>
+    </div>
   );
 }

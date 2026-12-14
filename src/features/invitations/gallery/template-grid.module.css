@@ -1,149 +1,114 @@
 .carousel {
-  --card-width: clamp(16rem, 21vw, 20rem);
+  --card-width: clamp(14rem, min(23vw, 32svh), 21rem);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   width: 100%;
+  background: radial-gradient(ellipse 55% 48% at 50% 48%, var(--inverse-hover), transparent);
 }
 
-.toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  width: min(100%, 84rem);
-  margin: 0 auto 2px;
-}
-
-.toolbar > p {
-  margin: 0;
-  color: var(--inverse-muted);
-  font: 500 0.9rem/1.45 var(--font-sans);
-}
-
-.controls {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 8px;
-}
-
-.controlButton,
-.pauseButton {
-  display: inline-flex;
-  min-height: 40px;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  border: 1px solid color-mix(in oklab, var(--inverse-foreground) 30%, transparent);
-  border-radius: 999px;
-  color: var(--inverse-foreground);
-  background: color-mix(in oklab, var(--inverse-hover) 52%, var(--inverse));
-  font: 700 0.72rem/1 var(--font-sans);
-  cursor: pointer;
-  transition:
-    border-color 160ms ease,
-    background-color 160ms ease,
-    color 160ms ease;
-}
-
-.controlButton {
-  width: 40px;
-  padding: 0;
-}
-
-.pauseButton {
-  padding: 0 13px;
-}
-
-.controlButton:hover,
-.pauseButton:hover {
-  border-color: var(--accent);
-  background: var(--inverse-hover);
+.carousel[data-paper] {
+  --card-width: clamp(15rem, min(23vw, 41svh), 23rem);
 }
 
 .track {
-  box-sizing: border-box;
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: clamp(8px, 1.2vw, 18px);
-  overflow-x: auto;
-  overflow-y: visible;
-  /* Center the active card inside this track, even when the page has a max-width wrapper. */
-  padding: 52px max(18px, calc((100% - var(--card-width)) / 2)) 62px;
-  margin: 0;
-  list-style: none;
-  overscroll-behavior-x: contain;
-  scroll-behavior: smooth;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.track::-webkit-scrollbar {
-  display: none;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: var(--card-width);
+  justify-content: center;
+  align-items: start;
+  overflow: clip;
+  padding: 0.5rem 0 0.25rem;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
 }
 
 .card {
+  --side: -1;
   position: relative;
-  z-index: 1;
-  display: flex;
-  flex: 0 0 var(--card-width);
+  grid-area: 1/1;
   min-width: 0;
-  flex-direction: column;
-  scroll-snap-align: center;
-  transform: translateY(16px) scale(0.76);
-  transform-origin: center center;
-  opacity: 0.48;
-  filter: saturate(0.72) brightness(0.82);
+  translate: calc(var(--distance) * 80%) 0;
+  opacity: 0;
+  transform: scale(0.66);
+  transform-origin: center 40%;
   transition:
-    transform 650ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 450ms ease,
-    filter 450ms ease;
-  will-change: transform;
+    translate 460ms var(--ease),
+    transform 460ms var(--ease),
+    opacity 340ms ease;
+}
+
+/* Fan the designs out from the middle without changing the spacing on hover. */
+.card[data-right] {
+  --side: 1;
+}
+
+.card[data-distance="2"] {
+  z-index: 1;
+  opacity: 1;
+  --offset: calc(var(--side) * 4%);
+  transform: translate(var(--offset), 4%) rotate(calc(var(--side) * 6deg)) scale(0.78);
 }
 
 .card[data-distance="1"] {
   z-index: 2;
-  transform: translateY(8px) scale(0.9);
-  opacity: 0.76;
-  filter: saturate(0.88) brightness(0.92);
-}
-
-.card[data-distance="0"] {
-  z-index: 5;
-  transform: translateY(-15px) scale(1.09);
   opacity: 1;
-  filter: none;
+  --offset: calc(var(--side) * 8.5%);
+  transform: translate(var(--offset), 1.5%) rotate(calc(var(--side) * 3deg)) scale(0.89);
 }
 
-.track[data-hovering="true"] .card:not([data-hovered="true"]) {
-  z-index: 0;
-  transform: translateY(18px) scale(0.74);
-  opacity: 0.4;
-  filter: saturate(0.68) brightness(0.75);
-}
-
-.card[data-hovered="true"],
-.card:focus-within {
-  z-index: 20;
-  transform: translateY(-27px) scale(1.17);
+.card[data-active] {
+  z-index: 3;
   opacity: 1;
-  filter: none;
+  transform: scale(0.9);
 }
 
-.card[data-hovered="true"] .frame,
-.card:focus-within .frame {
-  box-shadow: 0 34px 82px color-mix(in oklab, var(--inverse) 66%, transparent);
+.card[data-front] {
+  z-index: 4;
+  opacity: 1;
+  transform: translateX(var(--offset, 0%));
+}
+
+.artwork {
+  position: relative;
+  isolation: isolate;
+  border-radius: 0.875rem;
+  background-color: var(--inverse);
+  box-shadow: 0 1rem 2.5rem color-mix(in oklab, var(--inverse) 70%, transparent);
+}
+
+.artwork::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--inverse);
+  opacity: 0.24;
+  transition: opacity 360ms ease;
+  pointer-events: none;
+  content: "";
+}
+
+.card[data-distance="1"] .artwork::after,
+.card[data-active] .artwork::after {
+  opacity: 0.12;
+}
+
+.card[data-front] .artwork::after {
+  opacity: 0;
+}
+
+.previewLink {
+  display: block;
+  overflow: hidden;
+  border-radius: inherit;
 }
 
 .frame {
   position: relative;
   display: block;
-  overflow: hidden;
   aspect-ratio: 9 / 16;
-  border: 1px solid color-mix(in oklab, var(--inverse-foreground) 24%, transparent);
-  border-radius: 17px;
-  background: var(--inverse-hover);
-  box-shadow: 0 18px 42px color-mix(in oklab, var(--inverse) 44%, transparent);
+  border: 1px solid var(--border);
+  border-radius: inherit;
+  overflow: hidden;
 }
 
 .poster,
@@ -155,266 +120,160 @@
   object-fit: cover;
 }
 
+/* These three posters include the site's masthead. Keep it outside the
+   sample frame, and play the original uncut videos on top. */
+.frame[data-design="bloom-and-brass"] .poster,
+.frame[data-design="rosewater-folio"] .poster,
+.frame[data-design="shubh-vivah"] .poster {
+  transform: scale(1.11);
+  transform-origin: center bottom;
+}
+
+.frame[data-design="shubh-vivah"] .poster {
+  transform-origin: 36% bottom;
+}
+
 .video {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 300ms ease;
+  transition: opacity 240ms ease;
 }
 
-.video[data-playing="true"] {
+.video[data-playing] {
   opacity: 1;
 }
 
-.previewHint {
+.videoButton {
   position: absolute;
-  right: 9px;
-  bottom: 9px;
-  display: inline-flex;
-  min-height: 28px;
-  align-items: center;
-  gap: 5px;
-  padding: 0 9px;
-  border: 1px solid color-mix(in oklab, var(--inverse-foreground) 34%, transparent);
-  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  right: 0.65rem;
+  bottom: 0.65rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: color-mix(in oklab, var(--inverse) 82%, transparent);
   color: var(--inverse-foreground);
-  background: color-mix(in oklab, var(--inverse) 78%, transparent);
-  backdrop-filter: blur(8px);
-  font: 700 0.61rem/1 var(--font-sans);
-  opacity: 0;
-  transform: translateY(4px);
-  transition:
-    opacity 180ms ease,
-    transform 180ms ease;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  cursor: pointer;
 }
 
-.card:hover .previewHint,
-.card:focus-within .previewHint,
-.card[data-active="true"] .previewHint {
-  opacity: 1;
-  transform: translateY(0);
+.videoButton:hover {
+  color: var(--accent);
 }
 
-.cardInfo {
-  padding: 13px 2px 0;
+.caption {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding-top: 1rem;
   text-align: center;
 }
 
-.style {
-  margin: 0 0 4px;
-  color: var(--accent-subtle);
-  font: 800 0.6rem/1.25 var(--font-sans);
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-}
-
-.titleLink {
-  display: inline-block;
-  border-radius: 3px;
+.caption h3 {
   color: var(--inverse-foreground);
-  text-decoration: none;
-  font: 500 clamp(1.05rem, 1.5vw, 1.32rem)/1.15 var(--font-serif);
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-}
-
-.titleLink:hover {
-  color: var(--accent-subtle);
-}
-
-.actions {
-  display: flex;
-  justify-content: center;
-  gap: 7px;
-  margin-top: 10px;
-  opacity: 0;
-  transform: translateY(5px);
-  transition:
-    opacity 220ms ease,
-    transform 220ms ease;
-}
-
-.card[data-distance="0"] .actions,
-.card:hover .actions,
-.card:focus-within .actions {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.create,
-.videoButton {
-  display: inline-flex;
-  min-height: 37px;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 0 10px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font: 750 0.68rem/1 var(--font-sans);
-  white-space: nowrap;
+  font: 500 clamp(1.25rem, 1.8vw, 1.75rem)/1.1 var(--font-serif);
+  letter-spacing: -0.03em;
 }
 
 .create {
-  color: var(--accent-foreground);
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.25rem;
+  border-radius: 999px;
   background: var(--accent);
-  text-decoration: none;
+  color: var(--accent-foreground);
+  font: 800 0.875rem/1.2 var(--font-sans);
+  white-space: nowrap;
 }
 
 .create:hover {
   background: var(--accent-hover);
 }
 
+.caption,
 .videoButton {
-  border-color: color-mix(in oklab, var(--inverse-foreground) 32%, transparent);
-  color: var(--inverse-foreground);
-  background: color-mix(in oklab, var(--inverse) 60%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.card[data-front] .caption,
+.card[data-front] .videoButton {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.picker {
+  display: flex;
+  justify-content: center;
+}
+
+.picker button {
+  display: grid;
+  width: 2rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 0.375rem;
   cursor: pointer;
 }
 
-.videoButton:hover {
-  border-color: var(--accent);
-  background: var(--inverse-hover);
+.picker button::before {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--border-strong);
+  transition:
+    width 280ms var(--ease),
+    background-color 220ms ease;
+  content: "";
 }
 
-.trackHint {
-  margin: -5px 0 0;
-  color: var(--inverse-muted);
+.picker button[aria-current]::before {
+  width: 1.5rem;
+  background: var(--accent);
+}
+
+.picker button:hover::before {
+  background: var(--accent-subtle);
+}
+
+.message {
   text-align: center;
-  font: 500 0.73rem/1.4 var(--font-sans);
+  color: var(--inverse-foreground);
 }
 
-.trackHint span {
-  padding-inline: 5px;
-  color: var(--accent);
-}
-
-.controlButton:focus-visible,
-.pauseButton:focus-visible,
-.previewLink:focus-visible,
-.titleLink:focus-visible,
-.create:focus-visible,
-.videoButton:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-@media (max-width: 54rem) {
-  .carousel {
-    --card-width: clamp(15.5rem, 30vw, 18.5rem);
-  }
-
-  .track {
-    gap: 5px;
-    padding-block: 42px 54px;
-    padding-inline: max(16px, calc((100% - var(--card-width)) / 2));
-  }
-
-  .toolbar {
-    align-items: flex-end;
-  }
-
-  .toolbar > p {
-    max-width: 28ch;
-    font-size: 0.8rem;
-  }
-
-  .card[data-distance="1"] {
-    transform: translateY(8px) scale(0.84);
-    opacity: 0.7;
-  }
-
-  .card[data-distance="0"] {
-    transform: translateY(-9px) scale(1.06);
-  }
-
-  .card[data-hovered="true"],
-  .card:focus-within {
-    transform: translateY(-18px) scale(1.12);
+@media (max-width: 60rem) {
+  .carousel,
+  .carousel[data-paper] {
+    --card-width: clamp(14rem, min(66vw, 36svh), 19rem);
   }
 }
 
-@media (max-width: 34rem) {
-  .carousel {
-    --card-width: 75vw;
+@media (max-width: 36rem) {
+  .carousel,
+  .carousel[data-paper] {
+    --card-width: min(70vw, 32svh, 20rem);
   }
+}
 
-  .toolbar {
-    align-items: center;
-  }
-
-  .toolbar > p {
-    max-width: 20ch;
-    font-size: 0.72rem;
-  }
-
-  .controls {
-    gap: 5px;
-  }
-
-  .controlButton {
-    width: 34px;
-    min-height: 36px;
-  }
-
-  .pauseButton {
-    min-height: 36px;
-    padding-inline: 10px;
-    font-size: 0.67rem;
-  }
-
-  .track {
-    gap: 0;
-    padding-block: 36px 47px;
-  }
-
-  .card[data-distance="0"] {
-    transform: translateY(-5px) scale(1.04);
-  }
-
-  .card[data-distance="1"] {
-    transform: translateY(7px) scale(0.84);
-  }
-
-  .track[data-hovering="true"] .card:not([data-hovered="true"]) {
-    transform: translateY(10px) scale(0.76);
-  }
-
-  .card[data-hovered="true"],
-  .card:focus-within {
-    transform: translateY(-12px) scale(1.1);
-  }
-
-  .actions {
-    opacity: 1;
-    transform: none;
-  }
-
-  .create,
-  .videoButton {
-    min-height: 36px;
-    padding-inline: 8px;
-    font-size: 0.64rem;
+@media (max-height: 40rem) {
+  .caption {
+    gap: 0.5rem;
+    padding-top: 0.625rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .track {
-    scroll-behavior: auto;
-  }
-
   .card,
+  .artwork::after,
+  .caption,
+  .videoButton,
   .video,
-  .previewHint,
-  .actions {
+  .picker button::before {
     transition: none;
-  }
-
-  .card,
-  .card[data-distance="0"],
-  .card[data-distance="1"],
-  .track[data-hovering="true"] .card:not([data-hovered="true"]),
-  .card[data-hovered="true"],
-  .card:focus-within {
-    transform: none;
   }
 }
