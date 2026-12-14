@@ -1,7 +1,10 @@
+import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 
 import { Logo } from "@/components/brand/logo";
+import { Button } from "@/components/ui";
+import { routes } from "@/config/routes";
 import { LoginForm } from "@/features/auth/login-form";
 import styles from "@/features/auth/login.module.css";
 import { authReturnTo } from "@/features/auth/return-to";
@@ -19,19 +22,28 @@ export default async function LoginPage({ searchParams }: Props) {
 
   return (
     <main id="main" className={styles.page}>
+      <div className={styles.scene} aria-hidden>
+        <Image
+          src="/images/auth/sangeet-evening.webp"
+          alt=""
+          fill
+          sizes="100vw"
+          fetchPriority="high"
+        />
+      </div>
+
+      <header className={styles.header + " scope-inverse"}>
+        <Logo className={styles.logo} size="lg" />
+        <Button href={routes.home} variant="link" className={styles.homeLink}>
+          <ArrowLeft aria-hidden /> Back to Apnaite
+        </Button>
+      </header>
+
       <div className={styles.shell}>
-        <div className={styles.brand + " scope-inverse"}>
-          <Logo className={styles.logo} size="lg" />
-          <figure className={styles.picture}>
-            <Image
-              src="/images/auth/family-dinner.webp"
-              alt="A family sharing dinner in a warmly lit courtyard"
-              fill
-              sizes="(min-width: 74rem) 29rem, (min-width: 48rem) 41vw, 1px"
-              className="object-cover"
-            />
-            <figcaption>A place for your people.</figcaption>
-          </figure>
+        <div className={styles.story}>
+          <p className={styles.storyTitle}>
+            The celebration <em>starts here.</em>
+          </p>
         </div>
         <LoginForm returnTo={authReturnTo(returnTo)} />
       </div>

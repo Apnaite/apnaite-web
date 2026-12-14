@@ -1,11 +1,10 @@
 "use client";
 
-import { ArrowLeft, LockKeyhole } from "lucide-react";
+import { ArrowRight, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentProps, type FormEvent } from "react";
 
 import { Button, Field, Input } from "@/components/ui";
-import { routes } from "@/config/routes";
 import { cn } from "@/lib/utils";
 
 import { AuthError, authMessage, requestOtp } from "./api";
@@ -203,18 +202,6 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
 
   return (
     <section className={styles.panel} aria-labelledby="login-title">
-      <div className={styles.back}>
-        {step === "code" ? (
-          <Button variant="link" onClick={changeNumber} disabled={Boolean(pending)}>
-            <ArrowLeft aria-hidden /> Back to sign in
-          </Button>
-        ) : (
-          <Button variant="link" href={routes.home}>
-            <ArrowLeft aria-hidden /> Back to Apnaite
-          </Button>
-        )}
-      </div>
-
       <div className={styles.step} key={step}>
         <p className={styles.kicker}>Host account</p>
 
@@ -223,12 +210,7 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
             <h1 className={styles.title} id="login-title">
               Sign in to Apnaite
             </h1>
-            <button type="button" className={styles.google} disabled>
-              <GoogleMark />
-              <span>Continue with Google</span>
-              <span className={styles.googleAvailability}>Soon</span>
-            </button>
-            <p className={styles.divider}>or sign in with your phone</p>
+            <p className={styles.lead}>Create or edit invitations for your celebration.</p>
 
             <form
               className={styles.form}
@@ -255,13 +237,28 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
                   }}
                 />
               </Field>
-              <Button type="submit" size="lg" fullWidth disabled={Boolean(pending)}>
+              <Button
+                type="submit"
+                size="lg"
+                fullWidth
+                className={styles.primary}
+                disabled={Boolean(pending)}
+              >
                 {pending === "send" ? "Sending code…" : "Send code"}
+                <ArrowRight aria-hidden />
               </Button>
             </form>
+
+            <div className={styles.alternatives}>
+              <button type="button" className={styles.google} disabled>
+                <GoogleMark />
+                <span>Continue with Google</span>
+                <span className={styles.googleAvailability}>Soon</span>
+              </button>
+            </div>
             <p className={styles.guest}>
-              <LockKeyhole size={14} aria-hidden />
-              <span>Opening an invitation? Use the private link sent by your host.</span>
+              <Mail size={14} aria-hidden />
+              <span>Joining a celebration? Open the invitation link from your host.</span>
             </p>
           </>
         )}
@@ -281,7 +278,7 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
               </p>
             )}
             <form
-              className={styles.form + " " + styles.codeForm}
+              className={styles.form}
               noValidate
               onSubmit={submitCode}
               aria-busy={Boolean(pending)}
@@ -314,8 +311,15 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
                   }}
                 />
               </Field>
-              <Button type="submit" size="lg" fullWidth disabled={Boolean(pending) || expired}>
+              <Button
+                type="submit"
+                size="lg"
+                fullWidth
+                className={styles.primary}
+                disabled={Boolean(pending) || expired}
+              >
                 {pending === "verify" ? "Verifying…" : "Verify and sign in"}
+                <ArrowRight aria-hidden />
               </Button>
             </form>
             <div className={styles.codeActions}>
@@ -344,7 +348,7 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
             </h1>
             <p className={styles.lead}>Add a name to your host account.</p>
             <form
-              className={styles.form + " " + styles.codeForm}
+              className={styles.form}
               noValidate
               onSubmit={submitName}
               aria-busy={Boolean(pending)}
@@ -364,8 +368,15 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
                   }}
                 />
               </Field>
-              <Button type="submit" size="lg" fullWidth disabled={Boolean(pending)}>
+              <Button
+                type="submit"
+                size="lg"
+                fullWidth
+                className={styles.primary}
+                disabled={Boolean(pending)}
+              >
                 {pending === "name" ? "Saving…" : "Continue"}
+                <ArrowRight aria-hidden />
               </Button>
             </form>
           </>
