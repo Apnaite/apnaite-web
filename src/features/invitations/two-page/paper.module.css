@@ -351,3 +351,44 @@
     transition: none;
   }
 }
+
+[data-design="parrot-garden"].sheet,
+[data-design="parrot-garden"].sampleStage {
+  --paper: #e5e8b8;
+  --paper-ink: #1b4327;
+  --paper-accent: #893718;
+  --paper-mat: #dae0c5;
+}
+
+[data-design="moonlit-lake"].sheet,
+[data-design="moonlit-lake"].sampleStage {
+  --paper: #032737;
+  --paper-ink: #fff3cf;
+  --paper-accent: #efc375;
+  --paper-mat: #bdced2;
+}
+
+[data-design="saffron-sun"].sheet,
+[data-design="saffron-sun"].sampleStage {
+  --paper: #ffeda8;
+  --paper-ink: #842039;
+  --paper-accent: #80400d;
+  --paper-mat: #f4deba;
+}
+
+.cover[data-design="parrot-garden"] .coverTitle {
+  font-style: italic;
+}
+
+.cover[data-design="moonlit-lake"] .coverCopy {
+  transform: translateY(-5cqw);
+}
+
+.cover[data-design="moonlit-lake"] .coverTitle {
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.cover[data-design="saffron-sun"] .coverTitle {
+  font-weight: 650;
+}

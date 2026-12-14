@@ -10,10 +10,11 @@ import type { CardDesign } from "./content";
 import { validateCardDetails, type CardDetails } from "./details";
 import { CardSheets } from "./sheets";
 
-export function CardInvitation({ design }: { design: CardDesign }) {
+export function CardInvitation({ design, saved }: { design: CardDesign; saved?: CardDetails }) {
   const { invitation, isSample, pending, unsupported } = useSharedInvitationDetails<CardDetails>(
     design.sample,
     validateCardDetails,
+    saved,
   );
 
   return (

@@ -1,11 +1,14 @@
 "use client";
 
-import { ArrowLeft, ArrowUpRight, Link2, MessageCircle } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 
 import { Button, Field, Heading, Input, Textarea } from "@/components/ui";
 import { routes } from "@/config/routes";
 
+import { cardToEvent } from "../events/adapters";
+import { PublishPanel } from "../events/publish-panel";
+import { usePublishing, type Published } from "../events/use-publishing";
 import { createInvitationUrl } from "../share-link";
 import type { CardDesign } from "./content";
 import { CardCover } from "./cover";
@@ -24,14 +27,25 @@ const emptyDraft: CardDetails = {
 
 type Review = { details: CardDetails; url: string; isLocal: boolean };
 
-export function CardEditor({ design }: { design: CardDesign }) {
-  const [draft, setDraft] = useState(emptyDraft);
+export function CardEditor({
+  design,
+  existing,
+  onDeleted,
+}: {
+  design: CardDesign;
+  /** A saved invitation opened from its edit link. */
+  existing?: { published: Published; details: CardDetails };
+  onDeleted?: () => void;
+}) {
+  const [draft, setDraft] = useState(existing?.details ?? emptyDraft);
+  const publishing = usePublishing(
+    design.id,
+    existing && { published: existing.published, content: cardToEvent(existing.details, design) },
+  );
   const [review, setReview] = useState<Review | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<{ field?: "whatsapp"; message: string }>();
-  const [status, setStatus] = useState("");
   const reviewHeading = useRef<HTMLHeadingElement>(null);
-  const linkInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (review) reviewHeading.current?.focus();
@@ -69,7 +83,6 @@ export function CardEditor({ design }: { design: CardDesign }) {
       const { origin, hostname } = window.location;
       const url = await createInvitationUrl(origin, design.guest, details, validateCardDetails);
       const isLocal = /^(localhost|127(?:\.\d{1,3}){3}|0\.0\.0\.0|\[::1\])$/.test(hostname);
-      setStatus("");
       setReview({ details, url, isLocal });
     } catch {
       setError({ message: "The invitation link couldn’t be created. Please try again." });
@@ -78,20 +91,7 @@ export function CardEditor({ design }: { design: CardDesign }) {
     }
   }
 
-  async function copyLink() {
-    if (!review) return;
-    try {
-      await navigator.clipboard.writeText(review.url);
-      setStatus("Invitation link copied.");
-    } catch {
-      linkInput.current?.focus();
-      linkInput.current?.select();
-      setStatus("The link is selected. Copy it from the field.");
-    }
-  }
-
   function edit() {
-    setStatus("");
     setReview(null);
     requestAnimationFrame(() => document.getElementById("card-title-input")?.focus());
   }
@@ -146,40 +146,18 @@ export function CardEditor({ design }: { design: CardDesign }) {
             <h2 id="card-share-title" className="font-serif text-2xl tracking-tight">
               Share your invitation
             </h2>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              {review.isLocal
-                ? "This link opens on this computer. Use the hosted site to share it with guests."
-                : "Anyone with the link can open the two-page invitation."}
-            </p>
-            <Button
-              href={
-                "https://wa.me/?text=" +
-                encodeURIComponent("You’re invited!\n" + review.details.title + "\n" + review.url)
-              }
-              prefetch={false}
-              target="_blank"
-              rel="noreferrer"
-              fullWidth
-            >
-              <MessageCircle aria-hidden /> Share on WhatsApp
-            </Button>
-            <Field label="Invitation link">
-              <Input
-                ref={linkInput}
-                value={review.url}
-                readOnly
-                onFocus={(event) => event.currentTarget.select()}
+            <div className="text-sm leading-relaxed text-muted-foreground">
+              <PublishPanel
+                publishing={publishing}
+                content={cardToEvent(review.details, design)}
+                shareMessage={"You’re invited!\n" + review.details.title}
+                isLocal={review.isLocal}
+                onDeleted={onDeleted}
               />
-            </Field>
-            <Button onClick={copyLink} variant="outline" fullWidth>
-              <Link2 aria-hidden /> Copy link
-            </Button>
+            </div>
             <Button onClick={edit} variant="link" className="min-h-10 justify-self-start">
               <ArrowLeft aria-hidden /> Edit details
             </Button>
-            <p role="status" className="text-sm text-success">
-              {status}
-            </p>
           </section>
         </div>
       ) : (

@@ -5,12 +5,15 @@ import Link from "next/link";
 
 import { routes } from "@/config/routes";
 
+import type { BloomInvitation } from "../bloom/content";
 import { useInvitationDetails } from "../components/use-invitation-details";
 import { getStationeryUrl, shubhVivahDesign, shubhVivahSample } from "./content";
 
-export function ShubhVivahInvitation() {
-  const { payload, invitation, isSample, pending, unsupported } =
-    useInvitationDetails(shubhVivahSample);
+export function ShubhVivahInvitation({ saved }: { saved?: BloomInvitation } = {}) {
+  const { payload, invitation, isSample, pending, unsupported } = useInvitationDetails(
+    shubhVivahSample,
+    saved,
+  );
 
   if (pending) {
     return (

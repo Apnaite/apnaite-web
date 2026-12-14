@@ -227,8 +227,11 @@ function GuestReply({ invitation, isSample }: { invitation: BloomInvitation; isS
   );
 }
 
-export function BloomInvitationPage() {
-  const { payload, pending, unsupported, invitation, isSample } = useInvitationDetails(bloomSample);
+export function BloomInvitationPage({ saved }: { saved?: BloomInvitation } = {}) {
+  const { payload, pending, unsupported, invitation, isSample } = useInvitationDetails(
+    bloomSample,
+    saved,
+  );
   if (!invitation) {
     return (
       <main className={styles.invitation}>

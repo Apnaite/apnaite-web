@@ -168,9 +168,11 @@ function LampOpening({ invitation, isSample }: { invitation: BloomInvitation; is
   );
 }
 
-export function SheeshMahalInvitation() {
-  const { payload, invitation, isSample, pending, unsupported } =
-    useInvitationDetails(sheeshMahalSample);
+export function SheeshMahalInvitation({ saved }: { saved?: BloomInvitation } = {}) {
+  const { payload, invitation, isSample, pending, unsupported } = useInvitationDetails(
+    sheeshMahalSample,
+    saved,
+  );
   if (pending) {
     return (
       <main className={styles.message}>
