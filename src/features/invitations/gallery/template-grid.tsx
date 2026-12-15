@@ -14,6 +14,8 @@ type Design = InvitationTemplate | CardDesign;
 
 const AUTO_ADVANCE_MS = 5200;
 const SIDE_CARDS = 2;
+/** After a card moves, the rest of that finger movement is ignored for this long. */
+const lockMs = 350;
 
 function wrap(index: number, length: number) {
   return ((index % length) + length) % length;
@@ -21,12 +23,16 @@ function wrap(index: number, length: number) {
 
 export function TemplateGrid({
   templates,
+  fromCourtyard = false,
   scrollPreviewId,
 }: {
   templates: readonly Design[];
+  fromCourtyard?: boolean;
   scrollPreviewId?: InvitationTemplate["id"];
 }) {
+  const root = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLUListElement>(null);
+  const picker = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const count = templates.length;
   // The first indicator always corresponds to the opening design.
@@ -126,6 +132,17 @@ export function TemplateGrid({
     return () => window.clearTimeout(timer);
   }, [advanceDelay, canAdvance, center, count, overGallery, move, visible]);
 
+  // Keep the current design reachable on narrow screens without scrolling the page.
+  useEffect(() => {
+    const strip = picker.current;
+    const dot = strip?.querySelector<HTMLButtonElement>("[aria-current]");
+    if (!strip || !dot || strip.scrollWidth <= strip.clientWidth) return;
+    strip.scrollTo({
+      left: dot.offsetLeft - (strip.clientWidth - dot.offsetWidth) / 2,
+      behavior: reducedMotion ? "instant" : "smooth",
+    });
+  }, [center, reducedMotion]);
+
   function select(index: number) {
     setBrowsing(true);
     setHovered(null);
@@ -135,28 +152,61 @@ export function TemplateGrid({
   }
 
   useEffect(() => {
-    const list = track.current;
+    // On the whole carousel, not just the cards: a swipe that starts beside them is still meant
+    // for it, and one the page doesn't cancel from its first event goes to Chrome as Back.
+    const list = root.current;
     if (!list || count < 2) return;
+    // One card per swipe. After a card moves, the rest of that swipe and its momentum are
+    // ignored, but the next swipe re-arms even while momentum from the last one still arrives
+    // (waiting for a quiet gap alone left the row stuck for quick, repeated swipes).
     let last = -Infinity;
+    let lastMove = -Infinity;
     let travel = 0;
     let advanced = false;
+    let direction = 0;
+    let low = Infinity;
+    function rearm() {
+      travel = 0;
+      advanced = false;
+    }
     function wheel(event: WheelEvent) {
       if (event.ctrlKey) return;
       const shifted = event.shiftKey && !event.deltaX;
       const dx = shifted ? event.deltaY : event.deltaX;
       if (!dx || (!shifted && Math.abs(dx) <= Math.abs(event.deltaY))) return;
       event.preventDefault();
-      // Momentum keeps sending wheel events. Re-arm only after a quiet gap.
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerWidth : 1;
+      const step = dx * unit;
+      const size = Math.abs(step);
+      const sign = Math.sign(step);
+      const sinceMove = event.timeStamp - lastMove;
+
       if (event.timeStamp - last > 240) {
-        travel = 0;
-        advanced = false;
+        rearm(); // A pause always starts a new gesture.
+      } else if (direction && sign !== direction) {
+        // Trackpads send stray ±1 values mid-swipe. Only a real push the other way counts.
+        if (size < 6) return;
+        rearm();
+      } else if (advanced) {
+        if (shifted) {
+          // A mouse wheel turned with Shift sends even ticks: step once per notch burst.
+          if (sinceMove > 450) rearm();
+        } else if (sinceMove > lockMs) {
+          // Momentum only fades (with a little wobble). A clear jump in speed from the slowest
+          // point since the lock is the next swipe starting.
+          low = Math.min(low, size);
+          if (size >= Math.max(low * 3, low + 10)) rearm();
+        }
       }
       last = event.timeStamp;
+      direction = sign;
       if (advanced) return;
-      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerWidth : 1;
-      travel += dx * unit;
+
+      travel += step;
       if (Math.abs(travel) < 24) return;
       advanced = true;
+      low = Infinity;
+      lastMove = event.timeStamp;
       setBrowsing(true);
       move(Math.sign(travel));
     }
@@ -168,7 +218,9 @@ export function TemplateGrid({
 
   return (
     <div
+      ref={root}
       className={styles.carousel}
+      data-arrival={fromCourtyard || undefined}
       data-paper={!animated || undefined}
       role="group"
       aria-label={animated ? "Animated invitations" : "Two-page cards"}
@@ -235,6 +287,8 @@ export function TemplateGrid({
         {cards.map((design, index) => {
           const half = Math.floor(cards.length / 2);
           const distance = wrap(index - center + half, cards.length) - half;
+          // One extra on either side lets the outermost cards finish their exit.
+          if (Math.abs(distance) > SIDE_CARDS + 1) return null;
           const featured = index === front;
           const inRange = Math.abs(distance) <= SIDE_CARDS;
           const tabIndex = distance === 0 ? undefined : -1;
@@ -344,7 +398,7 @@ export function TemplateGrid({
           );
         })}
       </ul>
-      <div className={styles.picker} role="group" aria-label="Select a design">
+      <div ref={picker} className={styles.picker} role="group" aria-label="Select a design">
         {designs.map((design, index) => (
           <button
             type="button"

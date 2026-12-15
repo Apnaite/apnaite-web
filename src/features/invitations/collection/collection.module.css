@@ -1,0 +1,479 @@
+/* A sangeet night: invitations hang from strings of lights, each on its own peg. */
+.collection {
+  --bulb-warm: #ffd98a;
+  --bulb-lime: var(--palette-lime-500);
+  --wire: color-mix(in oklab, var(--palette-cream-100) 38%, transparent);
+  --peg: #c9a06a;
+  --tag: var(--palette-cream-0);
+  --tag-ink: var(--palette-ink-900);
+  --tag-muted: var(--palette-ink-600);
+
+  min-height: 100svh;
+  padding-bottom: 5rem;
+  color: var(--foreground);
+  background:
+    radial-gradient(60rem 28rem at 50% -6rem, var(--palette-teal-800), transparent 70%),
+    radial-gradient(
+      40rem 30rem at 100% 40%,
+      color-mix(in oklab, #ffd98a 6%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      40rem 30rem at 0% 75%,
+      color-mix(in oklab, #b8d465 5%, transparent),
+      transparent 70%
+    ),
+    var(--palette-teal-950);
+}
+
+/* ------------------------------------------------------------------ intro */
+
+.intro {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: clamp(2.5rem, 7vw, 5rem) 1.25rem clamp(1.5rem, 4vw, 2.5rem);
+  text-align: center;
+}
+
+.eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--highlight);
+}
+
+.intro h1 {
+  margin-top: 0.75rem;
+  font: 500 clamp(2.4rem, 6.4vw, 4.75rem) / 1 var(--font-serif);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.intro h1 em {
+  color: var(--accent);
+  text-shadow: 0 0 2.2rem color-mix(in oklab, var(--palette-lime-500) 45%, transparent);
+}
+
+.lede {
+  max-width: 36rem;
+  margin: 1rem auto 0;
+  color: var(--muted-foreground);
+  font-size: clamp(0.95rem, 1.6vw, 1.075rem);
+  line-height: 1.6;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-top: 1.75rem;
+}
+
+.switches {
+  display: inline-flex;
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--palette-teal-900) 70%, transparent);
+}
+
+.switches button,
+.surprise {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.switches button {
+  color: var(--muted-foreground);
+}
+
+.switches button span {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.switches button:hover {
+  color: var(--foreground);
+}
+
+.switches button[aria-pressed="true"] {
+  background: var(--palette-cream-100);
+  color: var(--palette-teal-950);
+}
+
+.surprise {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  box-shadow: 0 0 1.5rem color-mix(in oklab, var(--palette-lime-500) 35%, transparent);
+}
+
+.surprise:hover {
+  background: var(--accent-hover);
+}
+
+.switches button:focus-visible,
+.surprise:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------- wall */
+
+.wall {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 3vw, 2rem);
+}
+
+.lane {
+  margin-top: clamp(1.5rem, 4vw, 3rem);
+  scroll-margin-top: 5rem;
+}
+
+.lane > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px dashed var(--border);
+  margin-bottom: 0.75rem;
+}
+
+.lane h2 {
+  font: 500 clamp(1.45rem, 2.6vw, 2rem) / 1.1 var(--font-serif);
+  letter-spacing: -0.02em;
+}
+
+.lane > header p {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.lane > header p span {
+  display: inline-grid;
+  min-width: 1.6rem;
+  height: 1.4rem;
+  place-items: center;
+  margin-left: 0.4rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--inverse-hover);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- garland */
+
+.garland {
+  position: relative;
+  /* A short last row keeps the same card width, on a shorter string. */
+  width: calc(var(--count) / var(--per-row) * 100%);
+  margin: 0 auto;
+  padding-top: 0.5rem;
+}
+
+.wire {
+  position: absolute;
+  top: 0.5rem;
+  left: 0;
+  width: 100%;
+  height: 40px;
+  overflow: visible;
+}
+
+.wire path {
+  fill: none;
+  stroke: var(--wire);
+  stroke-width: 1.5;
+}
+
+.bulb {
+  position: absolute;
+  z-index: 1;
+  width: 8px;
+  height: 11px;
+  margin-top: 0.5rem;
+  border-radius: 50% 50% 46% 46%;
+  translate: -50% -1px;
+  background: var(--bulb-warm);
+  box-shadow:
+    0 0 6px 1px var(--bulb-warm),
+    0 0 18px 3px color-mix(in oklab, var(--bulb-warm) 45%, transparent);
+  animation: twinkle var(--twinkle) ease-in-out var(--twinkle-delay) infinite alternate;
+}
+
+.bulb:nth-of-type(3n) {
+  --bulb-warm: var(--bulb-lime);
+}
+
+.bulb::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  translate: -50%;
+  border-radius: 1px;
+  background: #6f6a55;
+}
+
+@keyframes twinkle {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Surprise me: the lights run along the string to the chosen card. */
+.garland[data-lit] .bulb {
+  animation: chase 0.9s ease-out var(--chase) 3 both;
+}
+
+@keyframes chase {
+  0%,
+  100% {
+    opacity: 0.6;
+    scale: 1;
+  }
+  40% {
+    opacity: 1;
+    scale: 1.6;
+    background: var(--bulb-lime);
+    box-shadow:
+      0 0 8px 2px var(--bulb-lime),
+      0 0 26px 6px color-mix(in oklab, var(--bulb-lime) 55%, transparent);
+  }
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------------------------------------------------------------- a card */
+
+.hanging {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: calc(var(--drop) + 0.4rem);
+  padding-bottom: clamp(1.75rem, 4vw, 2.75rem);
+  rotate: var(--tilt);
+  transform-origin: 50% var(--drop);
+  animation: sway var(--sway) ease-in-out var(--sway-delay) infinite alternate;
+  transition: rotate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-1.3deg);
+  }
+  to {
+    transform: rotate(1.3deg);
+  }
+}
+
+.hanging:hover,
+.hanging:focus-within,
+.hanging[data-chosen] {
+  z-index: 2;
+  rotate: 0deg;
+  animation-play-state: paused;
+}
+
+.peg {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--drop) - 0.15rem);
+  left: 50%;
+  width: 0.5rem;
+  height: 1.4rem;
+  translate: -50%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #a77f4b, var(--peg) 45%, #e0bf8a 55%, #a77f4b);
+  box-shadow: 0 2px 4px #0006;
+}
+
+.peg::after {
+  content: "";
+  position: absolute;
+  top: 0.55rem;
+  left: -1px;
+  right: -1px;
+  height: 3px;
+  border-radius: 2px;
+  background: #8d8d8d;
+}
+
+.card {
+  width: 100%;
+  max-width: 13.5rem;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: var(--tag);
+  color: var(--tag-ink);
+  box-shadow:
+    0 1.4rem 2.5rem -1rem #000a,
+    0 0 0 1px #0000000d;
+  transition:
+    box-shadow 0.35s,
+    translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hanging:hover .card,
+.hanging:focus-within .card {
+  translate: 0 -0.25rem;
+  box-shadow:
+    0 1.8rem 3rem -1rem #000c,
+    0 0 2.5rem -0.25rem color-mix(in oklab, var(--bulb-warm) 40%, transparent);
+}
+
+.hanging[data-chosen] .card {
+  animation: twirl 1.4s cubic-bezier(0.3, 0.7, 0.25, 1);
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 0 3.5rem 0.25rem color-mix(in oklab, var(--palette-lime-500) 55%, transparent);
+}
+
+@keyframes twirl {
+  from {
+    transform: perspective(900px) rotateY(0deg);
+  }
+  to {
+    transform: perspective(900px) rotateY(360deg);
+  }
+}
+
+.preview {
+  position: relative;
+  display: block;
+  aspect-ratio: 9 / 16;
+  background: var(--palette-teal-900);
+}
+
+.hanging[data-kind="paper"] .preview {
+  aspect-ratio: auto;
+}
+
+.preview:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.poster,
+.video {
+  object-fit: cover;
+}
+
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tag {
+  position: relative;
+  padding: 0.65rem 0.75rem 0.75rem;
+  border-top: 1px dashed #d9d2bd;
+}
+
+/* The punched hole of a gift tag. */
+.tag::before {
+  content: "";
+  position: absolute;
+  top: -0.3rem;
+  right: 0.75rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--palette-teal-950);
+  box-shadow: inset 0 1px 2px #000a;
+}
+
+.tag h3 {
+  font: 500 clamp(0.95rem, 1.5vw, 1.1rem) / 1.2 var(--font-serif);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.tag p {
+  margin-top: 0.15rem;
+  color: var(--tag-muted);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.use {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  gap: 0.2rem;
+  margin-top: 0.35rem;
+  color: var(--palette-teal-900);
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-color: var(--palette-lime-500);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.use:hover {
+  color: var(--palette-teal-950);
+  text-decoration-color: var(--palette-teal-900);
+}
+
+.use:focus-visible {
+  outline: 2px solid var(--palette-teal-900);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+@media (max-width: 40rem) {
+  .tag {
+    padding: 0.55rem 0.6rem 0.6rem;
+  }
+  .use {
+    font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hanging,
+  .bulb,
+  .garland[data-lit] .bulb,
+  .hanging[data-chosen] .card {
+    animation: none;
+  }
+  .hanging,
+  .card {
+    transition: none;
+  }
+}

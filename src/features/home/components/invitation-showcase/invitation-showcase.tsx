@@ -1,15 +1,19 @@
 "use client";
 
-import { BookOpen, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Sparkles } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { Section } from "@/components/layout";
 import { Heading, Highlight } from "@/components/ui";
+import { routes } from "@/config/routes";
 import { invitationTemplates } from "@/features/invitations/gallery/content";
 import { TemplateGrid } from "@/features/invitations/gallery/template-grid";
 import { cardDesigns } from "@/features/invitations/two-page/content";
 
 import { invitationShowcase, sections } from "../../content";
+
+import styles from "./entrance.module.css";
 
 const formats = [
   { id: "animated", icon: Sparkles, templates: invitationTemplates },
@@ -34,7 +38,8 @@ export function InvitationShowcase() {
       id={sections.invitations}
       tone="inverse"
       spacing="none"
-      className="scroll-mt-0 pt-[clamp(2rem,4.4svh,4.5rem)] pb-[clamp(1.5rem,4svh,3.5rem)]"
+      tabIndex={-1}
+      className={`${styles.showcase} scroll-mt-0 pt-[clamp(2rem,4.4svh,4.5rem)] pb-[clamp(1.5rem,4svh,3.5rem)]`}
       aria-labelledby="invitation-showcase-title"
     >
       <header className="mb-4 text-center sm:mb-6">
@@ -65,9 +70,17 @@ export function InvitationShowcase() {
             </button>
           ))}
         </div>
+        <Link
+          href={routes.allInvitations}
+          className="inline-flex min-h-11 items-center gap-1.5 px-1 align-top text-sm font-bold whitespace-nowrap text-foreground underline decoration-accent decoration-2 underline-offset-[6px] transition-colors hover:text-accent motion-reduce:transition-none max-sm:flex max-sm:justify-center sm:mt-4 sm:ml-8 sm:text-base"
+        >
+          {invitationShowcase.seeAll} {invitationTemplates.length + cardDesigns.length}
+          <ArrowRight size={16} aria-hidden />
+        </Link>
       </header>
       <TemplateGrid
         key={format.id}
+        fromCourtyard
         templates={format.templates}
         scrollPreviewId={format.id === "animated" ? "sheesh-mahal" : undefined}
       />

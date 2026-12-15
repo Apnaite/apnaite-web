@@ -1,10 +1,12 @@
 "use client";
 
 import { Check, KeyRound, Link2, MessageCircle, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRef, useState } from "react";
 
 import { Button, Field, Input } from "@/components/ui";
 import { routes } from "@/config/routes";
+import { useAuth } from "@/features/auth/auth-provider";
 
 import type { EventContent } from "./types";
 import type { Publishing } from "./use-publishing";
@@ -63,6 +65,7 @@ function CopyField({ label, value, hint }: { label: string; value: string; hint?
 /** "Share your invitation": saves it, then offers the guest link and the private edit link. */
 export function PublishPanel({ publishing, content, shareMessage, isLocal, onDeleted }: Props) {
   const { saved, busy, error, deleted, isSaved, save, remove } = publishing;
+  const signedIn = useAuth().status === "signed-in";
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const upToDate = isSaved(content);
   const origin = typeof window === "undefined" ? "" : window.location.origin;
@@ -100,6 +103,15 @@ export function PublishPanel({ publishing, content, shareMessage, isLocal, onDel
 
   const guestUrl = origin + routes.guestInvitation(saved.linkToken);
   const manageUrl = origin + routes.manageInvitation(saved.eventId, saved.manageToken);
+  const inAccount = signedIn && (
+    <p>
+      It’s also in{" "}
+      <Link href={routes.myInvitations} className="font-medium text-foreground underline">
+        My invitations
+      </Link>
+      , so you can edit it from any device where you sign in.
+    </p>
+  );
 
   return (
     <div className="grid gap-4">
@@ -121,16 +133,22 @@ export function PublishPanel({ publishing, content, shareMessage, isLocal, onDel
         <MessageCircle aria-hidden /> Share on WhatsApp
       </Button>
       <CopyField label="Guest link" value={guestUrl} />
-      <div className="grid gap-2 rounded-md border border-border p-3">
-        <p className="flex items-center gap-2 font-medium text-foreground">
-          <KeyRound aria-hidden className="size-4 shrink-0" /> Your private edit link
-        </p>
-        <p>
-          Save it somewhere safe and don’t send it to guests. Anyone with it can change or delete
-          this invitation.
-        </p>
-        <CopyField label="Edit link" value={manageUrl} />
-      </div>
+      {/* Opened from the account, there is no key to show: the account is the way back in. */}
+      {saved.manageToken ? (
+        <div className="grid gap-2 rounded-md border border-border p-3">
+          <p className="flex items-center gap-2 font-medium text-foreground">
+            <KeyRound aria-hidden className="size-4 shrink-0" /> Your private edit link
+          </p>
+          <p>
+            Save it somewhere safe and don’t send it to guests. Anyone with it can change or delete
+            this invitation.
+          </p>
+          <CopyField label="Edit link" value={manageUrl} />
+          {inAccount}
+        </div>
+      ) : (
+        <div className="grid gap-2 rounded-md border border-border p-3">{inAccount}</div>
+      )}
       {confirmingDelete ? (
         <div
           className="grid gap-2 rounded-md border border-danger/40 p-3"

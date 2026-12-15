@@ -1,9 +1,12 @@
 "use client";
 
+import { ArrowLeft } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { Button, Heading, Text } from "@/components/ui";
 import { routes } from "@/config/routes";
+import { useAuth } from "@/features/auth/auth-provider";
+import { signInHref } from "@/features/auth/return-to";
 
 import { BloomEditor } from "../bloom/editor";
 import { CardEditor } from "../two-page/editor";
@@ -51,12 +54,31 @@ const tabs: { id: Tab; label: string }[] = [
 ];
 
 /** Switches between the editor and the guest list. The editor stays mounted, keeping unsaved edits. */
-function TabBar({ tab, onChange }: { tab: Tab; onChange: (tab: Tab) => void }) {
+function TabBar({
+  tab,
+  onChange,
+  signedIn,
+}: {
+  tab: Tab;
+  onChange: (tab: Tab) => void;
+  signedIn: boolean;
+}) {
   return (
     <nav
       aria-label="Manage invitation"
       className="sticky top-0 z-40 flex justify-center gap-1 border-b border-border bg-surface/95 px-4 py-2 backdrop-blur"
     >
+      {signedIn && (
+        <Button
+          href={routes.myInvitations}
+          size="sm"
+          shape="pill"
+          variant="ghost"
+          className="absolute top-2 left-2 hidden sm:inline-flex"
+        >
+          <ArrowLeft aria-hidden /> My invitations
+        </Button>
+      )}
       {tabs.map(({ id, label }) => (
         <Button
           key={id}
@@ -76,13 +98,16 @@ function TabBar({ tab, onChange }: { tab: Tab; onChange: (tab: Tab) => void }) {
 
 export function ManageInvitation({ eventId }: { eventId: string }) {
   const key = useSyncExternalStore(subscribe, readKey, () => null);
+  const { status: session } = useAuth();
   const [state, setState] = useState<State>({ status: "loading" });
   const [tab, setTab] = useState<Tab>("invitation");
+  // Without a key, a signed-in owner or editor opens the invitation with their account.
+  const useAccount = key === "" && session === "signed-in";
 
   useEffect(() => {
-    if (!key) return;
+    if (!key && !useAccount) return;
     let active = true;
-    getEvent(eventId, key).then(
+    getEvent(eventId, key ?? "").then(
       (event) => active && setState({ status: "ready", event }),
       (error: unknown) =>
         active &&
@@ -90,22 +115,31 @@ export function ManageInvitation({ eventId }: { eventId: string }) {
           status: "failed",
           message:
             error instanceof InvitationApiError
-              ? error.message
+              ? useAccount && error.status === 404
+                ? "This invitation isn’t in your account. Open it with the private edit link you saved when you created it."
+                : error.message
               : "The invitation couldn’t be opened. Please try again.",
         }),
     );
     return () => {
       active = false;
     };
-  }, [eventId, key]);
+  }, [eventId, key, useAccount]);
 
-  if (key === "") {
+  if (key === "" && session !== "loading" && session !== "signed-in") {
     return (
       <Message title="This edit link is incomplete">
         <Text className="text-muted-foreground">
           Copy the whole edit link you saved when you created the invitation, including the part
-          after #key=.
+          after #key=. If you made it while signed in, sign in to open it.
         </Text>
+        <Button
+          href={signInHref(routes.manageInvitation(eventId))}
+          variant="outline"
+          className="justify-self-center"
+        >
+          Sign in
+        </Button>
       </Message>
     );
   }
@@ -142,7 +176,7 @@ export function ManageInvitation({ eventId }: { eventId: string }) {
   const entry = findDesign(event.templateId);
   const published = {
     eventId: event.id,
-    manageToken: key,
+    manageToken: key ?? "",
     linkToken: event.linkToken ?? "",
     revision: event.revision,
   };
@@ -160,9 +194,11 @@ export function ManageInvitation({ eventId }: { eventId: string }) {
 
   return (
     <>
-      <TabBar tab={tab} onChange={setTab} />
+      <TabBar tab={tab} onChange={setTab} signedIn={session === "signed-in"} />
       <div hidden={tab !== "invitation"}>{editor}</div>
-      {tab === "guests" && <GuestsPanel eventId={event.id} manageToken={key} title={event.title} />}
+      {tab === "guests" && (
+        <GuestsPanel eventId={event.id} manageToken={key ?? ""} title={event.title} />
+      )}
     </>
   );
 

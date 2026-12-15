@@ -62,7 +62,7 @@ const petals = Array.from({ length: 42 }, (_, index) => {
 });
 
 export function RambaghOpening({ invite, baseArt }: OpeningProps) {
-  const { open, openFromTap, stage, title: nameHeading } = useInvitationReveal();
+  const { open, openFromTap, stage, title: nameHeading } = useInvitationReveal(980, true);
   const detailsId = useId();
   const wedding = invite.events.find(
     (event) => event.date === invite.weddingDate && /wedding|vivah/i.test(event.title),

@@ -39,7 +39,7 @@ const animated: AnimatedDesign[] = [
     kind: "animated",
     design: shubhVivahDesign,
     sample: shubhVivahSample,
-    previewInstruction: "Tap the envelope to enter the wedding courtyard.",
+    previewInstruction: "Tap the envelope or scroll inside to enter the wedding courtyard.",
   },
 ];
 

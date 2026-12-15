@@ -5,6 +5,7 @@ import type {
   GuestInput,
   GuestList,
   ManagedEvent,
+  MyInvitation,
   Side,
 } from "./types";
 
@@ -64,6 +65,12 @@ export function createEvent(templateId: string, content: EventContent) {
   });
 }
 
+/** Invitations the signed-in host owns or edits, newest first. */
+export function myInvitations() {
+  return request<MyInvitation[]>("/events/mine");
+}
+
+/** With an empty manage token the session cookie decides, for invitations in the host's account. */
 export function getEvent(eventId: string, manageToken: string) {
   return request<ManagedEvent>("/events/" + encodeURIComponent(eventId), { manageToken });
 }

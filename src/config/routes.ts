@@ -9,11 +9,18 @@ export const routes = {
   invitations: "/invitations",
   twoPageInvitations: "/invitations#two-page-invitations",
   animatedInvitations: "/invitations#animated-invitations",
+  /** Every design on one page, hung on strings of lights. */
+  allInvitations: "/invitations/all",
   /** A design's sample, or a saved invitation by its link token. */
   guestInvitation: (designOrLinkToken: string) => "/i/" + designOrLinkToken,
-  /** The private edit link. The key goes after #, so it never reaches a server or its logs. */
-  manageInvitation: (eventId: string, manageToken: string) =>
-    `/manage/${eventId}#key=${manageToken}`,
+  /**
+   * The private edit link. The key goes after #, so it never reaches a server or its logs.
+   * Without a key the page opens with the signed-in host's account instead.
+   */
+  manageInvitation: (eventId: string, manageToken?: string) =>
+    `/manage/${eventId}` + (manageToken ? `#key=${manageToken}` : ""),
+  /** Invitations the signed-in host made or can edit. */
+  myInvitations: "/my-invitations",
   customizeInvitation: (design: string) => "/designs/" + design + "/customize",
   invitation: (slug: string) => `/invitations/${slug}`,
   sampleInvite: "/i/sample",

@@ -21,7 +21,7 @@
   --ink: #fff6df;
   --gold: #ffcf71;
 }
-.world::before {
+.world:not([data-entry])::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -274,7 +274,8 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .cover[data-waiting] * {
-    animation-play-state: paused;
+    /* Freeze even the more specific motif keyframes until the first scroll. */
+    animation-play-state: paused !important;
   }
   .cover[data-waiting] .down {
     visibility: hidden;
@@ -471,5 +472,252 @@
   from {
     opacity: 0;
     transform: translateY(1.4rem);
+  }
+}
+
+/* The atelier collection uses locally bundled type. The event text stays live. */
+@font-face {
+  font-family: AtelierScript;
+  src: url("/fonts/sheesh-mahal/corinthia.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: AtelierRoman;
+  src: url("/fonts/rambagh-palace/cinzel-decorative.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: AtelierBook;
+  src: url("/fonts/rambagh-palace/cormorant-garamond.woff2") format("woff2");
+  font-display: swap;
+}
+.world[data-font] {
+  --title: AtelierBook, var(--font-serif);
+  --cap: 15cqw;
+  --tracking: -0.03em;
+}
+.world[data-font] .cover {
+  padding: 30cqw 8cqw 56cqw;
+}
+.world[data-font] .hint {
+  background: var(--paper);
+  border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+  padding: 0.72em 1.35em;
+  border-radius: 99em;
+  font-weight: 600;
+}
+.world[data-font] .copy h1,
+.world[data-font] .details h2 {
+  font-family: var(--title);
+  letter-spacing: var(--tracking);
+}
+.world[data-font] .copy h1 {
+  font-size: var(--cap);
+  margin: 4cqw auto;
+  line-height: 1.03;
+}
+.world[data-font] .copy em {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.4cqw;
+  font: italic 400 6cqw/1.34 var(--font-serif);
+}
+.world[data-font] .copy em::before,
+.world[data-font] .copy em::after {
+  content: "";
+  height: 1px;
+  width: 9cqw;
+  background: currentColor;
+  opacity: 0.62;
+}
+.world[data-font] .copy .label {
+  letter-spacing: 0.24em;
+  font-size: max(2.82cqw, 0.64rem);
+}
+.world[data-font] .copy .date {
+  font-size: 4.65cqw;
+}
+.world[data-font] .copy p:last-child {
+  font-size: 4cqw;
+}
+.world[data-font] .details h2 {
+  font-size: min(var(--cap), 9cqw);
+}
+.world[data-font] .details article {
+  position: relative;
+}
+.world[data-font] .details article::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2.4cqw;
+  height: 2.4cqw;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--paper);
+  border: 1px solid var(--foil);
+}
+.world[data-font="regal"],
+.world[data-font="deco"] {
+  --title: AtelierRoman, var(--font-serif);
+  --tracking: 0.005em;
+  --cap: 11.6cqw;
+}
+.world[data-font="script"],
+.world[data-font="breeze"] {
+  --title: AtelierScript, var(--font-serif);
+  --cap: 21cqw;
+  --tracking: 0;
+}
+.world[data-font="script"] .copy h1,
+.world[data-font="breeze"] .copy h1 {
+  line-height: 0.9;
+}
+.world[data-font="script"] .details h2,
+.world[data-font="breeze"] .details h2 {
+  font-size: 13cqw;
+}
+.world[data-font="breeze"] .copy h1 {
+  rotate: -5deg;
+  margin-block: 6cqw;
+}
+.world[data-font="post"] {
+  --title: var(--font-serif);
+  --cap: 12.5cqw;
+  --tracking: -0.05em;
+}
+.world[data-font="post"] .copy h1 {
+  font-weight: 800;
+  font-style: italic;
+}
+.world[data-font="post"] .copy .label {
+  display: inline-block;
+  border-block: 1px solid;
+  padding-block: 1cqw;
+}
+.world[data-font="post"] .cover {
+  padding-bottom: 68cqw;
+}
+.world[data-font="couture"] {
+  --cap: 14cqw;
+  --tracking: -0.065em;
+}
+.world[data-font="couture"] .copy h1,
+.world[data-font="deco"] .copy h1,
+.world[data-font="botanical"] .copy h1 {
+  text-transform: uppercase;
+}
+.world[data-font="couture"] .copy h1 {
+  font-weight: 400;
+}
+.world[data-font="festive"] {
+  --cap: 14cqw;
+  --title: var(--font-serif);
+  --tracking: -0.07em;
+}
+.world[data-font="festive"] .copy h1 {
+  font-weight: 800;
+  text-shadow: 0.35cqw 0.55cqw var(--paper);
+}
+.world[data-font="botanical"] {
+  --tracking: 0.06em;
+  --cap: 11cqw;
+}
+.world[data-font="moon"] {
+  --tracking: 0.03em;
+  --cap: 14cqw;
+}
+.world[data-font="moon"] .cover {
+  padding-top: 45cqw;
+}
+.world[data-font="moon"] .copy h1 {
+  font-style: italic;
+}
+.world[data-font="deco"] .copy .label {
+  letter-spacing: 0.38em;
+}
+
+.world[data-font] .copy span {
+  font-size: min(1em, calc(89cqw / var(--letters)));
+}
+.world[data-font] .copy span[data-long] {
+  font-size: clamp(5.8cqw, calc(96cqw / var(--letters)), 8cqw);
+}
+.world[data-font="script"] .copy span:not([data-long]),
+.world[data-font="breeze"] .copy span:not([data-long]) {
+  font-size: min(1em, calc(148cqw / var(--letters)));
+}
+.world[data-font] .copy {
+  min-width: 0;
+}
+.world[data-font] .copy p:last-child {
+  text-wrap: balance;
+}
+.world[data-font] .details h2 {
+  text-wrap: balance;
+}
+.world[data-motion="postcard"] .details article {
+  border-top-style: dashed;
+}
+.world[data-motion="vinyl"] .details article,
+.world[data-motion="pleat"] .details article {
+  border-top-style: double;
+  border-top-width: 4px;
+}
+.world[data-motion="snow"] .details article::before,
+.world[data-motion="moon"] .details article::before,
+.world[data-motion="tide"] .details article::before {
+  border-radius: 50%;
+  box-shadow: 0 0 3cqw var(--foil);
+}
+.world[data-motion="bow"] .cover {
+  padding-top: 39cqw;
+}
+.world[data-motion="bow"] .copy .label {
+  background: color-mix(in srgb, var(--paper) 65%, transparent);
+  display: inline-block;
+  padding: 0.15em 0.55em;
+}
+.world[data-motion="scroll"] .copy,
+.world[data-motion="pleat"] .copy {
+  padding-block: 4cqw;
+  border-block: 3px double color-mix(in srgb, var(--foil) 70%, transparent);
+  margin-inline: 4cqw;
+}
+.world[data-motion="postcard"] .cover {
+  padding-top: 26cqw;
+}
+.world[data-motion="lamps"] .cover {
+  padding-top: 24cqw;
+}
+.world[data-motion="lamps"] .copy h1 {
+  margin-block: 6cqw;
+}
+
+.world[data-entry] .bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  background: linear-gradient(#180903b8, transparent);
+  color: #fff7e8;
+  padding: env(safe-area-inset-top) 0 1.6rem;
+  text-shadow: 0 1px 5px #280f06;
+  pointer-events: none;
+}
+.world[data-entry] .bar a {
+  pointer-events: auto;
+}
+.world[data-entry] .details {
+  padding-top: 18cqw;
+}
+.world[data-entry] .details article,
+.world[data-entry] .details footer {
+  animation: none;
+}
+@media (max-aspect-ratio: 4/5) {
+  .world[data-entry] .details footer::after {
+    background-image: var(--hall-phone);
+    background-position: center 39%;
   }
 }

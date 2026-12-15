@@ -40,7 +40,10 @@ export function AccountAction({ className }: { className?: string }) {
   }
 
   return (
-    <span className="relative inline-flex">
+    <span className="relative inline-flex items-center gap-6">
+      <Link href={routes.myInvitations} className={className}>
+        My invitations
+      </Link>
       <button type="button" onClick={handleSignOut} disabled={pending} className={className}>
         {pending ? "Signing out…" : "Sign out"}
       </button>

@@ -130,6 +130,7 @@ export const invitationStyles = {
 export const invitationShowcase = {
   heading: { lead: "Choose a", highlight: "design." },
   formats: { animated: "Animated", paper: "Two-page cards" },
+  seeAll: "See all",
 } as const;
 
 export const invitationOccasions = {

@@ -1,0 +1,472 @@
+.journey {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  perspective: 100cqh;
+  --glide: cubic-bezier(0.42, 0.04, 0.18, 1);
+}
+.view {
+  position: absolute;
+  inset: 0;
+  background: var(--vista) center/cover no-repeat;
+  animation: approach 4.75s var(--glide) both;
+}
+@keyframes approach {
+  to {
+    transform: translateZ(8cqh);
+  }
+}
+
+/* The strings pivot individually from the rail. The centre clears first. */
+.strands,
+.curtain {
+  position: absolute;
+  inset: 0;
+}
+.curtain[data-left] {
+  scale: -1 1;
+}
+.curtain i {
+  position: absolute;
+  width: 36cqh;
+  height: 103cqh;
+  margin-left: calc(50% - 13cqh);
+  transform-origin: 50% top;
+  background: var(--foreground) center top/contain no-repeat;
+  animation: part 3.05s cubic-bezier(0.5, 0.02, 0.18, 1) both;
+}
+.curtain i:nth-child(even) {
+  height: 119cqh;
+}
+[data-entry="jasmine"] .view {
+  animation-name: focus;
+}
+@keyframes focus {
+  from {
+    filter: blur(7px);
+    transform: translateZ(2cqh);
+  }
+  47% {
+    filter: blur(0);
+  }
+  to {
+    transform: translateZ(7cqh);
+  }
+}
+@keyframes part {
+  12% {
+    transform: rotate(1deg);
+  }
+  68% {
+    transform: translate(25cqw, -8cqh) rotate(calc(-1 * var(--sweep)));
+  }
+  to {
+    transform: translate(80cqw, -31cqh) rotate(-30deg);
+  }
+}
+
+/* Tilt up from the bow while the nearer lotus pads pass along both sides. */
+[data-entry="lake"] .view {
+  transform-origin: 50% 41%;
+  animation-name: moor;
+}
+@keyframes moor {
+  from {
+    transform: translate3d(0, -19cqh, 35cqh);
+  }
+  67% {
+    transform: translate3d(0, -1cqh, 8cqh);
+  }
+  to {
+    transform: translateZ(11cqh);
+  }
+}
+.boat {
+  position: absolute;
+  inset: 0;
+  animation: sail 4.2s cubic-bezier(0.43, 0.04, 0.35, 1) both;
+}
+.boat div {
+  position: absolute;
+  width: 102cqh;
+  height: 68cqh;
+  top: 48%;
+  left: 50%;
+  translate: -50% 0;
+  background: var(--foreground) center top/contain no-repeat;
+  animation: bob 2.1s ease-in-out 2;
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: rotate(-0.75deg);
+  }
+  50% {
+    transform: translateY(1.2cqh) rotate(0.7deg);
+  }
+}
+@keyframes sail {
+  from {
+    transform: translateY(-5cqh);
+  }
+  35% {
+    transform: translate(1cqw, 3cqh);
+  }
+  to {
+    transform: translate(-2cqw, 62cqh);
+  }
+}
+.reflections {
+  position: absolute;
+  inset: 54% 0 0;
+  background: repeating-linear-gradient(transparent 0 6px, #ffd98d24 7px, transparent 9px 14px);
+  mask-image: radial-gradient(ellipse at center, black, transparent 72%);
+  animation: ripple 3.4s ease-out 2 both;
+}
+@keyframes ripple {
+  from {
+    opacity: 0;
+    transform: scaleY(0.6);
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scaleY(1.12);
+  }
+}
+.water {
+  position: absolute;
+  inset: 0;
+  perspective: 100cqh;
+  perspective-origin: 50% 40%;
+}
+.water i {
+  position: absolute;
+  width: min(22cqw, 24cqh);
+  aspect-ratio: 1.35;
+  background: url("/images/invitation-templates/scenes/shikara-lake-lotus.webp") center/contain
+    no-repeat;
+  top: 60%;
+  left: 15%;
+  animation: drift 2.5s cubic-bezier(0.44, 0.06, 0.48, 1) both;
+}
+.water i:nth-child(even) {
+  left: auto;
+  right: 13%;
+  scale: -1 1;
+  top: 67%;
+  animation-duration: 1.8s;
+}
+.water i:nth-child(n + 3) {
+  top: 52%;
+  width: min(12cqw, 15cqh);
+  animation-duration: 3.6s;
+}
+.water i:last-child {
+  right: 27%;
+  animation-duration: 3s;
+}
+@keyframes drift {
+  to {
+    transform: translate3d(-8cqw, 13cqh, 90cqh);
+  }
+}
+
+/* The near carriage leaves before the much slower platform posts. */
+.carriage {
+  position: absolute;
+  inset: -1px -1px -1px -55%;
+  background: var(--foreground) right center/cover no-repeat;
+  box-shadow: 1cqw 0 4cqw #180d0c80;
+  animation: depart 2.42s cubic-bezier(0.55, 0.01, 0.31, 1) both;
+}
+@keyframes depart {
+  to {
+    transform: translateX(-106%);
+  }
+}
+.platform,
+.grove,
+.trees {
+  position: absolute;
+  inset: 0;
+}
+.platform {
+  animation: pullIn 4.4s 0.24s cubic-bezier(0.26, 0.24, 0.23, 1) both;
+}
+.platform i {
+  position: absolute;
+  height: 140cqh;
+  aspect-ratio: 1/4;
+  top: -20%;
+  left: 48%;
+  background: url("/images/invitation-templates/scenes/palace-express-post.webp") center/contain
+    no-repeat;
+}
+.platform i:nth-child(2) {
+  left: 126%;
+}
+.platform i:last-child {
+  left: 204%;
+}
+@keyframes pullIn {
+  to {
+    transform: translateX(calc(-210cqw - 36cqh));
+  }
+}
+[data-entry="train"] .view {
+  animation: arrive 4.7s 0.3s cubic-bezier(0.24, 0.38, 0.22, 1) both;
+}
+@keyframes arrive {
+  from {
+    transform: translate3d(12cqw, 0, 26cqh);
+  }
+  to {
+    transform: translateZ(2cqh);
+  }
+}
+.steam {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at bottom left, #fff9e1cb, transparent 61%);
+  animation: evaporate 4.65s linear both;
+}
+@keyframes evaporate {
+  to {
+    transform: translateY(-55cqh);
+    opacity: 0;
+  }
+}
+
+/* Offset tracking shots give the two rows of trees independent speeds. */
+[data-entry="pine"] .view {
+  animation: valley 4.75s var(--glide) both;
+}
+@keyframes valley {
+  from {
+    transform: translate3d(-12cqw, 3cqh, 27cqh);
+  }
+  to {
+    transform: translateZ(1cqh);
+  }
+}
+.grove i,
+.trees i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 130cqh;
+  aspect-ratio: 1/2;
+  background: var(--foreground) center/contain no-repeat;
+  translate: -50% -50%;
+}
+.grove i:first-child {
+  left: 5%;
+  height: 116cqh;
+}
+.grove i:nth-child(2) {
+  left: 38%;
+  scale: -1 1;
+}
+.grove i:last-child {
+  left: 89%;
+  height: 115cqh;
+}
+.trees i {
+  left: 4%;
+  height: 190cqh;
+}
+.trees i + i {
+  left: 58%;
+  scale: -1 1;
+  height: 216cqh;
+}
+.grove {
+  animation: pass 4.12s cubic-bezier(0.44, 0.08, 0.16, 1) both;
+}
+.trees {
+  animation: pass 2.55s cubic-bezier(0.36, 0.05, 0.27, 1) both;
+}
+@keyframes pass {
+  to {
+    transform: translateX(calc(100cqw + 62cqh));
+  }
+}
+
+/* The foreground drops out as the camera cranes up over the parapet. */
+[data-entry="fort"] .view {
+  animation: crane 4.3s var(--glide) both;
+}
+@keyframes crane {
+  from {
+    transform: translate3d(0, 14cqh, 31cqh);
+  }
+  to {
+    transform: translateZ(2cqh);
+  }
+}
+.terrace {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: max(100cqw, 145cqh);
+  aspect-ratio: 16/9;
+  background: var(--foreground) center bottom/100% auto no-repeat;
+  animation: parapet 3.6s cubic-bezier(0.54, 0.01, 0.19, 1) both;
+}
+@media (max-aspect-ratio: 4/5) {
+  .terrace {
+    width: 100cqw;
+    height: 100cqh;
+    background: url("/images/invitation-templates/scenes/fort-of-stars-balcony.webp") center
+      bottom/cover no-repeat;
+  }
+  .curtain i:nth-child(n + 4) {
+    display: none;
+  }
+  .curtain i {
+    height: 100cqh;
+  }
+  .curtain i:nth-child(2) {
+    height: 114cqh;
+  }
+}
+@keyframes parapet {
+  to {
+    transform: translate3d(0, 120%, 17cqh);
+  }
+}
+.shell {
+  --diameter: min(19cqw, 16cqh);
+  --color: #ffbd6a;
+  position: absolute;
+  top: 18%;
+  left: 22%;
+}
+.shell:nth-of-type(3) {
+  left: 77%;
+  top: 14%;
+  --color: #ffe7ec;
+  --diameter: min(14cqw, 12cqh);
+}
+.shell:nth-of-type(4) {
+  left: 49%;
+  top: 16%;
+  --diameter: min(20cqw, 18cqh);
+}
+.shell:nth-of-type(5) {
+  left: 81%;
+  top: 22%;
+  --color: #ffc5ad;
+}
+.shell:nth-of-type(6) {
+  left: 28%;
+  top: 12%;
+  --diameter: min(13cqw, 11cqh);
+}
+.comet {
+  position: absolute;
+  height: 6cqh;
+  width: 2px;
+  box-shadow: 0 -8px 7px -1px var(--color);
+  background: linear-gradient(#fff, var(--color), transparent);
+  animation: launch 0.82s calc(var(--time) - 0.8s) ease-out both;
+}
+@keyframes launch {
+  from {
+    transform: translateY(34cqh);
+    opacity: 0;
+  }
+  50%,
+  88% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.burst {
+  animation: gravity 2s var(--time) ease-in both;
+}
+.flash {
+  position: absolute;
+  width: var(--diameter);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(closest-side, #fff, var(--color) 7%, transparent 85%);
+  animation: flash 1.1s var(--time) ease-out both;
+}
+@keyframes flash {
+  from {
+    opacity: 0;
+    transform: scale(0.04);
+  }
+  8% {
+    opacity: 1;
+    transform: scale(0.5);
+  }
+  32% {
+    opacity: 0.24;
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+@keyframes gravity {
+  to {
+    transform: translateY(4cqh);
+  }
+}
+.burst i {
+  position: absolute;
+  transform-origin: 50% 0;
+  height: calc(var(--diameter) * 0.43);
+  width: clamp(1.55px, 0.24cqw, 2.7px);
+  background: linear-gradient(transparent, var(--color) 65%, white);
+  border-radius: 50%;
+  animation: sparks var(--duration) var(--time) ease-out both;
+}
+.burst i::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  background: white;
+  box-shadow: 0 0 5px 2px var(--color);
+  border-radius: 50%;
+}
+@keyframes sparks {
+  from {
+    transform: scaleY(0.01);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  38% {
+    transform: translateY(calc(var(--diameter) * var(--radius) * 0.68));
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.85;
+  }
+  to {
+    transform: translateY(calc(var(--diameter) * var(--radius))) scaleY(0.13);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey > :not(.view) {
+    display: none;
+  }
+  .journey .view {
+    animation: none;
+  }
+}

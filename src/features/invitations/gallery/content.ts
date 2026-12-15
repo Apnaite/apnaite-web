@@ -10,8 +10,10 @@ const designs = [
   bloomDesign,
   rosewaterDesign,
   sheeshMahalDesign,
+  ...scenes.filter(({ entry }) => entry),
+  ...scenes.filter(({ art }) => art),
   shubhVivahDesign,
-  ...scenes,
+  ...scenes.filter(({ art, entry }) => !art && !entry),
 ] as const;
 
 const presentation = {

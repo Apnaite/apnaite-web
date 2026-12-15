@@ -67,6 +67,20 @@ export type ManagedEvent = EventContent & {
   linkToken: string | null;
 };
 
+/** One row of GET /events/mine. */
+export type MyInvitation = {
+  id: string;
+  title: string;
+  type: string;
+  status: string;
+  /** "2027-02-21", or null when no function has a date yet. */
+  date: string | null;
+  role: "OWNER" | "EDITOR" | "GUEST_MANAGER" | "VIEWER";
+  templateId: string | null;
+  linkToken: string | null;
+  createdAt: string;
+};
+
 export type InvitationView = EventContent & {
   template: { id: string; format: string; version: number };
   link: { kind: string };

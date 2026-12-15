@@ -1,0 +1,25 @@
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 520px) {
+    .showcase {
+      view-timeline-name: --showcase;
+    }
+    .showcase > header > * {
+      animation: rise ease-out backwards;
+      animation-timeline: --showcase;
+      animation-range: cover 3svh cover 32svh;
+    }
+    .showcase > header > [role="group"] {
+      animation-range: cover 10svh cover 39svh;
+    }
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 2rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}

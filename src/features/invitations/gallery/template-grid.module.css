@@ -5,6 +5,13 @@
   background: radial-gradient(ellipse 55% 48% at 50% 48%, var(--inverse-hover), transparent);
 }
 
+/* Chrome on a Mac turns a sideways trackpad swipe the page doesn't use into Back. While the
+   pointer is over the carousel, sideways swipes belong to it. */
+:global(html):has(.carousel:hover),
+:global(body):has(.carousel:hover) {
+  overscroll-behavior-x: none;
+}
+
 .carousel[data-paper] {
   --card-width: clamp(15rem, min(23vw, 41svh), 23rem);
 }
@@ -208,11 +215,15 @@
 }
 
 .picker {
+  position: relative;
+  overflow-x: auto;
+  scrollbar-width: none;
   display: flex;
-  justify-content: center;
+  justify-content: safe center;
 }
 
 .picker button {
+  flex-shrink: 0;
   display: grid;
   width: 2rem;
   height: 2.75rem;
@@ -275,5 +286,52 @@
   .video,
   .picker button::before {
     transition: none;
+  }
+}
+
+/* Only the homepage enters from the courtyard. Move artwork within its slot so
+   the carousel's own translations and hover transforms remain independent. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 520px) {
+    .carousel[data-arrival] {
+      view-timeline-name: --deck;
+    }
+    .carousel[data-arrival] .track {
+      animation: raiseDeck cubic-bezier(0.2, 0.72, 0.24, 1) backwards;
+      animation-timeline: --deck;
+      animation-range: cover 0% cover 42svh;
+    }
+    .carousel[data-arrival] :is(.card[data-distance="1"], .card[data-distance="2"]) .artwork {
+      animation: dealCard cubic-bezier(0.3, 0.04, 0.2, 1) backwards;
+      animation-timeline: --deck;
+      animation-range: cover 9svh cover 53svh;
+    }
+    .carousel[data-arrival] .card[data-distance="2"] .artwork {
+      animation-range: cover 17svh cover 62svh;
+    }
+  }
+}
+@keyframes raiseDeck {
+  from {
+    opacity: 0;
+    transform: perspective(1100px) translateY(5svh) rotateX(9deg) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes dealCard {
+  from {
+    transform: translateX(calc(var(--distance) * -78%)) translateY(5%)
+      rotate(calc(var(--side) * -9deg));
+    opacity: 0;
+  }
+  24% {
+    opacity: 1;
+  }
+  to {
+    transform: none;
+    opacity: 1;
   }
 }

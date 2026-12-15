@@ -532,3 +532,51 @@
     margin-bottom: 30px;
   }
 }
+
+/* Start after the sticky camera releases. The stage underneath is the gallery teal. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 520px) {
+    .arrival[data-scene="wedding-house"][data-ready] {
+      view-timeline-name: --courtyard;
+    }
+    /* Keep the bottom gradient anchored as the courtyard recedes behind it. */
+    .arrival[data-scene="wedding-house"][data-ready] .interior {
+      animation: courtyardDrift linear forwards;
+      animation-timeline: --courtyard;
+      animation-range: exit 0% exit 90%;
+    }
+    .arrival[data-scene="wedding-house"][data-ready] .media {
+      animation: courtyardExit linear forwards;
+      animation-timeline: --courtyard;
+      animation-range: exit 0% exit 90%;
+    }
+    .arrival[data-scene="wedding-house"][data-ready]
+      :is(.arrivalCard, .trigger):not(:focus-within) {
+      animation: leaveCourtyard ease-in forwards;
+      animation-timeline: --courtyard;
+      animation-range: exit 0% exit 46%;
+    }
+  }
+}
+@keyframes courtyardExit {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes courtyardDrift {
+  to {
+    translate: 0 18%;
+  }
+}
+@keyframes leaveCourtyard {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

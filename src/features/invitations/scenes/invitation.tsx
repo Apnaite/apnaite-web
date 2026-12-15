@@ -2,10 +2,13 @@
 
 import { ArrowDown, CalendarDays, MapPin, RotateCcw } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { weddingCalendar, weddingDateLabel, scheduleDay, scheduleTime } from "../bloom/calendar";
 import type { BloomInvitation } from "../bloom/content";
 import { useInvitationDetails } from "../components/use-invitation-details";
+import { useScrollOpening } from "../components/use-scroll-opening";
+import { Entrance } from "./entrance";
+import { AtelierOpening } from "./atelier";
 import type { Scene } from "./content";
 import s from "./scene.module.css";
 
@@ -55,67 +58,11 @@ function Opening({ scene, names }: { scene: Scene; names: string[] }) {
   );
 }
 
-// Keep the opening in view during the first swipe, then release normal page scrolling.
-function useScrollOpening(holdMs: number) {
-  const [opened, setOpened] = useState(false);
-  useEffect(() => {
-    if (!holdMs) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let started = false;
-    let release: number | undefined;
-    let touchY = 0;
-
-    function open(event?: Event) {
-      if (reduced.matches) return;
-      if (event?.cancelable) event.preventDefault();
-      if (started) return;
-      started = true;
-      setOpened(true);
-      release = window.setTimeout(cleanup, holdMs);
-    }
-    function wheel(e: WheelEvent) {
-      if (!e.ctrlKey && e.deltaY > Math.abs(e.deltaX)) open(e);
-    }
-    function touchStart(e: TouchEvent) {
-      touchY = e.touches[0].clientY;
-    }
-    function swipe(e: TouchEvent) {
-      if (e.touches.length === 1 && touchY - e.touches[0].clientY > 6) open(e);
-    }
-    function key(e: KeyboardEvent) {
-      if (
-        e.target === document.body &&
-        !e.shiftKey &&
-        ["ArrowDown", "PageDown", " "].includes(e.key)
-      )
-        open(e);
-    }
-    function scroll() {
-      if (window.scrollY > 0) open();
-    }
-    function cleanup() {
-      window.clearTimeout(release);
-      window.removeEventListener("wheel", wheel);
-      window.removeEventListener("touchstart", touchStart);
-      window.removeEventListener("touchmove", swipe);
-      window.removeEventListener("keydown", key);
-      window.removeEventListener("scroll", scroll);
-    }
-    window.addEventListener("wheel", wheel, { passive: false });
-    window.addEventListener("touchstart", touchStart, { passive: true });
-    window.addEventListener("touchmove", swipe, { passive: false });
-    window.addEventListener("keydown", key);
-    window.addEventListener("scroll", scroll);
-    return cleanup;
-  }, [holdMs]);
-  return holdMs > 0 && !opened;
-}
-
 export function SceneInvitation({ scene, saved }: { scene: Scene; saved?: BloomInvitation }) {
   const { invitation, isSample, pending, unsupported } = useInvitationDetails(scene.sample, saved);
   const [play, setPlay] = useState(0);
   // The letter starts 350 ms later than the doors. Hold until the last panel clears.
-  const holdMs = scene.id === "lotus-dawn" ? 2650 : scene.id === "mor-bagh" ? 2300 : 0;
+  const holdMs = scene.id === "lotus-dawn" ? 2650 : 2300;
   const waiting = useScrollOpening(invitation && play === 0 ? holdMs : 0);
   if (!invitation)
     return (
@@ -132,15 +79,94 @@ export function SceneInvitation({ scene, saved }: { scene: Scene; saved?: BloomI
   const maps =
     mapUrl ||
     "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(venue + ", " + address);
+  const palette = scene.art ?? scene.entry;
+  const artRoot = "/images/invitation-templates/scenes/" + scene.id;
+  const theme: CSSProperties & Record<`--${string}`, string | undefined> = {
+    "--paper": palette?.paper,
+    "--ink": palette?.ink,
+    "--gold": palette?.gold,
+    "--foil": palette?.foil,
+    "--art": "url(" + artRoot + ".webp)",
+  };
+  if (scene.entry) {
+    theme["--hall-phone"] = "url(" + artRoot + "-mobile.webp)";
+    if (scene.entry.place === "temple" || scene.entry.place === "haveli") {
+      theme["--gate"] = "url(" + artRoot + "-gate.webp)";
+      theme["--gate-phone"] = "url(" + artRoot + "-gate-mobile.webp)";
+      theme["--pier"] = "url(" + artRoot + "-pillar.webp)";
+    } else {
+      theme["--foreground"] = "url(" + artRoot + "-foreground.webp)";
+    }
+  }
+  const celebrations = (
+    <section className={s.details} id="celebrations">
+      {family?.blessings.some(Boolean) && (
+        <p>With the blessings of {family.blessings.filter(Boolean).join(" & ")}</p>
+      )}
+      <p className={s.label}>{family?.hosts}</p>
+      <h2>The celebrations</h2>
+      {events.map((e, i) => (
+        <article key={i}>
+          <p className={s.label}>
+            {scheduleDay(e.date)} · {scheduleTime(e.date, e.time)} IST
+          </p>
+          <h3>{e.title}</h3>
+          {e.location && <strong>{e.location}</strong>}
+          <p>{e.description}</p>
+          {e.subSchedule && <p>{e.subSchedule}</p>}
+          {e.outfit && <em>Dress · {e.outfit}</em>}
+        </article>
+      ))}
+      <footer>
+        <p className={s.label}>The venue</p>
+        <h3>{venue}</h3>
+        <p>{address}</p>
+        <nav>
+          <a href={maps} target="_blank" rel="noreferrer">
+            <MapPin size={16} /> Directions
+          </a>
+          <button onClick={() => weddingCalendar(invitation)}>
+            <CalendarDays size={16} /> Save the date
+          </button>
+          {galleryUrl && (
+            <a href={galleryUrl} target="_blank" rel="noreferrer">
+              Photo album
+            </a>
+          )}
+          {hostPhone && (
+            <a
+              href={
+                "https://wa.me/" +
+                hostPhone +
+                "?text=" +
+                encodeURIComponent(
+                  "Hi! I’m replying to the wedding invitation for " + names.join(" & ") + ".",
+                )
+              }
+            >
+              RSVP on WhatsApp
+            </a>
+          )}
+        </nav>
+        <button
+          onClick={() => {
+            window.scrollTo({ top: 0, behavior: "instant" });
+            setPlay((v) => v + 1);
+          }}
+        >
+          <RotateCcw size={14} /> Replay invitation
+        </button>
+      </footer>
+    </section>
+  );
   return (
     <main
       className={s.world}
+      data-entry={scene.entry?.place}
       data-scene={scene.id}
-      style={
-        {
-          "--art": "url(/images/invitation-templates/scenes/" + scene.id + ".webp)",
-        } as CSSProperties
-      }
+      data-motion={scene.art?.motion}
+      data-font={scene.art?.font}
+      style={theme}
     >
       {isSample && (
         <header className={s.bar}>
@@ -148,91 +174,62 @@ export function SceneInvitation({ scene, saved }: { scene: Scene; saved?: BloomI
           <Link href={scene.editor}>Use this design ↗</Link>
         </header>
       )}
-      <div className={s.book}>
-        <section key={play} className={s.cover} data-waiting={waiting || undefined}>
-          {waiting && (
-            <span className={s.hint}>
-              Scroll to open <ArrowDown size={14} />
-            </span>
-          )}
-          <Opening scene={scene} names={names} />
-          <div className={s.copy}>
-            <p className={s.label}>The wedding of</p>
-            <h1>
-              {names.map((name, i) => (
-                <span data-long={name.length > 10 || undefined} key={i}>
-                  {i === 1 && <em>&amp;</em>}
-                  {name}
-                </span>
-              ))}
-            </h1>
-            <p className={s.date}>{weddingDateLabel(weddingDate)}</p>
-            <p>{venue}</p>
-          </div>
-          <a href="#celebrations" className={s.down}>
-            Celebrations <ArrowDown size={14} />
-          </a>
-        </section>
-        <section className={s.details} id="celebrations">
-          {family?.blessings.some(Boolean) && (
-            <p>With the blessings of {family.blessings.filter(Boolean).join(" & ")}</p>
-          )}
-          <p className={s.label}>{family?.hosts}</p>
-          <h2>The celebrations</h2>
-          {events.map((e, i) => (
-            <article key={i}>
-              <p className={s.label}>
-                {scheduleDay(e.date)} · {scheduleTime(e.date, e.time)} IST
-              </p>
-              <h3>{e.title}</h3>
-              {e.location && <strong>{e.location}</strong>}
-              <p>{e.description}</p>
-              {e.subSchedule && <p>{e.subSchedule}</p>}
-              {e.outfit && <em>Dress · {e.outfit}</em>}
-            </article>
-          ))}
-          <footer>
-            <p className={s.label}>The venue</p>
-            <h3>{venue}</h3>
-            <p>{address}</p>
-            <nav>
-              <a href={maps} target="_blank" rel="noreferrer">
-                <MapPin size={16} /> Directions
-              </a>
-              <button onClick={() => weddingCalendar(invitation)}>
-                <CalendarDays size={16} /> Save the date
-              </button>
-              {galleryUrl && (
-                <a href={galleryUrl} target="_blank" rel="noreferrer">
-                  Photo album
-                </a>
-              )}
-              {hostPhone && (
-                <a
-                  href={
-                    "https://wa.me/" +
-                    hostPhone +
-                    "?text=" +
-                    encodeURIComponent(
-                      "Hi! I’m replying to the wedding invitation for " + names.join(" & ") + ".",
-                    )
-                  }
-                >
-                  RSVP on WhatsApp
-                </a>
-              )}
-            </nav>
+      {scene.entry ? (
+        <Entrance
+          key={play}
+          place={scene.entry.place}
+          invitation={invitation}
+          waiting={waiting}
+          replay={() => setPlay((v) => v + 1)}
+        >
+          {celebrations}
+        </Entrance>
+      ) : (
+        <div className={s.book}>
+          <section key={play} className={s.cover} data-waiting={waiting || undefined}>
+            {waiting && (
+              <span className={s.hint}>
+                {scene.id === "jashn-noir" ? "Scroll to light the sky" : "Scroll to open"}{" "}
+                <ArrowDown size={14} />
+              </span>
+            )}
+            {scene.art ? (
+              <AtelierOpening motion={scene.art.motion} names={names} />
+            ) : (
+              <Opening scene={scene} names={names} />
+            )}
+            <div className={s.copy}>
+              <p className={s.label}>The wedding of</p>
+              <h1>
+                {names.map((name, i) => (
+                  <span
+                    style={
+                      scene.art
+                        ? ({ "--letters": Math.max(1, Array.from(name).length) } as CSSProperties)
+                        : undefined
+                    }
+                    data-long={name.length > 10 || undefined}
+                    key={i}
+                  >
+                    {i === 1 && <em>&amp;</em>}
+                    {name}
+                  </span>
+                ))}
+              </h1>
+              <p className={s.date}>{weddingDateLabel(weddingDate)}</p>
+              <p>{venue}</p>
+            </div>
             <button
-              onClick={() => {
-                window.scrollTo({ top: 0, behavior: "instant" });
-                setPlay((v) => v + 1);
-              }}
+              type="button"
+              className={s.down}
+              onClick={() => document.getElementById("celebrations")?.scrollIntoView()}
             >
-              <RotateCcw size={14} /> Replay invitation
+              Celebrations <ArrowDown size={14} />
             </button>
-          </footer>
-        </section>
-      </div>
+          </section>
+          {celebrations}
+        </div>
+      )}
     </main>
   );
 }
