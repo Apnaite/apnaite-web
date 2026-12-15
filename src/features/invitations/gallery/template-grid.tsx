@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Play, Square } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Play, Square } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, type CSSProperties, useRef, useState } from "react";
@@ -22,25 +22,17 @@ function wrap(index: number, length: number) {
 }
 
 export function TemplateGrid({
-  templates,
-  fromCourtyard = false,
-  scrollPreviewId,
+  templates: designs,
+  collection,
 }: {
   templates: readonly Design[];
-  fromCourtyard?: boolean;
-  scrollPreviewId?: InvitationTemplate["id"];
+  collection?: { href: string; label: string };
 }) {
   const root = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLUListElement>(null);
   const picker = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
-  const count = templates.length;
-  // The first indicator always corresponds to the opening design.
-  const startIndex = templates.findIndex(({ id }) => id === scrollPreviewId);
-  const designs =
-    startIndex > 0
-      ? [...templates.slice(startIndex), ...templates.slice(0, startIndex)]
-      : templates;
+  const count = designs.length;
   // Extra copies let cards wrap behind the visible fan without moving the active video.
   const cards = [...designs, ...designs, ...designs];
   const [center, setCenter] = useState(count);
@@ -49,6 +41,7 @@ export function TemplateGrid({
   const [hovered, setHovered] = useState<number | null>(null);
   const [overGallery, setOverGallery] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [settled, setSettled] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [desktop, setDesktop] = useState(false);
   const [browsing, setBrowsing] = useState(false);
@@ -60,9 +53,16 @@ export function TemplateGrid({
   const front = hovered ?? center;
   const current = designs[center % count];
   const animated = current && "video" in current;
+  const featuredDesign = cards[front];
   const playing =
-    animated && visible && !stopped && finished !== front && (!reducedMotion || manual === front);
-  const canAdvance = animated && desktop && !reducedMotion && !browsing && !stopped;
+    animated &&
+    visible &&
+    !stopped &&
+    finished !== front &&
+    (!reducedMotion || manual === front) &&
+    (!collection || settled || hovered !== null || manual === front || browsing);
+  const canAdvance =
+    (!collection || settled) && animated && desktop && !reducedMotion && !browsing && !stopped;
   const advanceDelay = animated ? (current.previewHoldMs ?? AUTO_ADVANCE_MS) : 0;
 
   const move = useCallback(
@@ -88,27 +88,42 @@ export function TemplateGrid({
       setManual(null);
     };
     let inView = false;
+    let ready = false;
+    let settleTimer: number | undefined;
     const updateVisibility = () => setVisible(inView && !document.hidden);
+    // The fan is pinned over the courtyard. Observe the final section position
+    // so the poster stays still until the cards have separated.
+    const anchor = collection ? list.closest("section") : null;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        inView = entry.intersectionRatio >= 0.2;
+        const wasReady = ready;
+        const opening = anchor?.hasAttribute("data-fan") && entry.boundingClientRect.top > 0;
+        inView = entry.intersectionRatio >= (opening ? 0.1 : 0.2);
+        ready = opening ? entry.intersectionRatio >= 0.98 : inView;
+        // Keep the lit poster visible as the fan settles. A hover or tap plays immediately.
+        if (anchor && ready !== wasReady) {
+          window.clearTimeout(settleTimer);
+          if (ready) settleTimer = window.setTimeout(() => setSettled(true), 1500);
+          else setSettled(false);
+        }
         updateVisibility();
       },
-      { threshold: 0.2 },
+      { threshold: [0.1, 0.2, 0.98] },
     );
 
-    observer.observe(list);
+    observer.observe(anchor ?? list);
     preferences();
     motion.addEventListener("change", preferences);
     pointer.addEventListener("change", preferences);
     document.addEventListener("visibilitychange", updateVisibility);
     return () => {
+      window.clearTimeout(settleTimer);
       observer.disconnect();
       motion.removeEventListener("change", preferences);
       pointer.removeEventListener("change", preferences);
       document.removeEventListener("visibilitychange", updateVisibility);
     };
-  }, []);
+  }, [collection]);
 
   // Only the foremost card owns a video. Blocked autoplay falls back to the play button.
   useEffect(() => {
@@ -220,7 +235,7 @@ export function TemplateGrid({
     <div
       ref={root}
       className={styles.carousel}
-      data-arrival={fromCourtyard || undefined}
+      data-arrival={collection ? true : undefined}
       data-paper={!animated || undefined}
       role="group"
       aria-label={animated ? "Animated invitations" : "Two-page cards"}
@@ -231,10 +246,25 @@ export function TemplateGrid({
         setOverGallery(false);
         setHovered(null);
       }}
-      onFocusCapture={() => setBrowsing(true)}
+      onFocusCapture={(event) => {
+        if (event.target.matches(":focus-visible")) setBrowsing(true);
+      }}
       onKeyDown={(event) => {
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
         event.preventDefault();
+        if (collection) {
+          const step = event.key === "ArrowLeft" ? -1 : 1;
+          // The homepage has no picker dots. Keep keyboard focus on the new card.
+          track.current
+            ?.querySelector<HTMLAnchorElement>(
+              step < 0
+                ? "[data-distance='1']:not([data-right]) a"
+                : "[data-distance='1'][data-right] a",
+            )
+            ?.focus({ preventScroll: true });
+          move(step);
+          return;
+        }
         const next = wrap(center + (event.key === "ArrowLeft" ? -1 : 1), count);
         select(next);
         event.currentTarget
@@ -247,7 +277,6 @@ export function TemplateGrid({
         className={styles.track}
         onPointerDown={(event) => {
           if (!event.isPrimary || event.button !== 0) return;
-          setBrowsing(true);
           dragged.current = false;
           drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
         }}
@@ -273,6 +302,7 @@ export function TemplateGrid({
           const dx = start.x - event.clientX;
           if (count > 1 && Math.abs(dx) >= 32 && Math.abs(dx) > Math.abs(start.y - event.clientY)) {
             dragged.current = true;
+            setBrowsing(true);
             move(Math.sign(dx));
           }
         }}
@@ -309,8 +339,10 @@ export function TemplateGrid({
                   setHovered(index);
                 }
               }}
-              onPointerLeave={() => setHovered(null)}
-              onFocus={() => setHovered(index)}
+              onPointerLeave={collection ? undefined : () => setHovered(null)}
+              onFocus={(event) => {
+                if (event.target.matches(":focus-visible")) setHovered(index);
+              }}
               onBlur={(event) => {
                 if (!event.currentTarget.contains(event.relatedTarget)) setHovered(null);
               }}
@@ -371,6 +403,7 @@ export function TemplateGrid({
                     onClick={() => {
                       setMessage("");
                       setFinished(null);
+                      setBrowsing(true);
                       setStopped(playing);
                       setManual(playing ? null : index);
                     }}
@@ -383,34 +416,54 @@ export function TemplateGrid({
                   </button>
                 )}
               </div>
-              <div className={styles.caption}>
-                <h3>{design.title}</h3>
-                <Link
-                  href={design.editor}
-                  className={styles.create}
-                  aria-label={`Use this design: ${design.title}`}
-                  tabIndex={tabIndex}
-                >
-                  Use this design <ArrowUpRight size={16} aria-hidden />
-                </Link>
-              </div>
+              {!collection && (
+                <div className={styles.caption}>
+                  <h3>{design.title}</h3>
+                  <Link
+                    href={design.editor}
+                    className={styles.create}
+                    aria-label={`Use this design: ${design.title}`}
+                    tabIndex={tabIndex}
+                  >
+                    Use this design <ArrowUpRight size={16} aria-hidden />
+                  </Link>
+                </div>
+              )}
             </li>
           );
         })}
       </ul>
-      <div ref={picker} className={styles.picker} role="group" aria-label="Select a design">
-        {designs.map((design, index) => (
-          <button
-            type="button"
-            key={design.id}
-            data-picker={index}
-            title={design.title}
-            aria-label={`Show ${design.title}`}
-            aria-current={design === current || undefined}
-            onClick={() => select(index)}
-          />
-        ))}
-      </div>
+      {collection ? (
+        <div className={styles.featured}>
+          <h3>{featuredDesign.title}</h3>
+          <div className={styles.actions}>
+            <Link
+              className={styles.create}
+              href={featuredDesign.editor}
+              aria-label={`Use this design: ${featuredDesign.title}`}
+            >
+              Use this design <ArrowUpRight size={16} aria-hidden />
+            </Link>
+            <Link className={styles.viewAll} href={collection.href}>
+              {collection.label} <ArrowRight size={18} aria-hidden />
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <div ref={picker} className={styles.picker} role="group" aria-label="Select a design">
+          {designs.map((design, index) => (
+            <button
+              type="button"
+              key={design.id}
+              data-picker={index}
+              title={design.title}
+              aria-label={`Show ${design.title}`}
+              aria-current={design === current || undefined}
+              onClick={() => select(index)}
+            />
+          ))}
+        </div>
+      )}
       <p className={message ? styles.message : "sr-only"} role="status">
         {message || (browsing ? current.title : "")}
       </p>

@@ -1,21 +1,18 @@
 import type { Metadata } from "next";
-
-import { SiteHeader } from "@/components/layout";
 import { InvitationCollection } from "@/features/invitations/collection/collection";
 
 export const metadata: Metadata = {
   title: "Every invitation",
   description:
-    "Every Apnaite invitation in one place: animated designs and two-page cards, grouped by setting.",
+    "Explore animated invitations and two-page cards, preview a design and make it your own.",
 };
 
-export default function AllInvitationsPage() {
+export default async function AllInvitationsPage({ searchParams }: PageProps<"/invitations/all">) {
+  const { format } = await searchParams;
+  const initialFormat = format === "animated" || format === "paper" ? format : "all";
   return (
-    <>
-      <SiteHeader />
-      <main id="main" className="scope-inverse">
-        <InvitationCollection />
-      </main>
-    </>
+    <main id="main">
+      <InvitationCollection key={initialFormat} initialFormat={initialFormat} />
+    </main>
   );
 }

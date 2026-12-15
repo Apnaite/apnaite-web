@@ -1,7 +1,5 @@
 "use client";
 
-import { ArrowRight, BookOpen, Sparkles } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { Section } from "@/components/layout";
@@ -15,9 +13,13 @@ import { invitationShowcase, sections } from "../../content";
 
 import styles from "./entrance.module.css";
 
+const featured = invitationShowcase.featured.flatMap((id) =>
+  invitationTemplates.filter((design) => design.id === id),
+);
+
 const formats = [
-  { id: "animated", icon: Sparkles, templates: invitationTemplates },
-  { id: "paper", icon: BookOpen, templates: cardDesigns },
+  { id: "animated", templates: featured },
+  { id: "paper", templates: cardDesigns },
 ] as const;
 
 export function InvitationShowcase() {
@@ -36,54 +38,53 @@ export function InvitationShowcase() {
   return (
     <Section
       id={sections.invitations}
-      tone="inverse"
       spacing="none"
       tabIndex={-1}
       className={`${styles.showcase} scroll-mt-0 pt-[clamp(2rem,4.4svh,4.5rem)] pb-[clamp(1.5rem,4svh,3.5rem)]`}
       aria-labelledby="invitation-showcase-title"
     >
-      <header className="mb-4 text-center sm:mb-6">
-        <Heading
-          as="h2"
-          id="invitation-showcase-title"
-          size="lg"
-          className="max-sm:text-[clamp(2.125rem,10vw,2.75rem)]"
-        >
-          {invitationShowcase.heading.lead}{" "}
-          <Highlight className="text-accent">{invitationShowcase.heading.highlight}</Highlight>
-        </Heading>
-        <div
-          role="group"
-          aria-label="Invitation format"
-          className="mt-3 inline-flex gap-6 text-sm font-bold sm:mt-4 sm:gap-8 sm:text-base"
-        >
-          {formats.map((choice) => (
-            <button
-              key={choice.id}
-              type="button"
-              aria-pressed={choice.id === format.id}
-              onClick={() => setFormat(choice)}
-              className="flex min-h-11 cursor-pointer items-center gap-2 border-b-2 border-transparent px-1 text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-accent aria-pressed:text-accent motion-reduce:transition-none"
+      <div className={styles.runway}>
+        <div className={styles.stage} data-fan-stage>
+          <header className="mb-[clamp(1rem,2.6svh,2rem)] text-center">
+            <Heading
+              as="h2"
+              id="invitation-showcase-title"
+              size="lg"
+              className="max-sm:text-[clamp(2.125rem,10vw,2.75rem)]"
             >
-              <choice.icon size={17} aria-hidden />
-              {invitationShowcase.formats[choice.id]}
-            </button>
-          ))}
+              {invitationShowcase.heading.lead}{" "}
+              <Highlight className={styles.highlight}>{invitationShowcase.heading.highlight}</Highlight>
+            </Heading>
+            <div
+              role="group"
+              aria-label="Invitation format"
+              className="mt-[clamp(0.875rem,2.2svh,1.5rem)] inline-flex rounded-full border border-border bg-surface p-1 text-sm font-bold"
+            >
+              {formats.map((choice) => (
+                <button
+                  key={choice.id}
+                  type="button"
+                  aria-pressed={choice.id === format.id}
+                  onClick={() => setFormat(choice)}
+                  className="min-h-10 cursor-pointer rounded-full px-4 text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-inverse aria-pressed:text-inverse-foreground motion-reduce:transition-none sm:px-6"
+                >
+                  {invitationShowcase.formats[choice.id]}
+                </button>
+              ))}
+            </div>
+          </header>
+          <div className="h-full" data-fan-cards>
+            <TemplateGrid
+              key={format.id}
+              templates={format.templates}
+              collection={{
+                href: `${routes.allInvitations}?format=${format.id}`,
+                label: invitationShowcase.seeAll,
+              }}
+            />
+          </div>
         </div>
-        <Link
-          href={routes.allInvitations}
-          className="inline-flex min-h-11 items-center gap-1.5 px-1 align-top text-sm font-bold whitespace-nowrap text-foreground underline decoration-accent decoration-2 underline-offset-[6px] transition-colors hover:text-accent motion-reduce:transition-none max-sm:flex max-sm:justify-center sm:mt-4 sm:ml-8 sm:text-base"
-        >
-          {invitationShowcase.seeAll} {invitationTemplates.length + cardDesigns.length}
-          <ArrowRight size={16} aria-hidden />
-        </Link>
-      </header>
-      <TemplateGrid
-        key={format.id}
-        fromCourtyard
-        templates={format.templates}
-        scrollPreviewId={format.id === "animated" ? "sheesh-mahal" : undefined}
-      />
+      </div>
     </Section>
   );
 }

@@ -159,7 +159,7 @@
 
 @media (prefers-reduced-motion: no-preference) and (min-height: 520px) {
   .arrival[data-motion] {
-    min-height: 235svh;
+    min-height: calc(235svh + var(--fan-travel, 0px));
   }
 
   .arrival[data-motion] .stage {
@@ -512,7 +512,7 @@
 
 @media (max-width: 700px) and (prefers-reduced-motion: no-preference) and (min-height: 520px) {
   .arrival[data-motion] {
-    min-height: 216svh;
+    min-height: calc(216svh + var(--fan-travel, 0px));
   }
 }
 
@@ -533,50 +533,18 @@
   }
 }
 
-/* Start after the sticky camera releases. The stage underneath is the gallery teal. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) and (min-height: 520px) {
-    .arrival[data-scene="wedding-house"][data-ready] {
-      view-timeline-name: --courtyard;
-    }
-    /* Keep the bottom gradient anchored as the courtyard recedes behind it. */
-    .arrival[data-scene="wedding-house"][data-ready] .interior {
-      animation: courtyardDrift linear forwards;
-      animation-timeline: --courtyard;
-      animation-range: exit 0% exit 90%;
-    }
-    .arrival[data-scene="wedding-house"][data-ready] .media {
-      animation: courtyardExit linear forwards;
-      animation-timeline: --courtyard;
-      animation-range: exit 0% exit 90%;
-    }
-    .arrival[data-scene="wedding-house"][data-ready]
-      :is(.arrivalCard, .trigger):not(:focus-within) {
-      animation: leaveCourtyard ease-in forwards;
-      animation-timeline: --courtyard;
-      animation-range: exit 0% exit 46%;
-    }
-  }
+/* Hold the real courtyard in place for one more screen while the fan opens over it. */
+.arrival[data-motion][data-fan] {
+  --fan-travel: 100svh;
 }
-@keyframes courtyardExit {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
+.arrival[data-fan] .stage > .arrivalCard {
+  opacity: calc(var(--courtyard-copy, 1) * var(--arrival, 1));
 }
-@keyframes courtyardDrift {
-  to {
-    translate: 0 18%;
-  }
+.arrival[data-fan] .shade,
+.arrival[data-fan] .stage > header,
+.arrival[data-fan] .stage > .trigger {
+  opacity: var(--courtyard-copy, 1);
 }
-@keyframes leaveCourtyard {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-    visibility: hidden;
-  }
+.arrival[data-fan="covered"] .stage > :is(header, .arrivalCard, .trigger) {
+  visibility: hidden;
 }

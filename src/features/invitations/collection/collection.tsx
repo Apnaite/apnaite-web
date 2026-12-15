@@ -1,386 +1,372 @@
 "use client";
 
-import { ArrowUpRight, Shuffle } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Eye, Heart, Play, Search, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import { invitationTemplates, type InvitationTemplate } from "../gallery/content";
-import { cardDesigns, type CardDesign } from "../two-page/content";
+import { Logo } from "@/components/brand/logo";
 import { CardCover } from "../two-page/cover";
+import { lanes, type Format, type Item } from "./content";
+import { Featured } from "./featured";
 import styles from "./collection.module.css";
 
-type Item =
-  { kind: "animated"; design: InvitationTemplate } | { kind: "paper"; design: CardDesign };
+const storageKey = "apnaite:shortlist:v1";
+const filters = { all: "All designs", animated: "Animated", paper: "Two-page" } as const;
 
-type Format = "all" | "animated" | "paper";
-
-type Lane = { id: string; title: string; note: string; items: Item[] };
-
-/** Animated designs grouped by where the celebration feels like it takes place. */
-const settings: { id: string; title: string; note: string; designs: string[] }[] = [
-  {
-    id: "palaces",
-    title: "Palaces & havelis",
-    note: "Courtyards, royal arrivals and Jaipur pink.",
-    designs: [
-      "rambagh-palace",
-      "lotus-dawn",
-      "palace-express",
-      "gulmohar-house",
-      "pink-city-post",
-      "rang-rez",
-    ],
-  },
-  {
-    id: "tradition",
-    title: "Temples & tradition",
-    note: "Brass, marigolds and the mandap.",
-    designs: ["devalaya-temple", "champaa-temple", "shubh-vivah", "kesar-baraat", "malabar-gold"],
-  },
-  {
-    id: "night",
-    title: "After dark",
-    note: "Diyas, fireworks and a moonlit dance floor.",
-    designs: [
-      "sheesh-mahal",
-      "jashn-noir",
-      "fort-of-stars",
-      "deep-ganga",
-      "chand-bagh",
-      "vinyl-vows",
-    ],
-  },
-  {
-    id: "gardens",
-    title: "Gardens in bloom",
-    note: "Peacocks, roses and hand-painted florals.",
-    designs: ["bloom-and-brass", "rosewater-folio", "mor-bagh", "gulab-silk"],
-  },
-  {
-    id: "far",
-    title: "By the water, up the hills",
-    note: "Beaches, lakes, pines and tea country.",
-    designs: [
-      "mogra-tide",
-      "shikara-lake",
-      "konkan-tide",
-      "cedar-snow",
-      "blue-hour",
-      "nilgiri-mist",
-    ],
-  },
-];
-
-function buildLanes(): Lane[] {
-  const animated = new Map(invitationTemplates.map((design) => [design.id as string, design]));
-  const lanes: Lane[] = settings.map(({ designs, ...lane }) => ({
-    ...lane,
-    items: designs.flatMap((id) => {
-      const design = animated.get(id);
-      if (!design) return [];
-      animated.delete(id);
-      return [{ kind: "animated" as const, design }];
-    }),
-  }));
-  // New designs appear here until they are given a setting above.
-  lanes.push({
-    id: "different",
-    title: "Something different",
-    note: "For couples who like to surprise their guests.",
-    items: [...animated.values()].map((design) => ({ kind: "animated", design })),
-  });
-  lanes.push({
-    id: "paper",
-    title: "Two-page cards",
-    note: "A cover and a details card, for every function.",
-    items: cardDesigns.map((design) => ({ kind: "paper", design })),
-  });
-  return lanes.filter(({ items }) => items.length > 0);
-}
-
-const lanes = buildLanes();
-const allItems = lanes.flatMap(({ items }) => items);
-const counts: Record<Format, number> = {
-  all: allItems.length,
-  animated: allItems.filter(({ kind }) => kind === "animated").length,
-  paper: allItems.filter(({ kind }) => kind === "paper").length,
-};
-const formatLabels: Record<Format, string> = {
-  all: "All",
-  animated: "Animated",
-  paper: "Two-page",
-};
-
-/** How far the wire hangs at a point along it, in px (matches the SVG curve). */
-function sag(t: number) {
-  return 4 + 104 * t * (1 - t);
-}
-
-function chunk<T>(items: T[], size: number) {
-  return Array.from({ length: Math.ceil(items.length / size) }, (_, i) =>
-    items.slice(i * size, i * size + size),
+function HeartButton({
+  item,
+  saved,
+  toggle,
+}: {
+  item: Item;
+  saved: boolean;
+  toggle: (id: string) => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={styles.heart}
+      aria-pressed={saved}
+      aria-label={"Shortlist " + item.design.title}
+      onClick={() => toggle(item.design.id)}
+    >
+      <Heart size={20} aria-hidden fill={saved ? "currentColor" : "none"} />
+    </button>
   );
 }
 
-function itemKey(item: Item) {
-  return item.kind + "-" + item.design.id;
+function UseDesign({ item }: { item: Item }) {
+  return (
+    <Link prefetch={false} className={styles.use} href={item.design.editor}>
+      Use this design <ArrowUpRight size={17} aria-hidden />
+    </Link>
+  );
 }
 
-function Hanging({
+function Preview({ item, heart, onClose }: { item: Item; heart: ReactNode; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current!;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  return (
+    <dialog
+      className={styles.dialog}
+      ref={ref}
+      aria-labelledby="preview-title"
+      onCancel={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className={styles.panel}>
+        <button type="button" aria-label="Close preview" className={styles.close} onClick={onClose}>
+          <X size={20} />
+        </button>
+        <div className={styles.large}>
+          {item.kind === "animated" ? (
+            <video
+              src={item.design.video}
+              poster={item.design.poster}
+              autoPlay
+              playsInline
+              loop
+              muted
+              aria-label={item.design.title + " walkthrough"}
+            />
+          ) : (
+            <CardCover design={item.design} details={item.design.sample} titleAs="span" />
+          )}
+        </div>
+        <div className={styles.details}>
+          <p className={styles.eyebrow}>
+            {item.kind === "animated" ? "Animated invitation" : "Two-page card"}
+          </p>
+          <h2 id="preview-title">{item.design.title}</h2>
+          <div className={styles.actions}>
+            <UseDesign item={item} />
+            {heart}
+          </div>
+          <Link className={styles.guest} href={item.design.guest}>
+            Open invitation <ArrowUpRight size={16} aria-hidden />
+          </Link>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+function Tile({
   item,
-  index,
-  count,
-  chosen,
-  live,
-  onLive,
+  heart,
+  open,
+  previewing,
 }: {
   item: Item;
-  index: number;
-  count: number;
-  chosen: boolean;
-  live: boolean;
-  onLive: (key: string | null) => void;
+  heart: ReactNode;
+  open: () => void;
+  previewing: boolean;
 }) {
-  const t = (index + 0.5) / count;
-  const { design } = item;
-  const key = itemKey(item);
-  // Cards hang a little crooked, each its own way, and sway out of step.
-  const tilt = ((design.id.length * 7 + index * 5) % 7) - 3;
-  const style = {
-    "--drop": sag(t) + "px",
-    "--tilt": tilt * 0.6 + "deg",
-    "--sway": 5 + ((index * 3) % 4) + "s",
-    "--sway-delay": -((index * 1.7) % 5) + "s",
-  } as CSSProperties;
-  const subtitle = item.kind === "animated" ? item.design.style : item.design.occasion;
-
+  const [hover, setHover] = useState(false);
+  const live = hover && !previewing;
   return (
-    <li
-      id={"hang-" + key}
-      className={styles.hanging}
-      style={style}
-      data-kind={item.kind}
-      data-chosen={chosen || undefined}
-      onPointerEnter={(event) => {
-        if (event.pointerType === "mouse") onLive(key);
-      }}
-      onPointerLeave={() => onLive(null)}
-    >
-      <span className={styles.peg} aria-hidden />
-      <article className={styles.card}>
-        <Link
-          href={design.guest}
-          className={styles.preview}
-          aria-label={`Preview ${design.title}`}
-          onFocus={() => onLive(key)}
-          onBlur={() => onLive(null)}
-        >
+    <article className={styles.tile} data-kind={item.kind}>
+      <button
+        type="button"
+        className={styles.open}
+        onClick={open}
+        aria-label={"Preview " + item.design.title}
+        onPointerEnter={(e) => {
+          if (
+            e.pointerType === "mouse" &&
+            !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          )
+            setHover(true);
+        }}
+        onPointerLeave={() => setHover(false)}
+      >
+        <span className={styles.mat}>
           {item.kind === "animated" ? (
-            <>
-              <Image
-                src={item.design.poster}
-                alt=""
-                fill
-                sizes="(max-width: 40rem) 45vw, 12rem"
-                className={styles.poster}
-              />
+            <span className={styles.poster}>
+              <Image src={item.design.poster} fill alt="" sizes="(max-width:740px) 38vw, 240px" />
               {live && (
-                <video
-                  className={styles.video}
-                  src={item.design.video}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  aria-hidden
-                />
+                <video src={item.design.video} autoPlay muted playsInline loop aria-hidden />
               )}
-            </>
+            </span>
           ) : (
             <CardCover design={item.design} details={item.design.sample} titleAs="span" thumbnail />
           )}
-        </Link>
-        <div className={styles.tag}>
-          <h3>{design.title}</h3>
-          <p>{subtitle}</p>
-          <Link href={design.editor} className={styles.use}>
-            Use this design <ArrowUpRight aria-hidden size={13} />
-          </Link>
-        </div>
-      </article>
-    </li>
+          <span className={styles.play}>
+            {item.kind === "animated" ? (
+              <Play size={17} fill="currentColor" aria-hidden />
+            ) : (
+              <Eye size={19} aria-hidden />
+            )}
+          </span>
+        </span>
+        <span className={styles.caption}>
+          {item.design.title}
+          <ArrowUpRight size={17} aria-hidden />
+        </span>
+      </button>
+      {heart}
+    </article>
   );
 }
 
-function Garland({
-  items,
-  perRow,
-  chosen,
-  live,
-  onLive,
-}: {
-  items: Item[];
-  perRow: number;
-  chosen: string | null;
-  live: string | null;
-  onLive: (key: string | null) => void;
-}) {
-  const count = items.length;
-  const bulbs = Array.from({ length: count * 3 - 1 }, (_, j) => (j + 1) / (count * 3));
-  const lit = items.some((item) => itemKey(item) === chosen);
-
-  return (
-    <div
-      className={styles.garland}
-      style={{ "--count": count, "--per-row": perRow } as CSSProperties}
-      data-lit={lit || undefined}
-    >
-      <svg className={styles.wire} viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden>
-        <path d="M0 4 Q50 56 100 4" vectorEffect="non-scaling-stroke" />
-      </svg>
-      {bulbs.map((t, j) => (
-        <i
-          key={j}
-          className={styles.bulb}
-          aria-hidden
-          style={
-            {
-              left: t * 100 + "%",
-              top: sag(t) + "px",
-              "--twinkle": 2.4 + (j % 5) * 0.55 + "s",
-              "--twinkle-delay": -((j * 0.37) % 3) + "s",
-              "--chase": j * 45 + "ms",
-            } as CSSProperties
-          }
-        />
-      ))}
-      <ul className={styles.row}>
-        {items.map((item, index) => (
-          <Hanging
-            key={itemKey(item)}
-            item={item}
-            index={index}
-            count={count}
-            chosen={chosen === itemKey(item)}
-            live={live === itemKey(item)}
-            onLive={onLive}
-          />
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-/** Every invitation, hung on strings of lights like a sangeet night, grouped by setting. */
-export function InvitationCollection() {
-  const wall = useRef<HTMLDivElement>(null);
-  const [format, setFormat] = useState<Format>("all");
-  const [perRow, setPerRow] = useState(4);
-  const [chosen, setChosen] = useState<string | null>(null);
-  const [live, setLive] = useState<string | null>(null);
-  const [motion, setMotion] = useState(true);
-
+function Shelf({ title, children }: { title: string; children: ReactNode }) {
+  const track = useRef<HTMLDivElement>(null);
+  const [start, setStart] = useState(true);
+  const [end, setEnd] = useState(true);
   useEffect(() => {
-    const element = wall.current;
-    if (!element) return;
-    const observer = new ResizeObserver(([entry]) => {
-      const width = entry.contentRect.width;
-      setPerRow(Math.max(2, Math.min(6, Math.floor(width / (width < 640 ? 150 : 200)))));
-    });
-    observer.observe(element);
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const hover = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const update = () => setMotion(!reduced.matches && hover.matches);
+    const el = track.current!;
+    const update = () => {
+      setStart(el.scrollLeft < 2);
+      setEnd(el.scrollWidth - el.clientWidth - el.scrollLeft < 2);
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    el.addEventListener("scroll", update);
     update();
-    reduced.addEventListener("change", update);
-    hover.addEventListener("change", update);
     return () => {
       observer.disconnect();
-      reduced.removeEventListener("change", update);
-      hover.removeEventListener("change", update);
+      el.removeEventListener("scroll", update);
     };
-  }, []);
+  }, [children]);
 
-  useEffect(() => {
-    if (!chosen) return;
-    const timer = window.setTimeout(() => setChosen(null), 2600);
-    return () => window.clearTimeout(timer);
-  }, [chosen]);
-
-  const shown = lanes
-    .map((lane) => ({
-      ...lane,
-      items: lane.items.filter(({ kind }) => format === "all" || kind === format),
-    }))
-    .filter(({ items }) => items.length > 0);
-
-  function surprise() {
-    const pool = shown.flatMap(({ items }) => items);
-    const options = pool.length > 1 ? pool.filter((item) => itemKey(item) !== chosen) : pool;
-    const pick = options[Math.floor(Math.random() * options.length)];
-    if (!pick) return;
-    const key = itemKey(pick);
-    setChosen(key);
-    const element = document.getElementById("hang-" + key);
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    element?.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "center" });
-    element?.querySelector<HTMLAnchorElement>("a")?.focus({ preventScroll: true });
+  function move(direction: number) {
+    const el = track.current!;
+    const [first, second] = el.children;
+    if (!second) return;
+    const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+    const count = Math.max(1, Math.floor(el.clientWidth / step));
+    el.scrollBy({ left: step * count * direction });
   }
 
   return (
-    <div className={styles.collection}>
-      <header className={styles.intro}>
-        <p className={styles.eyebrow}>The whole collection</p>
-        <h1>
-          Every invitation, <em>lit up.</em>
-        </h1>
-        <p className={styles.lede}>
-          {counts.all} designs, strung up like the lights at a sangeet. Open any of them to see
-          exactly what your guests will see.
-        </p>
-        <div className={styles.controls}>
-          <div role="group" aria-label="Show" className={styles.switches}>
-            {(Object.keys(formatLabels) as Format[]).map((value) => (
+    <section className={styles.shelf} aria-label={title}>
+      <div className={styles.shelfTitle}>
+        <h2>{title}</h2>
+        {!(start && end) && (
+          <>
+            <button
+              type="button"
+              disabled={start}
+              aria-label={"Previous designs in " + title}
+              onClick={() => move(-1)}
+            >
+              <ChevronLeft size={20} />
+            </button>
+            <button
+              type="button"
+              disabled={end}
+              aria-label={"More designs in " + title}
+              onClick={() => move(1)}
+            >
+              <ChevronRight size={20} />
+            </button>
+          </>
+        )}
+      </div>
+      <div ref={track} className={styles.track}>
+        {children}
+      </div>
+    </section>
+  );
+}
+
+export function InvitationCollection({ initialFormat }: { initialFormat: Format }) {
+  const [format, setFormat] = useState<Format>(initialFormat);
+  const [query, setQuery] = useState("");
+  const [shortlist, setShortlist] = useState(false);
+  const [saved, setSaved] = useState<string[]>([]);
+  const [preview, setPreview] = useState<Item | null>(null);
+
+  useEffect(() => {
+    function read() {
+      try {
+        const ids: unknown = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
+        if (Array.isArray(ids)) setSaved(ids.filter((id) => typeof id === "string"));
+      } catch {
+        /* Keep the shortlist in memory if browser storage is unavailable. */
+      }
+    }
+    read();
+    window.addEventListener("storage", read);
+    return () => window.removeEventListener("storage", read);
+  }, []);
+
+  function toggle(id: string) {
+    const next = saved.includes(id) ? saved.filter((s) => s !== id) : [...saved, id];
+    setSaved(next);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(next));
+    } catch {
+      /* Session only. */
+    }
+  }
+
+  const heart = (item: Item) => (
+    <HeartButton item={item} saved={saved.includes(item.design.id)} toggle={toggle} />
+  );
+  const q = query.toLowerCase().trim();
+  const shown = lanes
+    .map((lane) => ({
+      ...lane,
+      items: lane.items.filter((item) => {
+        if (shortlist && !saved.includes(item.design.id)) return false;
+        if (format !== "all" && item.kind !== format) return false;
+        const style = item.kind === "paper" ? item.design.occasion : item.design.style;
+        return [lane.title, style, item.design.title, item.design.description]
+          .join(" ")
+          .toLowerCase()
+          .includes(q);
+      }),
+    }))
+    .filter((lane) => lane.items.length);
+  const showHero = !shortlist && !q;
+
+  function reset(onlySaved = false) {
+    setShortlist(onlySaved);
+    setFormat("all");
+    setQuery("");
+    window.scrollTo(0, 0);
+  }
+
+  return (
+    <div className={styles.collection} data-filtered={!showHero}>
+      <header className={styles.header}>
+        <Logo size="md" className={styles.logo} />
+        <button
+          className={styles.saved}
+          type="button"
+          aria-pressed={shortlist}
+          onClick={() => reset(!shortlist)}
+        >
+          <Heart size={20} aria-hidden fill={shortlist ? "currentColor" : "none"} />
+          {shortlist ? "Show all" : "Shortlist"}
+        </button>
+      </header>
+      <h1 className="sr-only">Invitation collection</h1>
+      {showHero && (
+        <Featured
+          key={format === "paper" ? "paper" : "animated"}
+          paper={format === "paper"}
+          previewing={!!preview}
+          actions={(item) => {
+            return (
+              <div className={styles.actions}>
+                <button type="button" className={styles.preview} onClick={() => setPreview(item)}>
+                  {item.kind === "paper" ? (
+                    <Eye size={17} aria-hidden />
+                  ) : (
+                    <Play size={16} fill="currentColor" aria-hidden />
+                  )}{" "}
+                  Preview
+                </button>
+                <UseDesign item={item} />
+                {heart(item)}
+              </div>
+            );
+          }}
+        />
+      )}
+      <div className={styles.gallery}>
+        <div className={styles.filters}>
+          <div role="group" aria-label="Invitation format" className={styles.formats}>
+            {(Object.keys(filters) as Format[]).map((f) => (
               <button
-                key={value}
+                key={f}
+                aria-pressed={format === f}
                 type="button"
-                aria-pressed={format === value}
-                onClick={() => setFormat(value)}
+                onClick={() => setFormat(f)}
               >
-                {formatLabels[value]} <span>{counts[value]}</span>
+                {filters[f]}
               </button>
             ))}
           </div>
-          <button type="button" className={styles.surprise} onClick={surprise}>
-            <Shuffle aria-hidden size={16} /> Surprise me
-          </button>
+          <label className={styles.search}>
+            <Search size={17} aria-hidden />
+            <input
+              type="search"
+              aria-label="Search designs"
+              placeholder="Search designs"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
         </div>
-      </header>
-
-      <div ref={wall} className={styles.wall}>
         {shown.map((lane) => (
-          <section key={lane.id} className={styles.lane} aria-labelledby={"lane-" + lane.id}>
-            <header>
-              <h2 id={"lane-" + lane.id}>{lane.title}</h2>
-              <p>
-                {lane.note} <span>{lane.items.length}</span>
-              </p>
-            </header>
-            {chunk(lane.items, perRow).map((items, row) => (
-              <Garland
-                key={row}
-                items={items}
-                perRow={perRow}
-                chosen={chosen}
-                live={motion ? live : null}
-                onLive={setLive}
+          <Shelf key={lane.id} title={lane.title}>
+            {lane.items.map((item) => (
+              <Tile
+                key={item.design.id}
+                item={item}
+                heart={heart(item)}
+                previewing={!!preview}
+                open={() => setPreview(item)}
               />
             ))}
-          </section>
+          </Shelf>
         ))}
+        {!shown.length && (
+          <div className={styles.empty}>
+            <p role="status">
+              {shortlist && !saved.length
+                ? "Tap a heart to save a design."
+                : "No matching invitations."}
+            </p>
+            <button type="button" onClick={() => reset()}>
+              Show all designs
+            </button>
+          </div>
+        )}
       </div>
+      {preview && (
+        <Preview item={preview} heart={heart(preview)} onClose={() => setPreview(null)} />
+      )}
     </div>
   );
 }

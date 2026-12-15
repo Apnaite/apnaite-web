@@ -2,6 +2,8 @@
   --card-width: clamp(14rem, min(23vw, 32svh), 21rem);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   width: 100%;
+}
+.carousel:not([data-arrival]) {
   background: radial-gradient(ellipse 55% 48% at 50% 48%, var(--inverse-hover), transparent);
 }
 
@@ -179,6 +181,9 @@
 
 .caption h3 {
   color: var(--inverse-foreground);
+}
+.caption h3,
+.featured h3 {
   font: 500 clamp(1.25rem, 1.8vw, 1.75rem)/1.1 var(--font-serif);
   letter-spacing: -0.03em;
 }
@@ -289,49 +294,126 @@
   }
 }
 
-/* Only the homepage enters from the courtyard. Move artwork within its slot so
-   the carousel's own translations and hover transforms remain independent. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) and (min-height: 520px) {
-    .carousel[data-arrival] {
-      view-timeline-name: --deck;
-    }
-    .carousel[data-arrival] .track {
-      animation: raiseDeck cubic-bezier(0.2, 0.72, 0.24, 1) backwards;
-      animation-timeline: --deck;
-      animation-range: cover 0% cover 42svh;
-    }
-    .carousel[data-arrival] :is(.card[data-distance="1"], .card[data-distance="2"]) .artwork {
-      animation: dealCard cubic-bezier(0.3, 0.04, 0.2, 1) backwards;
-      animation-timeline: --deck;
-      animation-range: cover 9svh cover 53svh;
-    }
-    .carousel[data-arrival] .card[data-distance="2"] .artwork {
-      animation-range: cover 17svh cover 62svh;
-    }
+/* The homepage fan shares one caption, so hovering never moves a card to the centre. */
+.carousel[data-arrival] {
+  --card-width: min(20vw, 29.5svh);
+  --spread: 81%;
+}
+.carousel[data-arrival][data-paper] {
+  --card-width: min(20vw, 38svh);
+}
+.carousel[data-arrival] .artwork {
+  box-shadow: 0 1rem 2.5rem color-mix(in oklab, var(--inverse) 18%, transparent);
+}
+.carousel[data-arrival] .track {
+  padding-block: 0.5rem clamp(1rem, 3svh, 2.5rem);
+}
+.carousel[data-arrival] .card {
+  translate: calc(var(--distance) * var(--spread)) 0;
+  transform-origin: center;
+}
+.carousel[data-arrival] .card[data-distance="1"]:not([data-front]) {
+  transform: translateY(5%) rotate(calc(var(--side) * 5deg)) scale(0.898);
+}
+.carousel[data-arrival] .card[data-distance="2"]:not([data-front]) {
+  transform: translateY(10%) rotate(calc(var(--side) * 10deg)) scale(0.796);
+}
+.carousel[data-arrival] .card[data-front] {
+  transform: none;
+}
+.carousel[data-arrival] .artwork::after {
+  opacity: 0.12;
+}
+.carousel[data-arrival] .card[data-front] .artwork::after {
+  opacity: 0;
+}
+.featured {
+  display: grid;
+  justify-items: center;
+  gap: clamp(0.625rem, 1.8svh, 1.5rem);
+}
+.actions,
+.viewAll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.actions {
+  gap: clamp(0.75rem, 2vw, 1.75rem);
+}
+.viewAll {
+  min-height: 2.75rem;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.viewAll svg,
+.viewAll:hover {
+  color: var(--accent-text);
+}
+@media (max-width: 820px), (max-aspect-ratio: 1/1) {
+  .carousel[data-arrival],
+  .carousel[data-arrival][data-paper] {
+    --card-width: min(59vw, 29svh);
+    --spread: 68%;
   }
 }
-@keyframes raiseDeck {
-  from {
-    opacity: 0;
-    transform: perspective(1100px) translateY(5svh) rotateX(9deg) scale(0.9);
+@media (max-width: 26rem) {
+  .actions a {
+    font-size: 0.8rem;
+    gap: 0.25rem;
   }
-  to {
-    opacity: 1;
-    transform: none;
+  .actions .create {
+    padding-inline: 0.8rem;
   }
 }
-@keyframes dealCard {
-  from {
-    transform: translateX(calc(var(--distance) * -78%)) translateY(5%)
-      rotate(calc(var(--side) * -9deg));
-    opacity: 0;
-  }
-  24% {
-    opacity: 1;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
+
+[data-fan] .carousel[data-arrival] {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding-block: var(--fan-top) 5svh;
+  background: none;
+}
+[data-fan] .carousel[data-arrival] .track {
+  padding: 0;
+  overflow: visible;
+}
+[data-fan] .featured {
+  visibility: var(--actions-visibility, hidden);
+  pointer-events: auto;
+  opacity: var(--actions);
+  transform: translateY(calc((1 - var(--actions)) * 25px));
+  gap: 1.7svh;
+}
+[data-fan] .featured h3 {
+  font-size: clamp(1.25rem, 3.3svh, 2.5rem);
+  letter-spacing: -0.04em;
+}
+[data-fan] .card[data-distance="0"] {
+  --rise: var(--rise-0);
+  --open: var(--spread-0);
+  --pair: 0;
+}
+[data-fan] .card[data-distance="1"] {
+  --rise: var(--rise-1);
+  --open: var(--spread-1);
+  --pair: 1;
+}
+[data-fan] .card[data-distance="2"] {
+  --rise: var(--rise-2);
+  --open: var(--spread-2);
+  --pair: 2;
+}
+[data-fan="opening"] .carousel[data-arrival] .card[aria-hidden="false"] {
+  /* Use the same rise, spacing, rotation and scale as the A · Fan study.
+     Disable carousel transitions while scroll position controls each frame. */
+  pointer-events: auto;
+  transition: none;
+  opacity: var(--rise);
+  translate: calc(var(--distance) * var(--spread) * var(--open)) 0;
+  transform: translateY(calc(var(--pair) * 5% * var(--open) + (1 - var(--rise)) * 40%))
+    rotate(calc(var(--distance) * 5deg * var(--open)))
+    scale(calc(0.65 + 0.35 * var(--rise) - 0.102 * var(--pair) * var(--open)));
 }
