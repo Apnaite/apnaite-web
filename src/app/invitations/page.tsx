@@ -1,4 +1,4 @@
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 
 import { Container, Section, SiteHeader } from "@/components/layout";
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default function InvitationsPage() {
   return (
     <>
-      <SiteHeader showSignIn={false} action={null} />
+      <SiteHeader action={null} />
       <main id="main">
         <Section id="two-page-invitations" spacing="sm" aria-labelledby="two-page-title">
           <Container>
@@ -29,9 +29,14 @@ export default function InvitationsPage() {
                   A personalized cover and a card with the details your guests need.
                 </Text>
               </div>
-              <Button href={routes.animatedInvitations} variant="outline" shape="pill">
-                See animated invitations <ArrowDown aria-hidden />
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button href={routes.allInvitations} shape="pill">
+                  See every invitation <ArrowRight aria-hidden />
+                </Button>
+                <Button href={routes.animatedInvitations} variant="outline" shape="pill">
+                  See animated invitations <ArrowDown aria-hidden />
+                </Button>
+              </div>
             </header>
             <CardGallery />
           </Container>

@@ -59,8 +59,8 @@ export const underTheLightsScene: ArrivalScene = {
 
 export const howItWorks = {
   eyebrow: "How it works",
-  title: "From invite to headcount.",
-  description: "Each household gets one invitation. You see who can come to every function.",
+  title: "From invite to",
+  highlight: "headcount.",
   steps: [
     {
       art: "invite",
@@ -103,19 +103,18 @@ export const howItWorks = {
 /* -------------------------------------------------------- See it in action */
 
 export const sampleRsvp = {
-  title: "See it in action.",
-  description:
-    "Reply for a sample household and see the host’s headcounts update for each function.",
+  title: "See it in",
+  highlight: "action.",
+  description: "Try replying for a family and see how the guest count changes for each function.",
   action: "Try a sample RSVP",
   preview: {
     label: "Sample event · Jaipur",
     title: "Wedding Weekend",
-    badge: "Reply received",
     counts: [
       { name: "Mehendi", before: 81, after: 84 },
       { name: "Wedding ceremony", after: 72 },
     ],
-    note: "A reply for 2 adults and 1 child adds 3 to the mehendi headcount.",
+    note: "Two adults and one child joined the Mehendi.",
   },
 };
 
@@ -129,7 +128,21 @@ export const invitationStyles = {
 
 export const invitationShowcase = {
   heading: { lead: "Choose a", highlight: "design." },
-  description: "Open an invitation to see what your guests will receive.",
+  formats: { animated: "Animated", paper: "Two-page cards" },
+  seeAll: "View all designs",
+  // The last two wrap around to the left of Sheesh Mahal on first view.
+  featured: [
+    "sheesh-mahal",
+    "mor-bagh",
+    "lotus-dawn",
+    "mogra-tide",
+    "shikara-lake",
+    "shubh-vivah",
+    "devalaya-temple",
+    "palace-express",
+    "jashn-noir",
+    "rambagh-palace",
+  ],
 } as const;
 
 export const invitationOccasions = {
@@ -156,7 +169,8 @@ export type InvitationOccasionId = (typeof invitationOccasions.options)[number][
 /* ------------------------------------------------------------------ FAQ */
 
 export const faq = {
-  title: "Good to know.",
+  title: "Good to",
+  highlight: "know.",
   items: [
     {
       question: "Do guests need an account?",
@@ -179,7 +193,8 @@ export const faq = {
 /* ------------------------------------------------------------- Closing */
 
 export const planPanel = {
-  title: "Start with an invitation.",
+  title: "Start with an",
+  highlight: "invitation.",
+  action: "Explore designs",
   description: "Personalise a sample design and see what your guests would receive.",
-  action: "Plan an event",
 };

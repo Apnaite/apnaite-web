@@ -3,6 +3,7 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
+import type { BloomInvitation } from "../bloom/content";
 import { useInvitationDetails } from "../components/use-invitation-details";
 
 import { RambaghCelebrations, RambaghGallery } from "./celebrations";
@@ -11,14 +12,14 @@ import { RambaghPhotos, RambaghVenue, RambaghWishes } from "./guest-chapters";
 import { RambaghFamily, RambaghOpening } from "./opening";
 import styles from "./invitation.module.css";
 
-export function RambaghInvitation() {
+export function RambaghInvitation({ saved }: { saved?: BloomInvitation } = {}) {
   const {
     payload,
     pending,
     unsupported,
     invitation: invite,
     isSample,
-  } = useInvitationDetails(rambaghSample);
+  } = useInvitationDetails(rambaghSample, saved);
   const baseArt = rambaghDesign.images;
 
   if (!invite) {

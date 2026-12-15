@@ -1,0 +1,625 @@
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  perspective: 165cqw;
+  --ease: cubic-bezier(0.56, 0.02, 0.14, 1);
+  --metal: linear-gradient(
+    117deg,
+    #95530e,
+    #efac4e 21%,
+    #fff6b2 37%,
+    #bb7528 59%,
+    #ffe896 88%,
+    #b66918
+  );
+  --depth: 0 2cqw 5cqw #30140835;
+  font: italic 500 7cqw/1 var(--font-serif);
+  letter-spacing: 0.05em;
+}
+.stage > :not(.fleck) {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  translate: -50% -50%;
+}
+.stage svg {
+  width: 100%;
+  height: auto;
+}
+.stage .scroll {
+  display: grid;
+  place-items: center;
+  width: 59cqw;
+  height: 24cqw;
+  background: linear-gradient(#9d580f, #f7a92d 9%, #ffdc78 38%, #ffd56c 65%, #f5961e 92%, #8b4205);
+  box-shadow: var(--depth);
+  animation: unroll 1.55s var(--ease) both;
+}
+.scroll i {
+  position: absolute;
+  width: 116%;
+  height: 3.8cqw;
+  top: -1.9cqw;
+  left: -8%;
+  border-radius: 2cqw;
+  background: linear-gradient(#773609, #fbb846 30%, #fff2a6 44%, #c18127 68%, #753d0a);
+  box-shadow: 0 0.5cqw 1cqw #7f300878;
+}
+.scroll i:last-child {
+  top: auto;
+  bottom: -1.9cqw;
+}
+.scroll i:before,
+.scroll i:after {
+  content: "";
+  position: absolute;
+  top: -0.8cqw;
+  width: 5.4cqw;
+  aspect-ratio: 1;
+  background: var(--metal);
+  border-radius: 50%;
+  left: -1cqw;
+}
+.scroll i:after {
+  left: auto;
+  right: -1cqw;
+}
+@keyframes unroll {
+  35% {
+    height: 19cqw;
+    color: transparent;
+  }
+  75% {
+    opacity: 1;
+  }
+  to {
+    height: 113cqw;
+    color: transparent;
+    opacity: 0;
+  }
+}
+.stage .haze {
+  width: 170%;
+  height: 112%;
+  left: 15%;
+  top: 48%;
+  background: radial-gradient(ellipse, var(--paper) 10%, transparent 68%);
+  animation: clear 2.35s var(--ease) both;
+}
+.stage .haze + .haze {
+  left: 85%;
+  --wind: 75%;
+  animation-delay: 0.18s;
+}
+@keyframes clear {
+  to {
+    transform: translateX(var(--wind, -75%));
+    opacity: 0;
+  }
+}
+.stage .window,
+.stage .sun {
+  width: 40cqw;
+  aspect-ratio: 4/5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3cqw;
+  border: 1px solid var(--gold);
+  border-radius: 22cqw 22cqw 1cqw 1cqw;
+  outline: 1px solid var(--foil);
+  outline-offset: 1.3cqw;
+  background: color-mix(in srgb, var(--paper) 60%, transparent);
+  box-shadow: var(--depth);
+  animation: lift 1.35s var(--ease) both;
+}
+.window svg,
+.sun svg {
+  width: 16cqw;
+}
+[data-effect="mist"] .window {
+  border-radius: 50%;
+  animation-name: press;
+}
+@keyframes lift {
+  to {
+    transform: translateY(-18cqw) rotateY(80deg);
+    opacity: 0;
+  }
+}
+@keyframes press {
+  to {
+    transform: scale(1.28);
+    opacity: 0;
+  }
+}
+.ribbon {
+  width: 100%;
+  height: 8cqw;
+  filter: drop-shadow(0 2cqw 1cqw #4a001c33);
+}
+.silk {
+  position: absolute;
+  inset: 0 50% 0 0;
+  background: linear-gradient(#6f092a, #a41838 25%, #c54d63 58%, #8e1731 94%, #cd4358);
+  animation: untie 1.35s var(--ease) both;
+}
+.silk:nth-child(2) {
+  inset: 0 0 0 50%;
+  scale: -1 1;
+  animation-delay: 0.1s;
+}
+.silk svg {
+  position: absolute;
+  top: -11cqw;
+  right: -1.5cqw;
+  width: 29cqw;
+  transform-origin: 95% 45%;
+  animation: loosen 1.15s var(--ease) both;
+}
+.ribbon i {
+  position: absolute;
+  left: 45%;
+  width: 10cqw;
+  height: 10cqw;
+  top: -1cqw;
+  background: linear-gradient(105deg, #73142e, #da4c67 38%, #841131 78%, #530623);
+  border-radius: 30%;
+  box-shadow: 0 0 1.2cqw #570115;
+  animation: release 0.75s 0.14s both;
+}
+@keyframes untie {
+  25% {
+    transform: translateX(-4%);
+  }
+  to {
+    transform: translateX(-170%) rotate(-7deg);
+  }
+}
+@keyframes loosen {
+  to {
+    transform: rotate(-37deg) scaleX(0.47);
+  }
+}
+@keyframes release {
+  to {
+    transform: translateY(16cqw) rotate(75deg);
+    opacity: 0;
+  }
+}
+.stage .diya {
+  width: 31cqw;
+  animation: floatAway 1.85s var(--ease) both;
+  filter: drop-shadow(0 0 5cqw #ff8a0a8a);
+}
+.flame {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  filter: drop-shadow(0 0 4px #ff8b00);
+  animation: flicker 0.2s 9 alternate both;
+}
+@keyframes flicker {
+  from {
+    transform: skewX(-6deg) scaleY(0.86);
+  }
+  to {
+    transform: skewX(9deg) scaleY(1.1);
+  }
+}
+@keyframes floatAway {
+  50% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(-10cqw, 72cqw) scale(0.2);
+    opacity: 0;
+  }
+}
+.postcard {
+  width: 69cqw;
+  aspect-ratio: 1.7;
+  rotate: -8deg;
+  border: 1.2cqw solid transparent;
+  background:
+    linear-gradient(var(--paper), var(--paper)) padding-box,
+    repeating-linear-gradient(
+        130deg,
+        #b9341c 0 3cqw,
+        #fff6e3 3cqw 4cqw,
+        #0d726c 4cqw 7cqw,
+        #fff6e3 7cqw 8cqw
+      )
+      border-box;
+  box-shadow: var(--depth);
+  animation: turn 1.45s var(--ease) both;
+}
+.postcard svg {
+  width: 11cqw;
+  position: absolute;
+  right: 3cqw;
+  top: 3cqw;
+  color: #146c63;
+  border: 0.6cqw dotted;
+  padding: 1cqw;
+}
+.postcard span {
+  position: absolute;
+  inset: 0 49% 0 0;
+  display: grid;
+  place-items: center;
+  border-right: 1px solid var(--foil);
+  margin: 3cqw 0;
+}
+.postcard i {
+  position: absolute;
+  right: 3cqw;
+  bottom: 4cqw;
+  width: 26cqw;
+  height: 12cqw;
+  background: repeating-linear-gradient(
+    transparent 0 calc(4cqw - 1px),
+    var(--foil) calc(4cqw - 1px) 4cqw
+  );
+}
+@keyframes turn {
+  38% {
+    transform: translateY(-4cqw) rotate(8deg) rotateY(-28deg);
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(28cqw, -30cqw) rotateY(90deg);
+    opacity: 0;
+  }
+}
+.stage .wave {
+  left: 0;
+  top: auto;
+  bottom: -1%;
+  translate: 0;
+  width: 200%;
+  height: 58%;
+  color: #a3dfd9;
+  background: linear-gradient(currentColor, #377e88);
+  animation: recede 1.6s var(--ease) both;
+}
+.stage .wave:nth-child(2) {
+  color: #5bbfc0;
+  height: 51%;
+  animation-delay: 0.18s;
+}
+.stage .wave:nth-child(3) {
+  color: #188587;
+  height: 42%;
+  animation-delay: 0.3s;
+}
+.wave svg {
+  height: 16cqw;
+  position: absolute;
+  left: 0;
+  bottom: calc(100% - 1px);
+  filter: drop-shadow(0 -0.6cqw #ffffffb0);
+}
+.stage .sun {
+  border: none;
+  outline: none;
+  background: none;
+  box-shadow: none;
+  top: 31%;
+  animation-name: sunrise;
+}
+@keyframes recede {
+  to {
+    transform: translate(-43%, 125%);
+  }
+}
+@keyframes sunrise {
+  to {
+    transform: translateY(-20cqw);
+    opacity: 0;
+  }
+}
+.stage .kasavu {
+  top: 0;
+  left: 0;
+  translate: 0;
+  width: 50.1%;
+  height: 100%;
+  background:
+    linear-gradient(
+      to left,
+      #976311 0 0.6%,
+      transparent 0.6% 3%,
+      #be963c 3% 4%,
+      transparent 4% 6%,
+      #c3963b 6%,
+      #ffdf88 11%,
+      #b68c32 14%,
+      transparent 14% 16%,
+      #d4a941 16% 17%,
+      transparent 17%
+    ),
+    repeating-linear-gradient(90deg, #7e571011 0 1px, transparent 1px 3px),
+    linear-gradient(110deg, #f0d094, #fffdf3, #e3c18d, #fff6d5);
+  box-shadow: var(--depth);
+  transform-origin: left;
+  animation: fold 1.6s var(--ease) both;
+}
+.stage .kasavu:nth-child(2) {
+  left: 50%;
+  scale: -1 1;
+  transform-origin: center;
+  animation-name: foldRight;
+  animation-delay: 0.1s;
+}
+@keyframes fold {
+  to {
+    transform: rotateY(-92deg) translateZ(8cqw);
+  }
+}
+@keyframes foldRight {
+  to {
+    transform: translateX(-100%) rotateY(-90deg);
+  }
+}
+.stage .coin {
+  background: var(--metal);
+  display: grid;
+  place-items: center;
+  width: 29cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  outline: 0.85cqw double #895318;
+  outline-offset: -2cqw;
+  box-shadow: var(--depth);
+  animation: release 0.8s 0.12s both;
+}
+.album {
+  width: 54cqw;
+  aspect-ratio: 1;
+  animation: fileAway 1.7s var(--ease) both;
+}
+.record {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(transparent 0 3px, #0e0c0bb0 3px 4px),
+    conic-gradient(
+      #161616,
+      #565452,
+      #181617 25%,
+      #080707,
+      #2e2e2e,
+      #121212,
+      #69635a,
+      #191818 83%,
+      #161616
+    );
+  box-shadow: 0 0 0 1px var(--foil);
+  display: grid;
+  place-items: center;
+  animation: spin 1.7s ease-out both;
+}
+.record span {
+  display: grid;
+  place-items: center;
+  width: 38%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--metal);
+  font-size: 4.2cqw;
+  color: var(--paper);
+}
+.sleeve {
+  position: absolute;
+  inset: 59% -3% -6%;
+  background: repeating-linear-gradient(
+    50deg,
+    #181614 0 2.5cqw,
+    var(--foil) 2.5cqw calc(2.5cqw + 1px)
+  );
+  border: 1px solid var(--foil);
+  box-shadow: 0 -1cqw 3cqw #0008;
+  animation: drop 1.35s ease-in both;
+}
+@keyframes fileAway {
+  to {
+    transform: translate(0, -70cqw) scale(0.65);
+    opacity: 0;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(430deg);
+  }
+}
+@keyframes drop {
+  to {
+    transform: translateY(145cqw) rotate(16deg);
+    opacity: 0;
+  }
+}
+.stage .fan {
+  top: 48%;
+  animation: sweep 1.65s var(--ease) both;
+}
+.fan i {
+  position: absolute;
+  display: block;
+  bottom: 0;
+  left: -5cqw;
+  width: 10cqw;
+  height: 38cqw;
+  transform-origin: center bottom;
+  transform: rotate(var(--angle));
+  background: linear-gradient(#dc1540, #fe7493 54%, #f6ac08 55%, #7c310b);
+  color: #ffec9e;
+  box-shadow: -1cqw 0 2cqw #54171140;
+  border: 1px solid currentColor;
+  border-radius: 5cqw 5cqw 0 0;
+  animation: fan 1.15s var(--ease) both;
+}
+.fan i:nth-child(even) {
+  background: linear-gradient(#c51150, #f53516 54%, #fdd74c 55%, #80521b);
+}
+.fan i svg {
+  padding: 1cqw;
+  margin-top: 1cqw;
+}
+.fan b {
+  position: absolute;
+  inset: -6cqw;
+  border-radius: 50%;
+  background: var(--metal);
+  border: 1cqw double #b94a04;
+}
+@keyframes fan {
+  from {
+    transform: rotate(calc(var(--angle) * 0.5));
+  }
+}
+@keyframes sweep {
+  50% {
+    transform: translateY(-4cqw);
+  }
+  to {
+    transform: translateY(90cqw) rotate(35deg);
+    opacity: 0;
+  }
+}
+.stage .bells {
+  width: 75cqw;
+  height: 50%;
+  top: 0;
+  translate: -50%;
+  display: flex;
+  justify-content: space-around;
+  color: var(--foil);
+  animation: chime 1.9s var(--ease) both;
+}
+.bells svg:first-child {
+  position: absolute;
+  width: 0;
+}
+.bells .bell {
+  width: 19cqw;
+  height: 100%;
+  transform-origin: top;
+  animation: swing 0.55s ease-in-out 4 alternate both;
+}
+.bell:nth-child(odd) {
+  margin-top: 9cqw;
+  animation-direction: alternate-reverse;
+}
+.clapper {
+  animation: swing 0.55s ease-in-out 0.16s 4 alternate-reverse both;
+  transform-origin: 40px 105px;
+}
+@keyframes swing {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(12deg);
+  }
+}
+@keyframes chime {
+  40% {
+    transform: translateY(-6cqw);
+  }
+  to {
+    transform: translateY(-105cqw);
+  }
+}
+.moon {
+  width: 25cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 68% 35%, #fffffa, #ecebf8 55%, #ada8d5);
+  box-shadow:
+    0 0 5cqw #fff9,
+    0 0 18cqw #cec0ff;
+  animation: moonrise 2.55s var(--ease) both;
+}
+@keyframes moonrise {
+  to {
+    transform: translateY(-48cqw) scale(0.6);
+  }
+}
+.stage .fleck {
+  position: absolute;
+  top: -4%;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--foil);
+  box-shadow: 0 0 1.4cqw var(--foil);
+  animation: fall 4s linear var(--delay) both;
+}
+[data-effect="snow"] .fleck,
+[data-effect="bells"] .fleck {
+  background: #fff;
+  box-shadow: 0 0 1cqw #fffc;
+}
+[data-effect="mist"] .fleck,
+[data-effect="bow"] .fleck,
+[data-effect="fan"] .fleck,
+[data-effect="scroll"] .fleck,
+[data-effect="bells"] .fleck {
+  border-radius: 95% 0;
+  height: calc(2 * var(--size));
+  box-shadow: none;
+}
+[data-effect="lamps"] .fleck,
+[data-effect="moon"] .fleck,
+[data-effect="vinyl"] .fleck,
+[data-effect="tide"] .fleck {
+  top: 93%;
+  background: var(--ink);
+  box-shadow: 0 0 2cqw 0.4cqw var(--foil);
+  animation-name: ascend;
+}
+[data-effect="tide"] .fleck {
+  background: white;
+  box-shadow: 0 0 1cqw white;
+}
+@keyframes fall {
+  from,
+  to {
+    opacity: 0;
+  }
+  20%,
+  72% {
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate(var(--dx), 90cqw) rotate(180deg) rotateY(120deg);
+  }
+  to {
+    transform: translate(0, 190cqw) rotate(440deg);
+  }
+}
+@keyframes ascend {
+  from,
+  to {
+    opacity: 0;
+  }
+  12%,
+  60% {
+    opacity: 0.78;
+  }
+  to {
+    transform: translate(var(--dx), -164cqw) scale(0.4);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage {
+    display: none;
+  }
+}

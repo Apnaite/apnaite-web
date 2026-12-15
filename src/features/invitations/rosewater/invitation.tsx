@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { bloomDesign } from "../bloom/content";
+import { bloomDesign, type BloomInvitation } from "../bloom/content";
 import { useInvitationDetails } from "../components/use-invitation-details";
 import { RosewaterCelebrations, RosewaterGallery } from "./celebrations";
 import { rosewaterDesign, rosewaterSample } from "./content";
@@ -10,14 +10,14 @@ import { RosewaterCover, RosewaterFamily } from "./cover";
 import { RosewaterPhotos, RosewaterVenue, RosewaterWishes } from "./guest-chapters";
 import styles from "./invitation.module.css";
 
-export function RosewaterInvitation() {
+export function RosewaterInvitation({ saved }: { saved?: BloomInvitation } = {}) {
   const {
     payload,
     pending,
     unsupported,
     invitation: invite,
     isSample,
-  } = useInvitationDetails(rosewaterSample);
+  } = useInvitationDetails(rosewaterSample, saved);
   const baseArt = rosewaterDesign.images;
 
   if (!invite) {

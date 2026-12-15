@@ -25,7 +25,7 @@ function Monogram({ names }: { names: BloomInvitation["names"] }) {
 }
 
 export function RosewaterCover({ invite, baseArt }: CoverProps) {
-  const { open, openFromTap, stage, title } = useInvitationReveal();
+  const { open, openFromTap, stage, title } = useInvitationReveal(880);
   const detailsId = useId();
 
   return (

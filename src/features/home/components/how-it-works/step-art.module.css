@@ -4,10 +4,9 @@
   display: grid;
   place-items: center;
   width: 100%;
-  min-height: 160px;
-  aspect-ratio: 2.18;
+  height: clamp(160px, 14vw, 195px);
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: 18px;
 }
 
 .label {
@@ -21,7 +20,10 @@
 
 /* 1 · Invitation on warm paper */
 .invite {
-  background: linear-gradient(140deg, #f1ead9, #ece4d1);
+  background:
+    url("/images/invitation-templates/rambagh-palace/canopy-art.webp") right top / 45% auto
+      no-repeat,
+    linear-gradient(140deg, #f1ead9, #ece4d1);
 }
 .paper {
   display: grid;
@@ -139,7 +141,6 @@
 
 @media (max-width: 680px) {
   .frame {
-    min-height: 149px;
-    aspect-ratio: 2.12;
+    height: clamp(149px, 44vw, 185px);
   }
 }

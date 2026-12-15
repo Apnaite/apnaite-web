@@ -9,12 +9,11 @@ import { routes } from "@/config/routes";
 
 import type { BloomInvitation } from "../bloom/content";
 import { useInvitationDetails } from "../components/use-invitation-details";
-import { useInvitationReveal } from "../components/use-invitation-reveal";
+import { useScrollOpening } from "../components/use-scroll-opening";
 import { SheeshMahalChapters } from "./chapters";
 import { sheeshMahalDesign, sheeshMahalSample } from "./content";
 import styles from "./invitation.module.css";
 import { SheeshMahalRsvp } from "./rsvp";
-import { useDiyaScrollPause } from "./use-diya-scroll-pause";
 
 const art = sheeshMahalDesign.images;
 const motionPreference = "(prefers-reduced-motion: reduce)";
@@ -37,8 +36,7 @@ function nextChapter() {
 
 function LampOpening({ invitation, isSample }: { invitation: BloomInvitation; isSample: boolean }) {
   const reduced = useSyncExternalStore(subscribeMotion, readReducedMotion, () => false);
-  const { hold, playbackStarted, release } = useDiyaScrollPause(reduced);
-  const { open, stage } = useInvitationReveal(hold);
+  const open = !useScrollOpening(reduced ? 0 : 1200);
   const openingVideo = useRef<HTMLVideoElement>(null);
   const loopVideo = useRef<HTMLVideoElement>(null);
   const [lit, setLit] = useState(false);
@@ -54,6 +52,10 @@ function LampOpening({ invitation, isSample }: { invitation: BloomInvitation; is
 
     const player = openingVideo.current;
     if (!player) return;
+    if (player.error) {
+      const frame = requestAnimationFrame(() => setLit(true));
+      return () => cancelAnimationFrame(frame);
+    }
     let active = true;
     void player.play().catch(() => {
       if (active) setLit(true);
@@ -61,9 +63,8 @@ function LampOpening({ invitation, isSample }: { invitation: BloomInvitation; is
     return () => {
       active = false;
       player.pause();
-      release();
     };
-  }, [open, lit, reduced, release]);
+  }, [open, lit, reduced]);
 
   function toggleMotion() {
     const player = loopVideo.current;
@@ -80,7 +81,7 @@ function LampOpening({ invitation, isSample }: { invitation: BloomInvitation; is
   }
 
   return (
-    <section ref={stage} className={styles.opening} aria-label="Wedding invitation" data-lit={lit}>
+    <section className={styles.opening} aria-label="Wedding invitation" data-lit={lit}>
       <Image
         className={styles.scene}
         src={art + (lit ? "/opening-last.webp" : "/closed.webp")}
@@ -89,15 +90,18 @@ function LampOpening({ invitation, isSample }: { invitation: BloomInvitation; is
         sizes="(max-width: 610px) 100vw, 580px"
         loading="eager"
       />
-      {open && !lit && !reduced && (
+      {!lit && !reduced && (
         <video
           className={styles.scene}
           ref={openingVideo}
           src={art + "/opening.mp4"}
           poster={art + "/opening-first.webp"}
-          onPlaying={playbackStarted}
+          preload="auto"
+          style={{ opacity: open ? 1 : 0 }}
           onEnded={() => setLit(true)}
-          onError={() => setLit(true)}
+          onError={() => {
+            if (open) setLit(true);
+          }}
           muted
           playsInline
           aria-hidden
@@ -168,9 +172,11 @@ function LampOpening({ invitation, isSample }: { invitation: BloomInvitation; is
   );
 }
 
-export function SheeshMahalInvitation() {
-  const { payload, invitation, isSample, pending, unsupported } =
-    useInvitationDetails(sheeshMahalSample);
+export function SheeshMahalInvitation({ saved }: { saved?: BloomInvitation } = {}) {
+  const { payload, invitation, isSample, pending, unsupported } = useInvitationDetails(
+    sheeshMahalSample,
+    saved,
+  );
   if (pending) {
     return (
       <main className={styles.message}>

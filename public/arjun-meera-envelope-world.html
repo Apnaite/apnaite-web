@@ -437,7 +437,7 @@ button:active,.btn:active{transform:scale(.98)}
         <span class="seal-pieces" aria-hidden="true"><i class="seal-piece"></i><i class="seal-piece"></i><i class="seal-piece"></i><i class="seal-spark"></i><i class="seal-spark"></i><i class="seal-spark"></i><i class="seal-spark"></i><i class="seal-spark"></i><i class="seal-spark"></i></span>
       </div>
     </div>
-    <div class="envelope-hint" aria-hidden="true"><p>Tap the envelope to open</p><div class="seal-pulse"></div></div>
+    <div class="envelope-hint" aria-hidden="true"><p>Tap or scroll to open</p><div class="seal-pulse"></div></div>
     <button class="envelope-open" id="openSeal" type="button" aria-label="Open the wedding invitation"></button>
   </div>
 </section>
@@ -869,12 +869,14 @@ mandapPhoto.addEventListener("animationend",function(event){
   if(event.animationName==="shubh-courtyard-glide")finishEntrance(true);
 });
 function skipIntro(){
+  openingControls.abort();
   opening=true;
   introTimeline?.kill();
   window.clearTimeout(introTimer);
   finishEntrance(false);
 }
 function openInvitation(){
+  openingControls.abort();
   if(opening)return;
   opening=true;
   tiltListeners.abort();
@@ -904,6 +906,30 @@ function openInvitation(){
     .to(".envelope-front,.envelope-address,.envelope-corner,.envelope-hint",{opacity:0,duration:.26},.71)
     .call(walkToMandap,[],1.16);
 }
+// The standalone invitation runs inside an iframe. Its body is locked until arrival,
+// so listen for the first downward gesture before native scrolling starts.
+const openingControls=new AbortController();
+const openingSignal=openingControls.signal;
+let startX=0,startY=0;
+function beginEntry(event){
+  if(event.cancelable)event.preventDefault();
+  openInvitation();
+}
+window.addEventListener("wheel",function(event){
+  if(!event.ctrlKey&&!event.metaKey&&event.deltaY>Math.abs(event.deltaX))beginEntry(event);
+},{passive:false,signal:openingSignal});
+window.addEventListener("touchstart",function(event){
+  startX=event.touches[0].clientX;
+  startY=event.touches[0].clientY;
+},{passive:true,signal:openingSignal});
+window.addEventListener("touchmove",function(event){
+  if(event.touches.length!==1)return;
+  const point=event.touches[0];
+  if(startY-point.clientY>Math.max(6,Math.abs(point.clientX-startX)))beginEntry(event);
+},{passive:false,signal:openingSignal});
+window.addEventListener("keydown",function(event){
+  if(event.target===document.body&&!event.shiftKey&&["ArrowDown","PageDown"," "].includes(event.key))beginEntry(event);
+},{signal:openingSignal});
 envelopeButton.addEventListener("click",openInvitation);
 skipButton.addEventListener("click",skipIntro);
 /* Optional music stays off until a person chooses it. */

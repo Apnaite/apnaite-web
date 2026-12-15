@@ -1,0 +1,562 @@
+.stage {
+  --door-image: var(--gate);
+  --vista: var(--art);
+  --tone: #241305;
+  --cream: #fff7dd;
+  --highlight: #ffe1a3;
+  --dust: #ffcf6c;
+  position: relative;
+  isolation: isolate;
+  container-type: size;
+  height: 100dvh;
+  overflow: hidden;
+  color: var(--cream);
+  background: var(--tone);
+}
+[data-entry="haveli"] .stage {
+  --tone: #30101d;
+  --highlight: #ffdda3;
+  --dust: #ffb3b8;
+}
+.lens,
+.camera,
+.hall,
+.wall,
+.left,
+.right,
+.near,
+.far,
+.light,
+.air {
+  position: absolute;
+  inset: 0;
+}
+.lens {
+  perspective: 100cqh;
+  pointer-events: none;
+}
+.camera {
+  transform-style: preserve-3d;
+}
+.camera {
+  animation: travel 4.4s 0.25s cubic-bezier(0.53, 0.025, 0.25, 1) both;
+}
+@keyframes travel {
+  to {
+    transform: translateZ(155cqh);
+  }
+}
+/* A common vanishing point keeps the architecture aligned at every aspect ratio. */
+.hall {
+  background: var(--vista) center/cover no-repeat;
+  transform: translateZ(-510cqh) scale(6.11);
+}
+.near,
+.far {
+  pointer-events: none;
+}
+.near {
+  transform: translateZ(-29cqh) scale(1.29);
+  --gap: min(24cqh, 29cqw);
+}
+.far {
+  transform: translateZ(-68cqh) scale(1.68);
+  --gap: min(19cqh, 22cqw);
+}
+.near i,
+.far i {
+  position: absolute;
+  left: calc(50% - var(--gap));
+  top: 45%;
+  translate: -50% -50%;
+  height: 103%;
+  aspect-ratio: 1/3;
+  background: var(--pier) center/contain no-repeat;
+}
+.far i {
+  height: 87%;
+  top: 46%;
+}
+.near i + i,
+.far i + i {
+  left: calc(50% + var(--gap));
+  scale: -1 1;
+}
+/* Apertures are measured on the individual 1672 x 941 and 941 x 1672 gate plates.
+   All three surfaces share one texture and scale uniformly with the viewport. */
+.portal {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+
+  --width: max(100cqw, 177.69cqh);
+  --ratio: 1672/941;
+  width: var(--width);
+  aspect-ratio: var(--ratio);
+  isolation: isolate;
+  perspective: 100cqh;
+  --start: 35.9%;
+  --end: 64.1%;
+  --lintel: 24.8%;
+  --sill: 93.3%;
+}
+[data-entry="haveli"] .portal {
+  --start: 35.5%;
+  --end: 64.5%;
+  --lintel: 15.4%;
+  --sill: 89.5%;
+}
+.wall,
+.left::before,
+.right::before {
+  background: var(--door-image) center/100% 100% no-repeat;
+}
+.wall {
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 0,
+    var(--start) var(--lintel),
+    var(--end) var(--lintel),
+    var(--end) var(--sill),
+    var(--start) var(--sill),
+    var(--start) var(--lintel)
+  );
+}
+
+/* Crop the two rectangular leaves before rotating. Each hinge has a local
+   perspective so the facade cannot occlude the leaves as they swing inward. */
+.left,
+.right {
+  overflow: hidden;
+  top: calc(var(--lintel) - 0.5px);
+  bottom: calc(100% - var(--sill) - 0.5px);
+  backface-visibility: hidden;
+  animation: hinge 2.3s cubic-bezier(0.4, 0.03, 0.27, 1) both;
+}
+.left::before,
+.right::before {
+  content: "";
+  position: absolute;
+  top: 0.5px;
+  width: var(--width);
+  aspect-ratio: var(--ratio);
+}
+.left {
+  left: calc(var(--start) - 0.5px);
+  right: calc(50% - 0.5px);
+  transform-origin: 0 50%;
+  --open: 99deg;
+}
+.left::before {
+  right: 0.5px;
+  translate: 50% calc(-1 * var(--lintel));
+}
+.right {
+  left: calc(50% - 0.5px);
+  right: calc(100% - var(--end) - 0.5px);
+  transform-origin: 100% 50%;
+  --open: -99deg;
+  animation-delay: 0.08s;
+}
+.right::before {
+  left: 0.5px;
+  translate: -50% calc(-1 * var(--lintel));
+}
+@keyframes hinge {
+  to {
+    transform: rotateY(var(--open));
+  }
+}
+.light,
+.air {
+  pointer-events: none;
+}
+.light {
+  background: linear-gradient(
+    transparent 23%,
+    color-mix(in srgb, var(--tone) 42%, transparent) 47%,
+    color-mix(in srgb, var(--tone) 89%, transparent) 100%
+  );
+  animation: shade 1.6s 3.12s both;
+}
+@keyframes shade {
+  from {
+    opacity: 0;
+  }
+}
+.air i {
+  position: absolute;
+  bottom: -2%;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--dust);
+  box-shadow: 0 0 9px var(--dust);
+  animation: waft 5s linear both;
+}
+[data-entry="haveli"] .air i {
+  top: -2%;
+  height: calc(var(--size) * 2.1);
+  border-radius: 100% 0;
+  box-shadow: none;
+  animation-name: petal;
+}
+@keyframes waft {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  20%,
+  65% {
+    opacity: 0.8;
+  }
+  to {
+    transform: translate(var(--side), -105cqh);
+  }
+}
+@keyframes petal {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  70% {
+    opacity: 0.82;
+  }
+  48% {
+    transform: translate(var(--side), 55cqh) rotate(170deg) rotateY(100deg);
+  }
+  to {
+    transform: translate(0, 107cqh) rotate(355deg) rotateY(300deg);
+  }
+}
+.enter,
+.actions button,
+.dialog button[aria-label] {
+  display: inline-flex;
+  gap: 0.65rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0.7rem 1.35rem;
+  border: 1px solid color-mix(in srgb, currentColor 46%, transparent);
+  border-radius: 99rem;
+  font: 700 0.84rem/1.1 var(--font-sans);
+  cursor: pointer;
+}
+.enter {
+  position: absolute;
+  bottom: max(7%, env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50%;
+  background: color-mix(in srgb, var(--tone) 84%, transparent);
+  white-space: nowrap;
+  box-shadow: 0 0.5rem 2rem #230f093d;
+}
+.inscription {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 4rem 4vw max(6cqh, env(safe-area-inset-bottom));
+  overflow: auto;
+  font: 400 clamp(1rem, 2.35cqh, 1.75rem)/1.3 var(--font-serif);
+  text-shadow: 0 2px 12px #260e04a8;
+}
+.inscription[inert] {
+  pointer-events: none;
+}
+.inscription > * {
+  flex: none;
+  animation: rise 1.1s var(--delay, 3.4s) cubic-bezier(0.19, 0.7, 0.22, 1) both;
+}
+.intro {
+  margin-top: auto;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  font: 700 clamp(0.65rem, 1.5cqh, 0.96rem)/1.5 var(--font-sans);
+  color: var(--highlight);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+.intro::before,
+.intro::after {
+  content: "";
+  width: 3rem;
+  height: 1px;
+  background: currentColor;
+}
+.inscription h1 {
+  --delay: 3.62s;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 0.24em;
+  width: 100%;
+  font:
+    400 min(9cqw, 10.5cqh)/1.02 AtelierBook,
+    var(--font-serif);
+  margin: 1.45cqh 0 2cqh;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.inscription h1 span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.inscription h1 em {
+  font: italic 0.54em/1 var(--font-serif);
+  color: var(--highlight);
+}
+[data-entry="haveli"] .inscription h1 {
+  font:
+    400 min(12cqw, 14cqh)/0.97 AtelierScript,
+    var(--font-serif);
+  letter-spacing: 0;
+}
+.inscription h1[data-long] {
+  font-size: min(6.4cqw, 8cqh);
+}
+.date {
+  --delay: 3.96s;
+  font-style: italic;
+}
+.venue {
+  --delay: 4.1s;
+  font-size: 0.91em;
+  margin-top: 0.45rem;
+}
+.actions {
+  --delay: 4.3s;
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin-top: 3.4cqh;
+  text-shadow: none;
+}
+.actions button {
+  background: var(--cream);
+  color: var(--tone);
+}
+.actions button + button {
+  background: transparent;
+  color: var(--cream);
+  width: 46px;
+  padding: 0;
+}
+.enter:hover,
+.actions button:hover {
+  background: var(--highlight);
+  color: var(--tone);
+}
+@keyframes rise {
+  from {
+    transform: translateY(1.2rem);
+    opacity: 0;
+    visibility: hidden;
+  }
+  to {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+.stage[data-waiting] * {
+  animation-play-state: paused !important;
+}
+.dialog {
+  container-type: inline-size;
+  margin: auto;
+  max-height: 88dvh;
+  width: min(94vw, 33rem);
+  overscroll-behavior: contain;
+  border-radius: 1.3rem;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+}
+.dialog::backdrop {
+  background: #170b08aa;
+}
+.dialog form {
+  position: sticky;
+  top: 0.75rem;
+  z-index: 1;
+  height: 0;
+  text-align: right;
+  padding-right: 0.75rem;
+}
+.dialog button[aria-label] {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: var(--paper);
+}
+@media (max-aspect-ratio: 4/5) {
+  .stage {
+    --door-image: var(--gate-phone);
+    --vista: var(--hall-phone);
+  }
+  .portal {
+    --width: max(100cqw, 56.285cqh);
+    --ratio: 941/1672;
+    --start: 29.1%;
+    --end: 70.9%;
+    --lintel: 34.1%;
+    --sill: 70.6%;
+  }
+  [data-entry="haveli"] .portal {
+    --start: 30.5%;
+    --end: 69.5%;
+    --lintel: 35.8%;
+    --sill: 67.9%;
+  }
+  .near {
+    --gap: 27cqw;
+  }
+  .far {
+    --gap: 22cqw;
+  }
+  .near i,
+  .far i {
+    height: min(90cqh, 157cqw);
+    top: 49%;
+  }
+  .far i {
+    height: min(78cqh, 124cqw);
+  }
+  .light {
+    background: linear-gradient(
+      transparent 38%,
+      color-mix(in srgb, var(--tone) 65%, transparent) 64%,
+      color-mix(in srgb, var(--tone) 91%, transparent)
+    );
+  }
+  .inscription {
+    padding-inline: 3vw;
+  }
+  .inscription h1 {
+    font-size: 12cqw;
+  }
+  [data-entry="haveli"] .inscription h1 {
+    font-size: 16cqw;
+  }
+  .inscription h1[data-long] {
+    font-size: 9cqw;
+  }
+}
+@media (max-height: 510px) {
+  .inscription {
+    padding-block: 3.3rem 1rem;
+  }
+  .inscription h1 {
+    margin-block: 1cqh;
+  }
+  .actions {
+    margin-top: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage * {
+    animation: none !important;
+  }
+  .portal,
+  .far,
+  .near,
+  .air,
+  .enter {
+    display: none;
+  }
+}
+
+[data-entry="jasmine"] .stage {
+  --tone: #043c3e;
+  --dust: #fff5cf;
+  --highlight: #fff1b8;
+}
+[data-entry="lake"] .stage {
+  --tone: #071831;
+  --highlight: #ffdd9a;
+}
+[data-entry="train"] .stage {
+  --tone: #10271d;
+  --highlight: #ffdb95;
+  --dust: #f5d079;
+}
+[data-entry="pine"] .stage {
+  --tone: #102438;
+  --cream: #f7faff;
+  --dust: white;
+  --highlight: #daefff;
+}
+[data-entry="fort"] .stage {
+  --tone: #100f28;
+  --highlight: #ffdc99;
+}
+[data-entry="jasmine"] .air i,
+[data-entry="pine"] .air i {
+  top: -3%;
+  animation-name: petal;
+}
+[data-entry="jasmine"] .air i {
+  border-radius: 100% 0;
+  height: calc(1.7 * var(--size));
+  box-shadow: none;
+}
+[data-entry="pine"] .air i {
+  animation-name: snow;
+  animation-duration: 5.8s;
+}
+@keyframes snow {
+  from,
+  to {
+    opacity: 0;
+  }
+  12%,
+  65% {
+    opacity: 0.88;
+  }
+  47% {
+    transform: translate(var(--side), 52cqh);
+  }
+  to {
+    transform: translate(3cqw, 106cqh);
+  }
+}
+[data-entry="jasmine"] .inscription h1,
+[data-entry="lake"] .inscription h1 {
+  font-family: AtelierScript, var(--font-serif);
+  font-size: min(16cqw, 14.6cqh);
+  letter-spacing: 0;
+  line-height: 0.96;
+}
+[data-entry="train"] .inscription h1,
+[data-entry="fort"] .inscription h1 {
+  font-family: AtelierRoman, var(--font-serif);
+  font-size: min(10cqw, 9cqh);
+  letter-spacing: -0.035em;
+}
+[data-entry="train"] .intro {
+  border-block: 1px solid currentColor;
+  padding-block: 0.36em;
+}
+[data-entry="train"] .intro::before,
+[data-entry="train"] .intro::after {
+  display: none;
+}
+[data-entry="pine"] .inscription h1 {
+  font-style: italic;
+}
+:is([data-entry="jasmine"], [data-entry="lake"], [data-entry="train"], [data-entry="fort"])
+  .inscription
+  h1[data-long] {
+  font-size: min(8cqw, 8.5cqh);
+}

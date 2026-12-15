@@ -1,38 +1,130 @@
+import { scenes, findScene } from "@/features/invitations/scenes/content";
+import { SceneInvitation } from "@/features/invitations/scenes/invitation";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import type { ComponentType } from "react";
 
+import type { BloomInvitation } from "@/features/invitations/bloom/content";
+import { BloomInvitationPage } from "@/features/invitations/bloom/invitation";
+import { eventToBloom, eventToCard } from "@/features/invitations/events/adapters";
+import { findDesign, isLinkToken, previewImage } from "@/features/invitations/events/designs";
+import { GuestArrival } from "@/features/invitations/events/guest-arrival";
+import { NoFunctionsYet } from "@/features/invitations/events/no-functions";
+import { getInvitation } from "@/features/invitations/events/server";
+import { RambaghInvitation } from "@/features/invitations/rambagh/invitation";
+import { RosewaterInvitation } from "@/features/invitations/rosewater/invitation";
+import { SheeshMahalInvitation } from "@/features/invitations/sheesh-mahal/invitation";
+import { ShubhVivahInvitation } from "@/features/invitations/shubh-vivah/invitation";
 import { cardDesigns, findCardDesign } from "@/features/invitations/two-page/content";
 import { CardInvitation } from "@/features/invitations/two-page/invitation";
 
+/**
+ * /i/<card design id> shows that two-page design's sample (or an old #details= link).
+ * /i/<link token> shows a saved invitation. Some animated samples have their own fixed routes.
+ */
 type Props = { params: Promise<{ design: string }> };
 
-export const dynamicParams = false;
+const animatedPages: Record<string, ComponentType<{ saved?: BloomInvitation }>> = {
+  "bloom-and-brass": BloomInvitationPage,
+  "rambagh-palace": RambaghInvitation,
+  "rosewater-folio": RosewaterInvitation,
+  "sheesh-mahal": SheeshMahalInvitation,
+  "shubh-vivah": ShubhVivahInvitation,
+};
 
 export function generateStaticParams() {
-  return cardDesigns.map(({ id }) => ({ design: id }));
+  return [...cardDesigns, ...scenes].map(({ id }) => ({ design: id }));
+}
+
+async function savedInvitation(token: string) {
+  if (!isLinkToken(token)) notFound();
+  await connection(); // Render on every visit: guests must see the host's latest edits.
+  const view = await getInvitation(token);
+  const entry = view && findDesign(view.template.id);
+  if (!view || !entry) notFound();
+  return { view, entry };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const design = findCardDesign((await params).design);
-  if (!design) notFound();
+  const { design: segment } = await params;
+  const scene = findScene(segment);
+  if (scene)
+    return {
+      title: scene.title,
+      description: scene.description,
+      robots: { index: false, follow: false },
+      referrer: "no-referrer",
+      openGraph: { images: [{ url: "/images/invitation-previews/" + scene.id + ".webp" }] },
+    };
+  const card = findCardDesign(segment);
+  if (card) {
+    return {
+      title: card.title,
+      description: card.description,
+      referrer: "no-referrer",
+      robots: { index: false, follow: false },
+      openGraph: {
+        title: "You’re invited · Apnaite",
+        description: card.occasion + " invitation",
+        type: "website",
+        images: [{ url: card.artwork, alt: card.title + " invitation artwork" }],
+      },
+    };
+  }
 
+  const { entry } = await savedInvitation(segment);
+  // Link previews show only the design: names, dates and places stay inside the invitation.
   return {
-    title: design.title,
-    description: design.description,
+    title: "You’re invited",
+    description: "Open your invitation on Apnaite.",
     referrer: "no-referrer",
     robots: { index: false, follow: false },
     openGraph: {
       title: "You’re invited · Apnaite",
-      description: design.occasion + " invitation",
+      description: "Open your invitation to see the celebrations and venue.",
       type: "website",
-      images: [{ url: design.artwork, alt: design.title + " invitation artwork" }],
+      images: [{ url: previewImage(entry), alt: entry.design.title + " invitation" }],
     },
   };
 }
 
-export default async function CardInvitationPage({ params }: Props) {
-  const design = findCardDesign((await params).design);
-  if (!design) notFound();
+export default async function InvitationPage({ params }: Props) {
+  const { design: segment } = await params;
+  const card = findCardDesign(segment);
+  const scene = findScene(segment);
+  if (scene) return <SceneInvitation scene={scene} />;
+  if (card) return <CardInvitation design={card} />;
 
-  return <CardInvitation design={design} />;
+  const { view, entry } = await savedInvitation(segment);
+  return (
+    <>
+      {/* The no-functions page greets the guest itself. */}
+      <GuestArrival linkToken={segment} viewer={view.functions.length ? view.viewer : null} />
+      {savedPage(segment, view, entry)}
+    </>
+  );
+}
+
+/** The design with the guest's invitation, showing only the functions their link may see. */
+function savedPage(
+  segment: string,
+  view: Awaited<ReturnType<typeof savedInvitation>>["view"],
+  entry: Awaited<ReturnType<typeof savedInvitation>>["entry"],
+) {
+  if (view.functions.length === 0) {
+    return <NoFunctionsYet title={view.title} greeting={view.viewer?.greeting} />;
+  }
+  if (entry.kind === "card") {
+    const saved = eventToCard(view);
+    if (!saved) throw new Error(`Invitation ${segment} doesn't fit ${entry.design.id}.`);
+    return <CardInvitation design={entry.design} saved={saved} />;
+  }
+
+  const saved = eventToBloom(view, entry.sample);
+  const savedScene = findScene(entry.design.id);
+  if (savedScene && saved) return <SceneInvitation scene={savedScene} saved={saved} />;
+  const Page = animatedPages[entry.design.id];
+  if (!saved || !Page) throw new Error(`Invitation ${segment} doesn't fit ${entry.design.id}.`);
+  return <Page saved={saved} />;
 }

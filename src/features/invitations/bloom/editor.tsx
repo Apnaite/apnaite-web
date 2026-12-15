@@ -1,26 +1,40 @@
 "use client";
 
-import { ArrowLeft, ArrowUpRight, Eye, Link2, MessageCircle, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Eye, Plus, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { Button, Field, Input, Textarea } from "@/components/ui";
 import { routes } from "@/config/routes";
 
+import { bloomToEvent } from "../events/adapters";
+import { newId } from "../events/ids";
+import { PublishPanel } from "../events/publish-panel";
+import { usePublishing, type Published } from "../events/use-publishing";
 import { createInvitationUrl } from "../share-link";
 import { bloomDesign, bloomSample, validateBloomInvitation, type BloomInvitation } from "./content";
 import styles from "./editor.module.css";
 
 type DraftEvent = BloomInvitation["events"][number] & { key: number };
 type Draft = Omit<BloomInvitation, "events"> & { events: DraftEvent[] };
-type Review = { url: string; whatsappUrl: string; isLocal: boolean };
+type Review = { url: string; details: BloomInvitation; isLocal: boolean };
 type InputError = { field: string; message: string };
 
 const maxEvents = 6;
 const pair = [0, 1] as const;
 
 function newFunction(key: number, date: string, title = ""): DraftEvent {
-  return { key, title, date, time: "", description: "", outfit: "", location: "", subSchedule: "" };
+  return {
+    key,
+    id: newId(),
+    title,
+    date,
+    time: "",
+    description: "",
+    outfit: "",
+    location: "",
+    subSchedule: "",
+  };
 }
 
 function emptyDraft(sample: BloomInvitation): Draft {
@@ -40,6 +54,20 @@ function emptyDraft(sample: BloomInvitation): Draft {
         }
       : undefined,
     events: [newFunction(0, "", "Wedding ceremony")],
+  };
+}
+
+function draftFrom(invitation: BloomInvitation): Draft {
+  return {
+    ...invitation,
+    galleryUrl: invitation.galleryUrl ?? "",
+    events: invitation.events.map((event, key) => ({
+      ...event,
+      key,
+      outfit: event.outfit ?? "",
+      location: event.location ?? "",
+      subSchedule: event.subSchedule ?? "",
+    })),
   };
 }
 
@@ -79,21 +107,30 @@ export function BloomEditor({
   design = bloomDesign,
   sample = bloomSample,
   previewInstruction = "Tap or scroll inside to open the invitation.",
+  existing,
+  onDeleted,
 }: {
   design?: { id: string; title: string; guest: string };
   sample?: BloomInvitation;
   previewInstruction?: string;
+  /** A saved invitation opened from its edit link. */
+  existing?: { published: Published; invitation: BloomInvitation };
+  onDeleted?: () => void;
 } = {}) {
-  const [draft, setDraft] = useState<Draft>(() => emptyDraft(sample));
+  const [draft, setDraft] = useState<Draft>(() =>
+    existing ? draftFrom(existing.invitation) : emptyDraft(sample),
+  );
+  const publishing = usePublishing(
+    design.id,
+    existing && { published: existing.published, content: bloomToEvent(existing.invitation) },
+  );
   const [review, setReview] = useState<Review | null>(null);
   const [preparing, setPreparing] = useState(false);
   const [error, setError] = useState<InputError>();
-  const [status, setStatus] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
   const editorTitle = useRef<HTMLHeadingElement>(null);
   const reviewTitle = useRef<HTMLHeadingElement>(null);
-  const linkRef = useRef<HTMLInputElement>(null);
-  const nextEventKey = useRef(1);
+  const nextEventKey = useRef(existing ? existing.invitation.events.length : 1);
   const revision = useRef(0);
   const preparingLink = useRef(false);
 
@@ -226,11 +263,9 @@ export function BloomEditor({
       const { origin, hostname } = window.location;
       const url = await createInvitationUrl(origin, design.guest, details, validateBloomInvitation);
       if (revision.current !== submitted) return;
-      const text = "You’re invited to the wedding of " + details.names.join(" & ") + "!\n" + url;
-      setStatus("");
       setReview({
         url,
-        whatsappUrl: "https://wa.me/?text=" + encodeURIComponent(text),
+        details,
         isLocal: /^(localhost|127(?:\.\d{1,3}){3}|0\.0\.0\.0|\[::1\])$/.test(hostname),
       });
     } catch {
@@ -245,20 +280,7 @@ export function BloomEditor({
 
   function editDetails() {
     setReview(null);
-    setStatus("");
     editorTitle.current?.focus();
-  }
-
-  async function copyLink() {
-    if (!review) return;
-    try {
-      await navigator.clipboard.writeText(review.url);
-      setStatus("Invitation link copied.");
-    } catch {
-      linkRef.current?.focus();
-      linkRef.current?.select();
-      setStatus("The link is selected. Copy it from the field.");
-    }
   }
 
   const getError = (field: string) => (error?.field === field ? error.message : undefined);
@@ -311,38 +333,18 @@ export function BloomEditor({
             <aside className={styles.sidebar} aria-label="Share your invitation">
               <section className={styles.sharing}>
                 <h2>Share your invitation</h2>
-                <p>Anyone with this link can open your invitation.</p>
-                {review.isLocal && (
-                  <p className={styles.localNote}>
-                    This is a local preview link. Share from the hosted site to reach guests.
-                  </p>
-                )}
-                <Button
-                  href={review.whatsappUrl}
-                  prefetch={false}
-                  target="_blank"
-                  rel="noreferrer"
-                  fullWidth
-                >
-                  <MessageCircle aria-hidden /> Share on WhatsApp
-                </Button>
-                <Field label="Guest invitation link">
-                  <Input
-                    ref={linkRef}
-                    value={review.url}
-                    onFocus={(event) => event.currentTarget.select()}
-                    readOnly
-                  />
-                </Field>
-                <Button type="button" variant="outline" fullWidth onClick={copyLink}>
-                  <Link2 aria-hidden /> Copy invitation link
-                </Button>
+                <PublishPanel
+                  publishing={publishing}
+                  content={bloomToEvent(review.details)}
+                  shareMessage={
+                    "You’re invited to the wedding of " + review.details.names.join(" & ") + "!"
+                  }
+                  isLocal={review.isLocal}
+                  onDeleted={onDeleted}
+                />
                 <Button type="button" variant="link" onClick={editDetails}>
                   <ArrowLeft aria-hidden /> Edit details
                 </Button>
-                <p className={styles.status} role="status">
-                  {status}
-                </p>
               </section>
             </aside>
           </div>

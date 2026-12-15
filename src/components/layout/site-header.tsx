@@ -3,9 +3,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Logo } from "@/components/brand/logo";
-import { Button } from "@/components/ui";
 import { mainNav } from "@/config/navigation";
-import { routes } from "@/config/routes";
+import { AccountAction } from "@/features/auth/account-action";
 import { cn } from "@/lib/utils";
 
 import { Container } from "./container";
@@ -19,31 +18,21 @@ type SiteHeaderProps = {
    * overlay: transparent, drawn over a hero photo. Links move to a second row on phones.
    */
   variant?: "solid" | "overlay";
-  /** Main call to action on the right. Defaults to "Plan an event" → sign in. */
+  /** Main call to action on the right. None by default. */
   action?: ReactNode;
   /** Show the "Sign in" link next to the action. */
   showSignIn?: boolean;
   className?: string;
 };
 
-const defaultAction = (
-  <Button href={routes.signIn} variant="accent" shape="pill">
-    Plan an event
-  </Button>
-);
-
 /** Top bar for public pages: logo, main links and the main action. */
 export function SiteHeader({
   variant = "solid",
-  action = defaultAction,
+  action = null,
   showSignIn = true,
   className,
 }: SiteHeaderProps) {
-  const signIn = showSignIn ? (
-    <Link href={routes.signIn} className={navLinkClasses}>
-      Sign in
-    </Link>
-  ) : null;
+  const account = showSignIn ? <AccountAction className={navLinkClasses} /> : null;
 
   if (variant === "overlay") {
     return (
@@ -58,7 +47,7 @@ export function SiteHeader({
           aria-label="Main"
           className="col-span-2 row-start-2 justify-self-center md:col-span-1 md:row-start-auto"
         >
-          <ul className="flex gap-[clamp(20px,4vw,54px)]">
+          <ul className="flex gap-[clamp(16px,4vw,54px)]">
             {mainNav.map((link) => (
               <li key={link.href}>
                 <Link href={link.href} className={navLinkClasses}>
@@ -66,10 +55,10 @@ export function SiteHeader({
                 </Link>
               </li>
             ))}
+            {account && <li>{account}</li>}
           </ul>
         </nav>
         <span className="col-start-2 row-start-1 flex items-center gap-6 justify-self-end md:col-start-3">
-          {signIn}
           {action}
         </span>
       </header>
@@ -93,7 +82,7 @@ export function SiteHeader({
             ))}
           </ul>
           <span className="flex items-center gap-6 pl-10">
-            {signIn}
+            {account}
             {action}
           </span>
         </nav>
@@ -119,14 +108,8 @@ export function SiteHeader({
                   </Link>
                 </li>
               ))}
-              {showSignIn ? (
-                <li>
-                  <Link href={routes.signIn} className={cn(navLinkClasses, "flex")}>
-                    Sign in
-                  </Link>
-                </li>
-              ) : null}
-              <li className="pt-2">{action}</li>
+              {account && <li>{account}</li>}
+              {action && <li className="pt-2">{action}</li>}
             </Container>
           </nav>
         </details>

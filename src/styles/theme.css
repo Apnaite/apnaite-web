@@ -108,6 +108,18 @@
   --danger: var(--palette-red-700);
   --danger-subtle: var(--palette-red-100);
 
+  /* Invitation collection surfaces and paper mounts */
+  --collection-page: #fbf7ed;
+  --collection-ink: #103235;
+  --collection-lime: #c3dc6e;
+  --collection-shade: #071e20;
+  --collection-gold: #ffebbf;
+  --mount-sage: #ced9c9;
+  --mount-blush: #edd4cb;
+  --mount-mist: #cfd9e2;
+  --mount-apricot: #f7dfb9;
+  --mount-sand: #dfcdc1;
+
   /* Highlighted word in headings, eyebrow labels */
   --highlight: var(--palette-lime-800);
 }

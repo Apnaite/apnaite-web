@@ -21,11 +21,19 @@ function getServerFragment() {
   return undefined;
 }
 
-export function useInvitationDetails(sample: BloomInvitation) {
-  return useSharedInvitationDetails(sample, validateBloomInvitation);
+/**
+ * The invitation a guest page shows: `saved` when the page loaded it from the API
+ * (/i/<link token>), else details packed into an old #details= link, else the sample.
+ */
+export function useInvitationDetails(sample: BloomInvitation, saved?: BloomInvitation) {
+  return useSharedInvitationDetails(sample, validateBloomInvitation, saved);
 }
 
-export function useSharedInvitationDetails<T>(sample: T, validate: InvitationValidator<T>) {
+export function useSharedInvitationDetails<T>(
+  sample: T,
+  validate: InvitationValidator<T>,
+  saved?: T,
+) {
   const payload = useSyncExternalStore(subscribe, readFragment, getServerFragment);
   const [decoded, setDecoded] = useState<{
     payload: string;
@@ -33,7 +41,7 @@ export function useSharedInvitationDetails<T>(sample: T, validate: InvitationVal
   }>();
 
   useEffect(() => {
-    if (payload == null) return;
+    if (payload == null || saved) return;
     let active = true;
     void decodeInvitationDetails(payload, validate).then((result) => {
       if (active) setDecoded({ payload, result });
@@ -41,7 +49,17 @@ export function useSharedInvitationDetails<T>(sample: T, validate: InvitationVal
     return () => {
       active = false;
     };
-  }, [payload, validate]);
+  }, [payload, validate, saved]);
+
+  if (saved) {
+    return {
+      payload: "saved",
+      pending: false,
+      unsupported: false,
+      invitation: saved,
+      isSample: false,
+    };
+  }
 
   const result = decoded && decoded.payload === payload ? decoded.result : null;
   const isSample = payload === null;

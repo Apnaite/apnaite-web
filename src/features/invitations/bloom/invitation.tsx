@@ -227,8 +227,11 @@ function GuestReply({ invitation, isSample }: { invitation: BloomInvitation; isS
   );
 }
 
-export function BloomInvitationPage() {
-  const { payload, pending, unsupported, invitation, isSample } = useInvitationDetails(bloomSample);
+export function BloomInvitationPage({ saved }: { saved?: BloomInvitation } = {}) {
+  const { payload, pending, unsupported, invitation, isSample } = useInvitationDetails(
+    bloomSample,
+    saved,
+  );
   if (!invitation) {
     return (
       <main className={styles.invitation}>
@@ -269,7 +272,7 @@ function BloomInvitation({
   invitation: BloomInvitation;
   isSample: boolean;
 }) {
-  const { open: isOpen, openFromTap, stage, title: namesHeading } = useInvitationReveal();
+  const { open: isOpen, openFromTap, stage, title: namesHeading } = useInvitationReveal(950);
   const schedule = useRef<HTMLElement>(null);
   const [first, second] = invitation.names;
   const dateLabel = weddingDateLabel(invitation.weddingDate);

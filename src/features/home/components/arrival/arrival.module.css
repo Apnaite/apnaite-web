@@ -159,7 +159,7 @@
 
 @media (prefers-reduced-motion: no-preference) and (min-height: 520px) {
   .arrival[data-motion] {
-    min-height: 235svh;
+    min-height: calc(235svh + var(--fan-travel, 0px));
   }
 
   .arrival[data-motion] .stage {
@@ -199,7 +199,10 @@
   }
 
   /* Keep the Wedding House cue hidden during the opening phase; scrolling itself opens the gate. */
-  .arrival[data-scene="wedding-house"][data-ready]:not([data-phase="travelling"]):not([data-phase="arrived"]) .trigger {
+  .arrival[data-scene="wedding-house"][data-ready]:not([data-phase="travelling"]):not(
+      [data-phase="arrived"]
+    )
+    .trigger {
     visibility: hidden;
     pointer-events: none;
   }
@@ -509,7 +512,7 @@
 
 @media (max-width: 700px) and (prefers-reduced-motion: no-preference) and (min-height: 520px) {
   .arrival[data-motion] {
-    min-height: 216svh;
+    min-height: calc(216svh + var(--fan-travel, 0px));
   }
 }
 
@@ -528,4 +531,20 @@
   .copy {
     margin-bottom: 30px;
   }
+}
+
+/* Hold the real courtyard in place for one more screen while the fan opens over it. */
+.arrival[data-motion][data-fan] {
+  --fan-travel: 100svh;
+}
+.arrival[data-fan] .stage > .arrivalCard {
+  opacity: calc(var(--courtyard-copy, 1) * var(--arrival, 1));
+}
+.arrival[data-fan] .shade,
+.arrival[data-fan] .stage > header,
+.arrival[data-fan] .stage > .trigger {
+  opacity: var(--courtyard-copy, 1);
+}
+.arrival[data-fan="covered"] .stage > :is(header, .arrivalCard, .trigger) {
+  visibility: hidden;
 }

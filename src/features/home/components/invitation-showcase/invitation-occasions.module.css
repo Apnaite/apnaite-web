@@ -1,0 +1,289 @@
+.album {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding: clamp(60px, 9vw, 150px) 5vw;
+  background: radial-gradient(ellipse at 30% 34%, #245055, transparent 75%), var(--inverse);
+  color: var(--inverse-foreground);
+  font: 500 1rem/1.04 var(--font-serif);
+  --detail: var(--accent-hover);
+}
+.album::before,
+.album::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: 25vw;
+  height: 31vw;
+  background: url("/images/invitation-templates/rambagh-palace/scroll-art.webp") right bottom/100%
+    auto no-repeat;
+  mask-image:
+    linear-gradient(90deg, transparent, black 44%),
+    linear-gradient(0deg, black 44%, transparent 96%);
+  mask-composite: intersect;
+  filter: invert(1) grayscale(1) sepia(1);
+  mix-blend-mode: screen;
+  opacity: 0.38;
+}
+.album::before {
+  left: 0;
+  top: 0;
+  transform: rotate(180deg);
+}
+.album::after {
+  right: 0;
+  bottom: 0;
+}
+.content {
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  grid-template-rows: auto 1fr;
+  gap: 25px 8vw;
+  max-width: 1150px;
+  align-items: center;
+}
+.album h2 {
+  grid-column: 2;
+  align-self: end;
+  font-size: clamp(50px, 5.3vw, 88px);
+  letter-spacing: -0.055em;
+}
+.album em {
+  display: block;
+  color: var(--detail);
+}
+.book {
+  display: grid;
+  grid-row: 1/3;
+  grid-column: 1;
+  position: relative;
+  isolation: isolate;
+  touch-action: pan-y pinch-zoom;
+  filter: drop-shadow(0 16px 20px #00151655);
+}
+.print {
+  grid-area: 1/1;
+  pointer-events: none;
+  padding: 4.4% 4.4% 0;
+  transform: rotate(-4deg);
+  background: #fffcf2;
+  border: 1px solid #bb9e7240;
+  color: var(--collection-ink);
+  box-shadow:
+    0 2px 6px #20180845,
+    0 1px #c5b696;
+  transition:
+    transform 0.65s cubic-bezier(0.23, 0.77, 0.28, 1),
+    background 0.5s;
+}
+.photo {
+  aspect-ratio: 1/1.08;
+  position: relative;
+  overflow: hidden;
+}
+.caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: clamp(28px, 3.2vw, 50px);
+  padding: 5.5% 1%;
+  font-style: italic;
+  letter-spacing: -0.055em;
+}
+.caption svg {
+  width: 11%;
+  color: var(--accent-text);
+}
+.print:not([data-depth="0"]) .caption {
+  visibility: hidden;
+  transition: visibility 0s 0.56s;
+}
+.choices {
+  display: grid;
+  align-self: start;
+}
+.choices button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  gap: 13px;
+  font-size: clamp(21px, 1.95vw, 30px);
+  letter-spacing: -0.038em;
+  padding: clamp(8px, 1.25vh, 18px) 5px;
+  border-bottom: 1px solid #fbf6e932;
+  transition:
+    padding 0.35s,
+    color 0.3s;
+}
+.choices button:first-child {
+  border-top: 1px solid #fbf6e932;
+}
+.choices span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #fbf6e975;
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.choices svg {
+  width: 85%;
+  height: auto;
+}
+.choices button[aria-pressed="true"] {
+  font-style: italic;
+  color: var(--detail);
+  padding-left: 19px;
+}
+.choices button[aria-pressed="true"] span {
+  background: var(--detail);
+  color: var(--inverse);
+  border-color: var(--detail);
+}
+@media (hover: hover) {
+  .choices button:hover {
+    color: var(--detail);
+    padding-left: 19px;
+  }
+}
+@media (max-width: 980px) {
+  .content {
+    gap: 20px 6vw;
+  }
+}
+@media (max-width: 740px) {
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(22px, 3.4svh, 36px);
+  }
+  .album h2 {
+    align-self: center;
+    text-align: center;
+    font-size: clamp(35px, 9.8vw, 52px);
+  }
+  .book {
+    width: min(59vw, 29svh);
+    margin-block: 10px 5px;
+  }
+  .photo {
+    aspect-ratio: 1/0.9;
+  }
+  .caption {
+    font-size: clamp(20px, 5.5vw, 32px);
+  }
+  .choices {
+    width: 100%;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: clamp(8px, 4vw, 15px);
+  }
+  .choices button,
+  .choices button[aria-pressed="true"],
+  .choices button:hover {
+    padding: 13px 2px;
+    min-height: 44px;
+    gap: 4px;
+    text-align: left;
+    font-size: clamp(14px, 4.4vw, 23px);
+  }
+  .choices button:nth-child(2) {
+    border-top: 1px solid #fbf6e932;
+  }
+  .choices span {
+    width: 16px;
+    height: 16px;
+  }
+}
+/* Change stacking order when the incoming print turns edge-on. */
+.print[data-depth="1"] {
+  transform: translate(2%, 1%) rotate(2deg);
+  background: #f0e9d9;
+}
+.print[data-depth="2"] {
+  transform: translate(-2%, 2%) rotate(-6deg);
+  background: #ebe1ca;
+}
+.print[data-depth="3"] {
+  transform: translate(3%, -1%) rotate(6deg);
+  background: #fff9e8;
+}
+.print[data-depth="4"] {
+  transform: translate(-4%, 0) rotate(-8deg);
+  background: #d9cfbb;
+}
+.print[data-depth="5"] {
+  transform: translate(3%, 2%) rotate(9deg);
+  background: #e4dbc8;
+}
+.print[data-depth="6"] {
+  transform: translate(-3%, 3%) rotate(-1deg);
+  background: #fff8ec;
+}
+.print[data-depth="7"] {
+  transform: translate(2%, 2%) rotate(12deg);
+  background: #d8cbaa;
+}
+
+.book[data-shuffled] .print[data-depth="0"] {
+  animation: draw 0.78s both;
+  transition: none;
+}
+.book[data-shuffled] .print[data-depth="1"] {
+  animation: tuck 0.78s both;
+  transition: none;
+}
+@keyframes draw {
+  0% {
+    transform: translateX(2%) rotate(3deg) scale(0.96);
+    z-index: 0;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  30% {
+    transform: translateX(26%) rotate(5deg) rotateY(39deg);
+    z-index: 0;
+    animation-timing-function: ease-in;
+  }
+  44% {
+    transform: translateX(59%) rotate(2deg) rotateY(90deg);
+    z-index: 0;
+  }
+  45% {
+    transform: translateX(59%) rotate(2deg) rotateY(90deg);
+    z-index: 9;
+    box-shadow: -16px 9px 24px #0005;
+    animation-timing-function: cubic-bezier(0.16, 0.62, 0.28, 1);
+  }
+  87% {
+    transform: translateX(-1.4%) rotate(-5deg) rotateY(0);
+    z-index: 9;
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: rotate(-4deg);
+    z-index: 9;
+  }
+}
+@keyframes tuck {
+  0% {
+    transform: rotate(-4deg);
+  }
+  38% {
+    transform: translate(-8%, 1%) rotate(-7deg) scale(0.97);
+  }
+  100% {
+    transform: translate(2%, 1%) rotate(2deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .book[data-shuffled] .print[data-depth],
+  .print,
+  .print:not([data-depth="0"]) .caption,
+  .choices button {
+    animation: none;
+    transition: none;
+  }
+}

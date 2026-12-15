@@ -2,6 +2,7 @@
 
 import { useEffect, type RefObject } from "react";
 
+import { sections } from "../../content";
 import type { ArrivalPhase } from "./types";
 
 /** [start, end] of each animated value, as a fraction of the total scroll distance. */
@@ -65,6 +66,9 @@ export function useArrivalProgress(
     const stage = stageRef.current;
     if (!wrapper || !stage) return;
 
+    const fan = hasGate ? document.getElementById(sections.invitations) : null;
+    const panel = fan?.querySelector<HTMLElement>("[data-fan-stage]");
+    const cards = panel?.querySelector<HTMLElement>("[data-fan-cards]");
     const tracks = Object.entries(hasGate ? gateTimeline : baseTimeline);
     const openedAt = hasGate ? 0.37 : 0.24;
     const staticLayout = window.matchMedia(STATIC_QUERY);
@@ -72,6 +76,8 @@ export function useArrivalProgress(
     let frame = 0;
     let needsMeasure = true;
     let distance = 0;
+    let fanDistance = 0;
+    let lastFan: number | undefined;
     let stickyTop = 0;
     let last: number | undefined;
 
@@ -81,14 +87,32 @@ export function useArrivalProgress(
 
     const measure = () => {
       wrapper.setAttribute("data-motion", "");
-      distance = Math.max(0, wrapper.offsetHeight - stage.offsetHeight);
+      if (fan) {
+        wrapper.dataset.fan ??= "waiting";
+        fan.dataset.fan ??= "waiting";
+      }
+      fanDistance = fan ? stage.offsetHeight : 0;
+      distance = Math.max(0, wrapper.offsetHeight - stage.offsetHeight - fanDistance);
       const top = getComputedStyle(stage).top;
       const value = Number.parseFloat(top) || 0;
       stickyTop = top.endsWith("%") ? (value * document.documentElement.clientHeight) / 100 : value;
       needsMeasure = false;
     };
 
+    const resetFan = () => {
+      if (!fan) return;
+      stage.inert = false;
+      if (panel) panel.inert = false;
+      if (cards) cards.inert = false;
+      fan.style.removeProperty("--actions-visibility");
+      delete wrapper.dataset.fan;
+      wrapper.style.removeProperty("--courtyard-copy");
+      delete fan.dataset.fan;
+      lastFan = undefined;
+    };
+
     const showStatic = () => {
+      resetFan();
       wrapper.removeAttribute("data-motion");
       wrapper.removeAttribute("data-ready");
       setPhase("arrived");
@@ -114,12 +138,40 @@ export function useArrivalProgress(
       last = progress;
     };
 
+    // A · Fan uses a single reversible timeline. Each pair rises before it
+    // spreads, so the first visible frame is a stack over the courtyard.
+    const drawFan = (p: number) => {
+      if (!fan || lastFan === p) return;
+      lastFan = p;
+      const write = (name: string, value: number) => fan.style.setProperty(name, value.toFixed(5));
+      wrapper.style.setProperty("--courtyard-copy", (1 - ease(p, 0, 0.29)).toFixed(5));
+      wrapper.dataset.fan = p >= 0.29 ? "covered" : "waiting";
+      stage.inert = p >= 0.29;
+      // Keep the format tabs available while the cards are still spreading.
+      const headline = ease(p, 0.29, 0.59);
+      if (panel) panel.inert = headline === 0;
+      if (cards) cards.inert = p < 0.85;
+      fan.style.setProperty("--actions-visibility", p > 0.68 ? "visible" : "hidden");
+      fan.dataset.fan = p < 0.9 ? "opening" : "open";
+      write("--backdrop", ease(p, 0, 0.58));
+      write("--headline", headline);
+      write("--actions", ease(p, 0.68, 0.98));
+      for (let pair = 0; pair <= 2; pair++) {
+        const rise = 0.12 + pair * 0.03;
+        const spread = 0.23 + pair * 0.06;
+        write("--rise-" + pair, ease(p, rise, rise + 0.38));
+        write("--spread-" + pair, ease(p, spread, spread + 0.55));
+      }
+    };
+
     const update = () => {
       frame = 0;
       if (staticLayout.matches) return showStatic();
       if (needsMeasure) measure();
       if (!distance) return showStatic();
-      draw(clamp((stickyTop - wrapper.getBoundingClientRect().top) / distance));
+      const scroll = stickyTop - wrapper.getBoundingClientRect().top;
+      draw(clamp(scroll / distance));
+      if (fanDistance) drawFan(clamp((scroll - distance) / fanDistance));
     };
 
     const schedule = () => {
@@ -147,6 +199,7 @@ export function useArrivalProgress(
     update();
 
     return () => {
+      resetFan();
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", invalidate);
@@ -160,6 +213,7 @@ export function useArrivalProgress(
 /** Smoothly scrolls to the end of the scene (used by the "Scroll to open the gate" button). */
 export function scrollToSceneEnd(wrapper: HTMLElement, stage: HTMLElement) {
   const start = wrapper.getBoundingClientRect().top + window.scrollY;
-  const travel = wrapper.offsetHeight - stage.offsetHeight;
+  const travel =
+    wrapper.offsetHeight - stage.offsetHeight * (wrapper.hasAttribute("data-fan") ? 2 : 1);
   window.scrollTo({ top: Math.round(start + travel * 0.97), behavior: "smooth" });
 }

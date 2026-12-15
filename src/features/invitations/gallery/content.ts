@@ -1,3 +1,4 @@
+import { scenes } from "../scenes/content";
 import { bloomDesign } from "../bloom/content";
 import { rambaghDesign } from "../rambagh/content";
 import { rosewaterDesign } from "../rosewater/content";
@@ -9,7 +10,10 @@ const designs = [
   bloomDesign,
   rosewaterDesign,
   sheeshMahalDesign,
+  ...scenes.filter(({ entry }) => entry),
+  ...scenes.filter(({ art }) => art),
   shubhVivahDesign,
+  ...scenes.filter(({ art, entry }) => !art && !entry),
 ] as const;
 
 const presentation = {
@@ -47,14 +51,19 @@ export type InvitationTemplate = Pick<
   previewHoldMs?: number;
 };
 
-export const invitationTemplates: readonly InvitationTemplate[] = designs.map(
-  ({ id, title, guest, editor }) => ({
+export const invitationTemplates: readonly InvitationTemplate[] = designs.map((design) => {
+  const { id, title, guest, editor } = design;
+  const { style, description, previewHoldMs } =
+    "sample" in design ? design : { previewHoldMs: undefined, ...presentation[design.id] };
+  return {
     id,
     title,
     guest,
     editor,
-    ...presentation[id],
+    style,
+    description,
+    previewHoldMs,
     poster: `/images/invitation-previews/${id}.webp`,
     video: `/videos/invitation-previews/${id}.mp4${id === shubhVivahDesign.id ? "?v=centered-entrance" : ""}`,
-  }),
-);
+  };
+});

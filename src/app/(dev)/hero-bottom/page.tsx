@@ -13,21 +13,24 @@ const iterations = [
     number: "01",
     variant: "ribbon",
     title: "The celebration ribbon",
-    description: "A quiet Mehendi → Wedding → Reception line makes the empty floor feel intentional.",
+    description:
+      "A quiet Mehendi → Wedding → Reception line makes the empty floor feel intentional.",
     tag: "Recommended",
   },
   {
     number: "02",
     variant: "journey",
     title: "One link, three steps",
-    description: "A compact product story: create the invitation, collect family replies, plan each function.",
+    description:
+      "A compact product story: create the invitation, collect family replies, plan each function.",
     tag: "Clear product value",
   },
   {
     number: "03",
     variant: "invitation",
     title: "A glimpse of an invite",
-    description: "A small invitation card gives the hero a tangible product moment and points toward the gallery.",
+    description:
+      "A small invitation card gives the hero a tangible product moment and points toward the gallery.",
     tag: "Most visual",
   },
 ] as const;
@@ -45,15 +48,21 @@ function HeroPreview({ variant }: { variant: (typeof iterations)[number]["varian
       <div className={styles.shade} />
       <div className={styles.nav}>
         <div className={styles.brand}>
-          <span className={styles.mark} aria-hidden="true">A</span>
+          <span className={styles.mark} aria-hidden="true">
+            A
+          </span>
           <span>Apnaite</span>
         </div>
-        <span className={styles.navLinks}>How it works <i /> Invitations</span>
+        <span className={styles.navLinks}>
+          How it works <i /> Invitations
+        </span>
         <span className={styles.plan}>Plan an event</span>
       </div>
       <div className={styles.copy}>
         <p className={styles.kicker}>Invitations &amp; event planning</p>
-        <h2>Bring everyone <em>together.</em></h2>
+        <h2>
+          Bring everyone <em>together.</em>
+        </h2>
         <p className={styles.description}>
           Design your invitation, send it to your people, and plan every function in one place.
         </p>
@@ -63,28 +72,48 @@ function HeroPreview({ variant }: { variant: (typeof iterations)[number]["varian
         <div className={styles.ribbonContent}>
           <p className={styles.bottomEyebrow}>THE WEDDING WEEKEND</p>
           <div className={styles.events}>
-            <span>Mehendi</span><i /><span>Wedding</span><i /><span>Reception</span>
+            <span>Mehendi</span>
+            <i />
+            <span>Wedding</span>
+            <i />
+            <span>Reception</span>
           </div>
         </div>
       ) : null}
 
       {variant === "journey" ? (
         <div className={styles.journeyContent}>
-          <div><span>01</span><b>Create</b><small>Your invitation</small></div>
+          <div>
+            <span>01</span>
+            <b>Create</b>
+            <small>Your invitation</small>
+          </div>
           <i aria-hidden="true">→</i>
-          <div><span>02</span><b>Share</b><small>With your family</small></div>
+          <div>
+            <span>02</span>
+            <b>Share</b>
+            <small>With your family</small>
+          </div>
           <i aria-hidden="true">→</i>
-          <div><span>03</span><b>Plan</b><small>Every function</small></div>
+          <div>
+            <span>03</span>
+            <b>Plan</b>
+            <small>Every function</small>
+          </div>
         </div>
       ) : null}
 
       {variant === "invitation" ? (
         <div className={styles.invitationContent}>
           <span className={styles.inviteLabel}>A SAMPLE INVITATION</span>
-          <p className={styles.inviteNames}>Ananya <i>&amp;</i> Rohan</p>
+          <p className={styles.inviteNames}>
+            Ananya <i>&amp;</i> Rohan
+          </p>
           <span className={styles.inviteDetails}>WEDDING WEEKEND · JAIPUR</span>
           <span className={styles.inviteRule} />
-          <span className={styles.inviteLink}>Explore invitation styles <b aria-hidden="true">↗</b></span>
+          <span className={styles.inviteLink}>
+            Explore invitation styles <b aria-hidden="true">↗</b>
+          </span>
         </div>
       ) : null}
     </div>

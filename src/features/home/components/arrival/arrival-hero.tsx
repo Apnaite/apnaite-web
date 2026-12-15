@@ -47,7 +47,16 @@ export function ArrivalHero({ scene, header }: ArrivalHeroProps) {
     const stage = stageRef.current;
     if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     if (!wrapper || !stage || !wrapper.hasAttribute("data-ready")) return;
-    if (wrapper.dataset.phase === "arrived") return;
+    if (wrapper.dataset.phase === "arrived") {
+      const gallery = document.getElementById(sections.invitations);
+      if (!gallery || event.currentTarget.hash !== "#" + gallery.id) return;
+      event.preventDefault();
+      if (window.location.hash !== event.currentTarget.hash)
+        window.history.pushState(null, "", event.currentTarget.hash);
+      gallery.focus({ preventScroll: true });
+      gallery.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
     event.preventDefault();
     scrollToSceneEnd(wrapper, stage);
   };
