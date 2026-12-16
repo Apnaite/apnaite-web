@@ -53,7 +53,9 @@ export function InvitationShowcase() {
               className="max-sm:text-[clamp(2.125rem,10vw,2.75rem)]"
             >
               {invitationShowcase.heading.lead}{" "}
-              <Highlight className={styles.highlight}>{invitationShowcase.heading.highlight}</Highlight>
+              <Highlight className={styles.highlight}>
+                {invitationShowcase.heading.highlight}
+              </Highlight>
             </Heading>
             <div
               role="group"

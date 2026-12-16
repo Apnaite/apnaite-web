@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Logo } from "@/components/brand/logo";
+import { signInEnabled } from "@/config/features";
 import { mainNav } from "@/config/navigation";
 import { AccountAction } from "@/features/auth/account-action";
 import { cn } from "@/lib/utils";
@@ -20,7 +21,7 @@ type SiteHeaderProps = {
   variant?: "solid" | "overlay";
   /** Main call to action on the right. None by default. */
   action?: ReactNode;
-  /** Show the "Sign in" link next to the action. */
+  /** Show the "Sign in" link next to the action (only when sign-in is switched on). */
   showSignIn?: boolean;
   className?: string;
 };
@@ -32,7 +33,7 @@ export function SiteHeader({
   showSignIn = true,
   className,
 }: SiteHeaderProps) {
-  const account = showSignIn ? <AccountAction className={navLinkClasses} /> : null;
+  const account = showSignIn && signInEnabled ? <AccountAction className={navLinkClasses} /> : null;
 
   if (variant === "overlay") {
     return (

@@ -1,9 +1,11 @@
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
+import { redirect } from "next/navigation";
 
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui";
+import { signInEnabled } from "@/config/features";
 import { routes } from "@/config/routes";
 import { LoginForm } from "@/features/auth/login-form";
 import styles from "@/features/auth/login.module.css";
@@ -18,6 +20,7 @@ export const metadata: Metadata = {
 type Props = { searchParams: Promise<{ returnTo?: string | string[] }> };
 
 export default async function LoginPage({ searchParams }: Props) {
+  if (!signInEnabled) redirect(routes.home);
   const { returnTo } = await searchParams;
 
   return (
