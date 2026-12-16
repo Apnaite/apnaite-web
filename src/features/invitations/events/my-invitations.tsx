@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { Badge, Button, Heading, Text } from "@/components/ui";
 import { routes } from "@/config/routes";
 import { useAuth } from "@/features/auth/auth-provider";
+import { signInEnabled } from "@/config/features";
 import { signInHref } from "@/features/auth/return-to";
 
 import { InvitationApiError, myInvitations } from "./api";
@@ -163,6 +164,20 @@ export function MyInvitations() {
       <p role="status" className="text-muted-foreground">
         Loading your invitations…
       </p>
+    );
+  }
+
+  if (status !== "signed-in" && !signInEnabled) {
+    return (
+      <Panel title="Open your invitation with its edit link">
+        <Text>
+          Use the private edit link you saved when you created the invitation. Accounts are coming
+          soon.
+        </Text>
+        <Button href={routes.invitations} shape="pill">
+          Browse designs
+        </Button>
+      </Panel>
     );
   }
 

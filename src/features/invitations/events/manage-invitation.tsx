@@ -6,6 +6,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Button, Heading, Text } from "@/components/ui";
 import { routes } from "@/config/routes";
 import { useAuth } from "@/features/auth/auth-provider";
+import { signInEnabled } from "@/config/features";
 import { signInHref } from "@/features/auth/return-to";
 
 import { BloomEditor } from "../bloom/editor";
@@ -131,15 +132,17 @@ export function ManageInvitation({ eventId }: { eventId: string }) {
       <Message title="This edit link is incomplete">
         <Text className="text-muted-foreground">
           Copy the whole edit link you saved when you created the invitation, including the part
-          after #key=. If you made it while signed in, sign in to open it.
+          after #key=.{signInEnabled && " If you made it while signed in, sign in to open it."}
         </Text>
-        <Button
-          href={signInHref(routes.manageInvitation(eventId))}
-          variant="outline"
-          className="justify-self-center"
-        >
-          Sign in
-        </Button>
+        {signInEnabled && (
+          <Button
+            href={signInHref(routes.manageInvitation(eventId))}
+            variant="outline"
+            className="justify-self-center"
+          >
+            Sign in
+          </Button>
+        )}
       </Message>
     );
   }
