@@ -1,4 +1,4 @@
-import { scenes, findScene } from "@/features/invitations/scenes/content";
+import { findScene } from "@/features/invitations/scenes/content";
 import { SceneInvitation } from "@/features/invitations/scenes/invitation";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -16,7 +16,7 @@ import { RambaghInvitation } from "@/features/invitations/rambagh/invitation";
 import { RosewaterInvitation } from "@/features/invitations/rosewater/invitation";
 import { SheeshMahalInvitation } from "@/features/invitations/sheesh-mahal/invitation";
 import { ShubhVivahInvitation } from "@/features/invitations/shubh-vivah/invitation";
-import { cardDesigns, findCardDesign } from "@/features/invitations/two-page/content";
+import { findCardDesign } from "@/features/invitations/two-page/content";
 import { CardInvitation } from "@/features/invitations/two-page/invitation";
 
 /**
@@ -33,9 +33,9 @@ const animatedPages: Record<string, ComponentType<{ saved?: BloomInvitation }>> 
   "shubh-vivah": ShubhVivahInvitation,
 };
 
-export function generateStaticParams() {
-  return [...cardDesigns, ...scenes].map(({ id }) => ({ design: id }));
-}
+// No generateStaticParams: this route also serves saved invitations, which must render on every
+// visit (guests see the host's latest edits). In a pre-built route that per-visit render fails in
+// production with DYNAMIC_SERVER_USAGE, so the samples render per visit too.
 
 async function savedInvitation(token: string) {
   if (!isLinkToken(token)) notFound();
