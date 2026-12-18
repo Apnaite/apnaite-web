@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 import { Section } from "@/components/layout";
 import { Heading, Highlight } from "@/components/ui";
 import { routes } from "@/config/routes";
 import { invitationTemplates } from "@/features/invitations/gallery/content";
 import { TemplateGrid } from "@/features/invitations/gallery/template-grid";
-import { cardDesigns } from "@/features/invitations/two-page/content";
 
 import { invitationShowcase, sections } from "../../content";
 
@@ -17,14 +16,7 @@ const featured = invitationShowcase.featured.flatMap((id) =>
   invitationTemplates.filter((design) => design.id === id),
 );
 
-const formats = [
-  { id: "animated", templates: featured },
-  { id: "paper", templates: cardDesigns },
-] as const;
-
 export function InvitationShowcase() {
-  const [format, setFormat] = useState<(typeof formats)[number]>(formats[0]);
-
   useEffect(() => {
     if (window.location.hash !== `#${sections.invitations}`) return;
 
@@ -57,30 +49,35 @@ export function InvitationShowcase() {
                 {invitationShowcase.heading.highlight}
               </Highlight>
             </Heading>
-            <div
-              role="group"
-              aria-label="Invitation format"
-              className="mt-[clamp(0.875rem,2.2svh,1.5rem)] inline-flex rounded-full border border-border bg-surface p-1 text-sm font-bold"
+            <nav
+              aria-label="Browse invitation designs"
+              className="mt-[clamp(0.875rem,2.2svh,1.5rem)] flex flex-wrap items-center justify-center gap-3"
             >
-              {formats.map((choice) => (
-                <button
-                  key={choice.id}
-                  type="button"
-                  aria-pressed={choice.id === format.id}
-                  onClick={() => setFormat(choice)}
-                  className="min-h-10 cursor-pointer rounded-full px-4 text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-inverse aria-pressed:text-inverse-foreground motion-reduce:transition-none sm:px-6"
-                >
-                  {invitationShowcase.formats[choice.id]}
-                </button>
-              ))}
-            </div>
+              <a
+                href={`${routes.allInvitations}?format=animated`}
+                className="shadow-soft inline-flex min-h-11 items-center rounded-full border border-border-strong bg-inverse px-6 text-sm font-bold text-inverse-foreground transition-transform hover:-translate-y-0.5"
+              >
+                {invitationShowcase.formats.animated}
+              </a>
+              <a
+                href={`${routes.allInvitations}?format=paper`}
+                className="hover:bg-muted inline-flex min-h-11 items-center rounded-full border border-border bg-surface px-6 text-sm font-bold text-foreground transition-colors"
+              >
+                {invitationShowcase.formats.paper}
+              </a>
+              <a
+                href={routes.allInvitations}
+                className="inline-flex min-h-11 items-center px-3 text-sm font-bold text-accent-text underline decoration-accent/50 underline-offset-4 transition-colors hover:text-foreground"
+              >
+                {invitationShowcase.seeAll}
+              </a>
+            </nav>
           </header>
           <div className="h-full" data-fan-cards>
             <TemplateGrid
-              key={format.id}
-              templates={format.templates}
+              templates={featured}
               collection={{
-                href: `${routes.allInvitations}?format=${format.id}`,
+                href: `${routes.allInvitations}?format=animated`,
                 label: invitationShowcase.seeAll,
               }}
             />

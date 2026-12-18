@@ -8,7 +8,8 @@ type Palette = {
   foil: string;
   firstEvent: { time: string; description: string; outfit: string };
 };
-export type EntrancePlace = "temple" | "haveli" | "jasmine" | "lake" | "train" | "pine" | "fort";
+export type EntrancePlace =
+  "ayodhya" | "temple" | "haveli" | "jasmine" | "lake" | "train" | "pine" | "fort";
 type EntranceArt = Palette & { place: EntrancePlace };
 type Artwork = Palette & {
   motion:
@@ -232,6 +233,29 @@ export const scenes = [
         time: "13:00",
         description: "Join our families on the terrace for a Rajasthani thali and live folk music.",
         outfit: "Jewel tones",
+      },
+    },
+  ),
+  scene(
+    "ram-mandir",
+    "Ram Mandir",
+    "Ayodhya",
+    "Ascend the temple steps as golden doors open for a darshan of Ram Lalla.",
+    ["Maithili", "Raghav"],
+    "Sarayu Bagh",
+    "Ayodhya, Uttar Pradesh",
+    "2027-11-21",
+    "Ganesh puja",
+    {
+      place: "ayodhya",
+      ink: "#52270e",
+      paper: "#fff6e3",
+      gold: "#91460d",
+      foil: "#c58529",
+      firstEvent: {
+        time: "09:00",
+        description: "Join our families for morning prayers, followed by prasad in the courtyard.",
+        outfit: "Traditional Indian attire",
       },
     },
   ),
@@ -573,6 +597,7 @@ export const scenes = [
 export type Scene = (typeof scenes)[number];
 export const findScene = (id: string) => scenes.find((scene) => scene.id === id);
 const entryHints: Record<EntrancePlace, string> = {
+  ayodhya: "enter Ram Mandir",
   temple: "step through the doors",
   haveli: "step through the doors",
   jasmine: "part the jasmine curtain",

@@ -167,7 +167,7 @@ export function ArrivalHero({ scene, header }: ArrivalHeroProps) {
           )}
         </div>
 
-        <a
+        {scene.id !== "wedding-house" && <a
           href={`#${nextSection}`}
           onClick={onTriggerClick}
           className={cn(
@@ -182,7 +182,7 @@ export function ArrivalHero({ scene, header }: ArrivalHeroProps) {
             <span className={styles.promptTravel}>{scene.prompts.travel}</span>
           ) : null}
           <span className={styles.promptEnd}>{scene.prompts.end}</span>
-        </a>
+        </a>}
       </div>
     </section>
   );

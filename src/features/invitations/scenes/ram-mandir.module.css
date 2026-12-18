@@ -1,0 +1,205 @@
+.journey {
+  --darshan: url("/images/invitation-templates/scenes/ram-mandir-darshan.webp");
+  --approach-scale: 5;
+  --pass-scale: 8.5;
+  --rest-x: -24cqw;
+  --rest-y: 0cqh;
+  --height: 100cqh;
+  --entry: 62.9%;
+  --jamb: 46.18%;
+  --lintel: 55.5%;
+  --sill: 70.6%;
+  --offset: calc(max(62.9cqh, 35.4cqw) - 50cqh);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #351405;
+}
+
+.sanctum,
+.shrine {
+  position: absolute;
+  inset: 0;
+}
+
+/* The facade and both leaves move as one piece. Behind this single opening
+   sits the shrine, already in position when the doors swing away. */
+.exterior {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% calc(-1 * var(--entry));
+  width: max(100cqw, 177.69cqh);
+  aspect-ratio: 1672 / 941;
+  transform-origin: 50% var(--entry);
+  animation:
+    enter 3.95s both,
+    passGate 0.62s 3.32s ease-in-out both;
+}
+@keyframes enter {
+  0% {
+    transform: translateY(var(--offset)) scale(1);
+    animation-timing-function: cubic-bezier(0.47, 0.03, 0.35, 1);
+  }
+  62% {
+    transform: translateY(0) scale(var(--approach-scale));
+    animation-timing-function: cubic-bezier(0.37, 0, 0.36, 1);
+  }
+  100% {
+    transform: translateY(0) scale(var(--pass-scale));
+  }
+}
+@keyframes passGate {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.exterior::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--facade, var(--art)) center / cover;
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 0,
+    var(--jamb) var(--lintel),
+    calc(100% - var(--jamb)) var(--lintel),
+    calc(100% - var(--jamb)) var(--sill),
+    var(--jamb) var(--sill),
+    var(--jamb) var(--lintel)
+  );
+}
+.doors {
+  position: absolute;
+  inset: var(--lintel) var(--jamb) calc(100% - var(--sill));
+  perspective: 26cqh;
+}
+.doors i {
+  position: absolute;
+  inset: 0 50% 0 0;
+  background: url("/images/invitation-templates/scenes/ram-mandir-doors.webp") left / 200% 100%
+    no-repeat;
+  transform-origin: left;
+  backface-visibility: hidden;
+  --angle: 99deg;
+  animation: open 1.55s 2.02s cubic-bezier(0.45, 0.02, 0.24, 1) both;
+}
+.doors i + i {
+  inset: 0 0 0 50%;
+  background-position: right;
+  transform-origin: right;
+  --angle: -99deg;
+}
+@keyframes open {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(var(--angle));
+  }
+}
+
+.sanctum {
+  background: radial-gradient(ellipse at 45% 25%, #bb702d, #562007 63%, #290d03);
+}
+.shrine {
+  transform: translate(var(--rest-x), var(--rest-y));
+  animation: settle 1.4s 4.95s cubic-bezier(0.5, 0.02, 0.17, 1) both;
+}
+.murti {
+  position: absolute;
+  height: var(--height);
+  aspect-ratio: 1672 / 941;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  background: var(--darshan) center / cover;
+  mask-image: linear-gradient(to right, transparent, black 9% 91%, transparent);
+  animation: approach 1.98s 2.02s cubic-bezier(0.37, 0, 0.16, 1) both;
+}
+.murti::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 18% 24%, #ffe48f85, transparent 9%),
+    radial-gradient(circle at 82% 24%, #ffe48f85, transparent 9%);
+  mix-blend-mode: screen;
+  animation: shimmer 2.1s ease-in-out infinite alternate;
+}
+@keyframes shimmer {
+  from {
+    opacity: 0.38;
+  }
+}
+@keyframes approach {
+  from {
+    transform: scale(0.84);
+  }
+  66% {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.028);
+  }
+}
+@keyframes settle {
+  from {
+    transform: translate(0, 0);
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .journey {
+    --darshan: url("/images/invitation-templates/scenes/ram-mandir-darshan-mobile.webp");
+    --entry: 52%;
+    --approach-scale: 7.3;
+    --pass-scale: 11.5;
+    --jamb: 44.65%;
+    --lintel: 47.97%;
+    --sill: 56.2%;
+    --offset: max(2cqh, calc(43cqw - 22cqh));
+    --rest-x: 0cqw;
+    --rest-y: -11cqh;
+    --height: clamp(100cqh, 177.69cqw, 128cqh);
+  }
+  .exterior {
+    width: max(100cqw, 56.29cqh);
+    aspect-ratio: 941 / 1672;
+  }
+  .exterior::before {
+    --facade: var(--hall-phone);
+  }
+  .murti {
+    aspect-ratio: 941 / 1672;
+    mask-image: linear-gradient(black 83%, transparent);
+  }
+  .murti::after {
+    background:
+      radial-gradient(circle at 7% 33%, #ffefa0b0, transparent 9%),
+      radial-gradient(circle at 93% 33%, #ffefa0b0, transparent 9%);
+  }
+}
+@media (min-aspect-ratio: 7/10) and (max-aspect-ratio: 1/1) {
+  .murti {
+    mask-image:
+      linear-gradient(to right, transparent, black 15% 85%, transparent),
+      linear-gradient(black 83%, transparent);
+    mask-composite: intersect;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exterior {
+    display: none;
+  }
+  .murti::after {
+    animation: none;
+  }
+}

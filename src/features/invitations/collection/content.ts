@@ -25,7 +25,14 @@ const settings: { id: string; title: string; designs: string[] }[] = [
   {
     id: "tradition",
     title: "Temples & tradition",
-    designs: ["kesar-baraat", "devalaya-temple", "malabar-gold", "shubh-vivah", "champaa-temple"],
+    designs: [
+      "ram-mandir",
+      "kesar-baraat",
+      "devalaya-temple",
+      "malabar-gold",
+      "shubh-vivah",
+      "champaa-temple",
+    ],
   },
   {
     id: "night",

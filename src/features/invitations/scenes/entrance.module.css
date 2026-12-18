@@ -560,3 +560,88 @@
   h1[data-long] {
   font-size: min(8cqw, 8.5cqh);
 }
+
+/* The Ayodhya portrait stays visible beside the invitation after darshan. */
+[data-entry="ayodhya"] .stage {
+  --tone: #3c180a;
+  --highlight: #ffdd97;
+  --cream: #fff7e0;
+}
+[data-entry="ayodhya"] .light {
+  background: linear-gradient(90deg, transparent 24%, #3810005e 47%, #2d0c00da 82%, #301100de);
+  animation-delay: 4.95s;
+}
+[data-entry="ayodhya"] .inscription {
+  left: 50%;
+  padding: max(3.6rem, 7cqh) 3cqw 4cqh;
+  font-family: AtelierBook, var(--font-serif);
+  font-size: clamp(1.18rem, 3.05cqh, 2rem);
+}
+[data-entry="ayodhya"] .inscription > * {
+  animation-delay: var(--delay, 5.2s);
+}
+.blessing {
+  margin-top: auto;
+  color: var(--highlight);
+  font: 400 clamp(1.12rem, 3.2cqh, 2.6rem)/1.4 serif;
+}
+[data-entry="ayodhya"] .intro {
+  --delay: 5.37s;
+  margin-top: 3.8cqh;
+}
+[data-entry="ayodhya"] .inscription h1 {
+  --delay: 5.53s;
+  flex-direction: column;
+  align-items: center;
+  font-size: min(9cqw, 13cqh);
+  line-height: .94;
+  margin: 2cqh auto 3.2cqh;
+}
+[data-entry="ayodhya"] .inscription h1[data-long] {
+  font-size: min(5cqw, 8.5cqh);
+}
+[data-entry="ayodhya"] .inscription h1 em {
+  font: 400 .62em/.82 AtelierScript, var(--font-serif);
+}
+[data-entry="ayodhya"] .date { --delay: 5.74s; }
+[data-entry="ayodhya"] .venue { --delay: 5.86s; margin-top: .12em; }
+[data-entry="ayodhya"] .actions { --delay: 5.98s; margin-bottom: auto; }
+[data-entry="ayodhya"] .actions button:first-child {
+  background: linear-gradient(115deg, #ffe4a6, #fff4d7 48%, #f8cb7e);
+}
+[data-entry="ayodhya"] .air i {
+  top: -3%;
+  height: calc(var(--size) * 2);
+  border-radius: 96% 12%;
+  background: #ffb225;
+  box-shadow: 0 0 7px #ffd77399;
+  animation-name: petal;
+}
+[data-entry="ayodhya"] .air i:nth-child(3n) {
+  background: #ff8950;
+}
+@media (max-aspect-ratio: 1/1) {
+  [data-entry="ayodhya"] .light {
+    background: linear-gradient(transparent 35%, #40150030 48%, #381103c9 61%, #2c0c00eb);
+  }
+  [data-entry="ayodhya"] .inscription {
+    inset: 54% 0 0;
+    padding: 1.4cqh 4cqw max(2.8cqh, env(safe-area-inset-bottom));
+    font-size: clamp(1.04rem, 2.5cqh, 1.7rem);
+  }
+  .blessing { font-size: clamp(1rem, 2.45cqh, 1.75rem); }
+  [data-entry="ayodhya"] .intro {
+    margin-top: 1.35cqh;
+    font-size: clamp(.59rem, 1.3cqh, .93rem);
+    gap: .8em;
+  }
+  [data-entry="ayodhya"] .intro::before,
+  [data-entry="ayodhya"] .intro::after { width: 2.8em; }
+  [data-entry="ayodhya"] .inscription h1 {
+    flex-direction: row;
+    font-size: min(11.35cqw, 7.5cqh);
+    margin: 1.25cqh 0 1.8cqh;
+  }
+  [data-entry="ayodhya"] .inscription h1[data-long] { font-size: min(8.25cqw, 6cqh); }
+  [data-entry="ayodhya"] .actions { margin-top: 2.7cqh; }
+}

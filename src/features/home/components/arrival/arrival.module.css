@@ -87,6 +87,10 @@
   text-shadow: 0 4px 32px rgb(12 30 30 / 0.5);
 }
 
+.arrival[data-scene="wedding-house"] .copy h1 em {
+  display: block;
+}
+
 .copy p {
   max-width: 37ch;
   margin: 20px auto 0;

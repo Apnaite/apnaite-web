@@ -94,7 +94,7 @@ export function SceneInvitation({ scene, saved }: { scene: Scene; saved?: BloomI
       theme["--gate"] = "url(" + artRoot + "-gate.webp)";
       theme["--gate-phone"] = "url(" + artRoot + "-gate-mobile.webp)";
       theme["--pier"] = "url(" + artRoot + "-pillar.webp)";
-    } else {
+    } else if (scene.entry.place !== "ayodhya") {
       theme["--foreground"] = "url(" + artRoot + "-foreground.webp)";
     }
   }

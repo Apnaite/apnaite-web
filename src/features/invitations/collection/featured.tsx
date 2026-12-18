@@ -10,6 +10,7 @@ import styles from "./collection.module.css";
 const animatedSlides: Item[] = [
   "shikara-lake",
   "gulmohar-house",
+  "ram-mandir",
   "devalaya-temple",
   "mogra-tide",
   "fort-of-stars",
@@ -21,7 +22,7 @@ const animatedSlides: Item[] = [
 const paperSlides: Item[] = cardDesigns.map((design) => ({ kind: "paper", design }));
 const firstAnimated = Math.max(
   0,
-  animatedSlides.findIndex(({ design }) => design.id === "devalaya-temple"),
+  animatedSlides.findIndex(({ design }) => design.id === "ram-mandir"),
 );
 const interval = 3500;
 const artwork = (id: string) => "/images/invitation-templates/scenes/" + id;
@@ -144,6 +145,7 @@ export function Featured({
           aria-hidden="true"
           key={design.id}
           className={styles.scene}
+          data-design={design.id}
           data-active={i === index}
           data-moving={i === index || i === previous}
           onTransitionEnd={(event) => {

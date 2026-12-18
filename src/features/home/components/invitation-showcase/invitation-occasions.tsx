@@ -36,7 +36,7 @@ export function InvitationOccasions() {
     >
       <div className={styles.content}>
         <h2 id="invitation-occasions-title">
-          Choose your <em>occasion.</em>
+          {invitationOccasions.heading.lead} <em>{invitationOccasions.heading.highlight}</em>
         </h2>
         <div
           className={styles.book}
@@ -81,7 +81,7 @@ export function InvitationOccasions() {
                   />
                 </div>
                 <div className={styles.caption}>
-                  {label}
+                  {label} invitations
                   <svg viewBox="0 0 60 38" stroke="currentColor" strokeWidth="1.5" fill="none">
                     <path d="M30 33Q14 18 30 2Q46 18 30 33ZM27 32Q10 31 9 10Q18 12 23 19M33 32Q50 31 51 10Q42 12 37 19M12 23L2 20Q8 37 29 33M48 23L58 20Q52 37 31 33M30 32V15" />
                   </svg>

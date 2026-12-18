@@ -21,18 +21,15 @@ export const weddingHouseScene: ArrivalScene = {
     left: "/images/landing/gate-leaf-left.webp",
     right: "/images/landing/gate-leaf-right.webp",
   },
-  heading: { lead: "Bring everyone", highlight: "together." },
+  heading: { lead: "Create your invitation", highlight: "for every occasion." },
   description:
     "Design your invitation, send it to your people, and plan every function in one place.",
   arrival: {
-    title: "Invite your people.",
-    description: "Add your event details and share one link for the schedule and RSVPs.",
+    title: "Make it yours.",
+    description: "Add your names, wedding date, venue and functions. Preview what your guests will see.",
     createInvitation: "Create invitation",
   },
-  prompts: {
-    travel: "Continue to the courtyard",
-    end: "See sample invitations",
-  },
+  prompts: { end: "Explore invitation designs" },
 };
 
 /** Alternative scroll scene: from under the lights to the mandap. Swap it in on the homepage. */
@@ -59,12 +56,12 @@ export const underTheLightsScene: ArrivalScene = {
 
 export const howItWorks = {
   eyebrow: "How it works",
-  title: "From invite to",
-  highlight: "headcount.",
+  title: "From invitation to",
+  highlight: "RSVP",
   steps: [
     {
       art: "invite",
-      title: "Create your invitation",
+      title: "Personalize your invite",
       description: "Add names, venues and the schedule for each function.",
     },
     {
@@ -74,7 +71,7 @@ export const howItWorks = {
     },
     {
       art: "counts",
-      title: "See RSVPs by function",
+      title: "See who’s coming",
       description: "Families reply together. You get a headcount for each part of the celebration.",
     },
   ],
@@ -103,9 +100,9 @@ export const howItWorks = {
 /* -------------------------------------------------------- See it in action */
 
 export const sampleRsvp = {
-  title: "See it in",
-  highlight: "action.",
-  description: "Try replying for a family and see how the guest count changes for each function.",
+  title: "Try the guest",
+  highlight: "RSVP",
+  description: "Reply for a family and see how the headcount updates for each function.",
   action: "Try a sample RSVP",
   preview: {
     label: "Sample event · Jaipur",
@@ -127,12 +124,13 @@ export const invitationStyles = {
 };
 
 export const invitationShowcase = {
-  heading: { lead: "Choose a", highlight: "design." },
-  formats: { animated: "Animated", paper: "Two-page cards" },
+  heading: { lead: "Wedding invitation", highlight: "designs" },
+  formats: { animated: "Animated invitations", paper: "Two-page cards" },
   seeAll: "View all designs",
   // The last two wrap around to the left of Sheesh Mahal on first view.
   featured: [
     "sheesh-mahal",
+    "ram-mandir",
     "mor-bagh",
     "lotus-dawn",
     "mogra-tide",
@@ -146,8 +144,7 @@ export const invitationShowcase = {
 } as const;
 
 export const invitationOccasions = {
-  title: "Choose your occasion.",
-  description: "Pick the function or celebration you’re inviting people to.",
+  heading: { lead: "Invitations for", highlight: "every celebration" },
   options: [
     { id: "wedding", label: "Wedding", photo: "/images/landing/mandap.webp" },
     { id: "mehendi", label: "Mehendi", photo: "/images/showcase/mehendi.webp" },

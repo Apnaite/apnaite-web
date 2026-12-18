@@ -3,6 +3,7 @@ import { useRef, type CSSProperties, type ReactNode } from "react";
 import { weddingDateLabel } from "../bloom/calendar";
 import type { BloomInvitation } from "../bloom/content";
 import type { EntrancePlace } from "./content";
+import { RamMandir } from "./ram-mandir";
 import { VenueJourney } from "./venue-journey";
 import s from "./entrance.module.css";
 
@@ -24,7 +25,9 @@ export function Entrance({
   return (
     <>
       <section className={s.stage} data-waiting={waiting || undefined}>
-        {place === "temple" || place === "haveli" ? (
+        {place === "ayodhya" ? (
+          <RamMandir />
+        ) : place === "temple" || place === "haveli" ? (
           <div className={s.lens} aria-hidden>
             {/* A single camera passes the hinged doors, then two pairs of columns. */}
             <div className={s.camera}>
@@ -71,6 +74,11 @@ export function Entrance({
           </button>
         )}
         <div className={s.inscription} inert={waiting}>
+          {place === "ayodhya" && (
+            <p className={s.blessing} lang="hi">
+              ॥ श्री सीताराम ॥
+            </p>
+          )}
           <p className={s.intro}>The wedding of</p>
           <h1 data-long={names.join("").length > 17 || undefined}>
             <span>{names[0]}</span>

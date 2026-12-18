@@ -51,6 +51,11 @@ export type InvitationTemplate = Pick<
   previewHoldMs?: number;
 };
 
+const previewVersions: Partial<Record<InvitationTemplate["id"], string>> = {
+  [shubhVivahDesign.id]: "?v=centered-entrance",
+  "ram-mandir": "?v=single-gate",
+};
+
 export const invitationTemplates: readonly InvitationTemplate[] = designs.map((design) => {
   const { id, title, guest, editor } = design;
   const { style, description, previewHoldMs } =
@@ -64,6 +69,6 @@ export const invitationTemplates: readonly InvitationTemplate[] = designs.map((d
     description,
     previewHoldMs,
     poster: `/images/invitation-previews/${id}.webp`,
-    video: `/videos/invitation-previews/${id}.mp4${id === shubhVivahDesign.id ? "?v=centered-entrance" : ""}`,
+    video: `/videos/invitation-previews/${id}.mp4${previewVersions[id] ?? ""}`,
   };
 });
