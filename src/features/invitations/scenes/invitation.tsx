@@ -9,7 +9,7 @@ import { useInvitationDetails } from "../components/use-invitation-details";
 import { useScrollOpening } from "../components/use-scroll-opening";
 import { Entrance } from "./entrance";
 import { AtelierOpening } from "./atelier";
-import { journeyPlaces, openingHint, type Scene } from "./content";
+import { journeyPlaces, openingHint, widePictureOnly, type Scene } from "./content";
 import s from "./scene.module.css";
 
 function Opening({ scene, names }: { scene: Scene; names: string[] }) {
@@ -89,7 +89,9 @@ export function SceneInvitation({ scene, saved }: { scene: Scene; saved?: BloomI
     "--art": "url(" + artRoot + ".webp)",
   };
   if (scene.entry) {
-    theme["--hall-phone"] = "url(" + artRoot + "-mobile.webp)";
+    // A design without a phone-size picture shows its wide one on phones too.
+    const phoneArt = widePictureOnly.includes(scene.entry.place) ? "" : "-mobile";
+    theme["--hall-phone"] = "url(" + artRoot + phoneArt + ".webp)";
     if (scene.entry.place === "temple" || scene.entry.place === "haveli") {
       theme["--gate"] = "url(" + artRoot + "-gate.webp)";
       theme["--gate-phone"] = "url(" + artRoot + "-gate-mobile.webp)";
