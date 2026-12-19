@@ -4,13 +4,38 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
+import { signInEnabled } from "@/config/features";
 import { routes } from "@/config/routes";
 
 import { authMessage } from "./api";
-import { useAuth } from "./auth-provider";
+import { useAuth, useSignedInHint } from "./auth-provider";
 import { authReturnTo } from "./return-to";
 
-export function AccountAction({ className }: { className?: string }) {
+type Props = { className?: string };
+
+/**
+ * The account links in the site header. With sign-in switched off there is nothing to sign in
+ * to, so only visitors who already have an (anonymous) account see a link, to their dashboard.
+ */
+export function AccountAction({ className }: Props) {
+  return signInEnabled ? (
+    <SignInLinks className={className} />
+  ) : (
+    <DashboardLink className={className} />
+  );
+}
+
+/** Asks the server nothing: most visitors have no account. */
+function DashboardLink({ className }: Props) {
+  const hasAccount = useSignedInHint();
+  return hasAccount ? (
+    <Link href={routes.dashboard} className={className}>
+      Dashboard
+    </Link>
+  ) : null;
+}
+
+function SignInLinks({ className }: Props) {
   const { user, signOut } = useAuth();
   const pathname = usePathname();
   const [pending, setPending] = useState(false);
@@ -28,25 +53,29 @@ export function AccountAction({ className }: { className?: string }) {
     }
   }
 
-  if (!user) {
-    return (
-      <Link
-        href={{ pathname: routes.signIn, query: { returnTo: authReturnTo(pathname) } }}
-        className={className}
-      >
-        Sign in
-      </Link>
-    );
-  }
+  const signIn = (
+    <Link
+      href={{ pathname: routes.signIn, query: { returnTo: authReturnTo(pathname) } }}
+      className={className}
+    >
+      Sign in
+    </Link>
+  );
+  if (!user) return signIn;
 
   return (
     <span className="relative inline-flex items-center gap-6">
-      <Link href={routes.myInvitations} className={className}>
-        My invitations
+      <Link href={routes.dashboard} className={className}>
+        Dashboard
       </Link>
-      <button type="button" onClick={handleSignOut} disabled={pending} className={className}>
-        {pending ? "Signing out…" : "Sign out"}
-      </button>
+      {/* Signing out of an anonymous account would lose it: there is no way back in. */}
+      {user.type === "ANONYMOUS" ? (
+        signIn
+      ) : (
+        <button type="button" onClick={handleSignOut} disabled={pending} className={className}>
+          {pending ? "Signing out…" : "Sign out"}
+        </button>
+      )}
       {error && (
         <span
           role="alert"

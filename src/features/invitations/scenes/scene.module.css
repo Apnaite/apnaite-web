@@ -657,7 +657,8 @@
 .world[data-font] .details h2 {
   text-wrap: balance;
 }
-.world[data-motion="postcard"] .details article {
+.world[data-motion="postcard"] .details article,
+.world[data-motion="kites"] .details article {
   border-top-style: dashed;
 }
 .world[data-motion="vinyl"] .details article,
@@ -667,6 +668,7 @@
 }
 .world[data-motion="snow"] .details article::before,
 .world[data-motion="moon"] .details article::before,
+.world[data-motion="lanterns"] .details article::before,
 .world[data-motion="tide"] .details article::before {
   border-radius: 50%;
   box-shadow: 0 0 3cqw var(--foil);

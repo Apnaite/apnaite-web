@@ -90,6 +90,7 @@ export function RambaghOpening({ invite, baseArt }: OpeningProps) {
         ref={stage}
         data-open={open}
         aria-label="Wedding invitation"
+        data-editor-section="cover"
       >
         <Image
           src={`${baseArt}/scroll-art.webp`}
@@ -164,7 +165,11 @@ export function RambaghFamily({ invite, baseArt }: OpeningProps) {
 
   return (
     <>
-      <section className={`${styles.card} ${styles.blessingCard}`} aria-labelledby={blessingTitle}>
+      <section
+        className={`${styles.card} ${styles.blessingCard}`}
+        aria-labelledby={blessingTitle}
+        data-editor-section="family"
+      >
         <div className={styles.chains} aria-hidden="true">
           <i />
           <i />
@@ -187,7 +192,11 @@ export function RambaghFamily({ invite, baseArt }: OpeningProps) {
         </div>
       </section>
 
-      <section className={`${styles.card} ${styles.familyCard}`} aria-labelledby={familyTitle}>
+      <section
+        className={`${styles.card} ${styles.familyCard}`}
+        aria-labelledby={familyTitle}
+        data-editor-section="family"
+      >
         <Image
           src={`${baseArt}/canopy-art.webp`}
           alt=""

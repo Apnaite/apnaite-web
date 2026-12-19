@@ -26,6 +26,17 @@
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
   }
+
+  /* A design inside the editor's small live preview scrolls without scrollbars. */
+  html[data-editor-preview],
+  html[data-editor-preview] * {
+    scrollbar-width: none;
+  }
+
+  /* On a phone the editor's sheet covers the foot of the preview: room to scroll clear of it. */
+  html[data-editor-preview] body {
+    padding-bottom: var(--editor-covered, 0);
+  }
 }
 
 @utility container-page {

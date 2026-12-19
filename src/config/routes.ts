@@ -19,7 +19,9 @@ export const routes = {
    */
   manageInvitation: (eventId: string, manageToken?: string) =>
     `/manage/${eventId}` + (manageToken ? `#key=${manageToken}` : ""),
-  /** Invitations the signed-in host made or can edit. */
+  /** The signed-in host's drafts, invitations and recently viewed designs. */
+  dashboard: "/dashboard",
+  /** The old address of the dashboard; it redirects there. */
   myInvitations: "/my-invitations",
   customizeInvitation: (design: string) => "/designs/" + design + "/customize",
   invitation: (slug: string) => `/invitations/${slug}`,

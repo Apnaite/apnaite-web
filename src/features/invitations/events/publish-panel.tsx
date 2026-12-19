@@ -65,7 +65,7 @@ function CopyField({ label, value, hint }: { label: string; value: string; hint?
 /** "Share your invitation": saves it, then offers the guest link and the private edit link. */
 export function PublishPanel({ publishing, content, shareMessage, isLocal, onDeleted }: Props) {
   const { saved, busy, error, deleted, isSaved, save, remove } = publishing;
-  const signedIn = useAuth().status === "signed-in";
+  const { user } = useAuth();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const upToDate = isSaved(content);
   const origin = typeof window === "undefined" ? "" : window.location.origin;
@@ -103,13 +103,15 @@ export function PublishPanel({ publishing, content, shareMessage, isLocal, onDel
 
   const guestUrl = origin + routes.guestInvitation(saved.linkToken);
   const manageUrl = origin + routes.manageInvitation(saved.eventId, saved.manageToken);
-  const inAccount = signedIn && (
+  const inAccount = user && (
     <p>
       It’s also in{" "}
-      <Link href={routes.myInvitations} className="font-medium text-foreground underline">
-        My invitations
+      <Link href={routes.dashboard} className="font-medium text-foreground underline">
+        your dashboard
       </Link>
-      , so you can edit it from any device where you sign in.
+      {user.type === "REGISTERED"
+        ? ", so you can edit it from any device where you sign in."
+        : " in this browser."}
     </p>
   );
 

@@ -1041,3 +1041,15 @@
     gap: 0.85rem;
   }
 }
+
+/*
+ * In the editor on a phone, a sheet of fields covers the foot of the preview. The scroll moves
+ * up into the part that shows, so the names stay in sight while they are typed.
+ */
+:global(html[data-editor-covered]) .stage {
+  min-block-size: calc(100svh - var(--editor-covered));
+}
+
+:global(html[data-editor-covered]) .stageInner {
+  padding-block: 4.25rem 1.5rem;
+}

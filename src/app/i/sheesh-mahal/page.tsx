@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { RecordDesignView } from "@/features/dashboard/record-view";
 import { sheeshMahalDesign } from "@/features/invitations/sheesh-mahal/content";
 import { SheeshMahalInvitation } from "@/features/invitations/sheesh-mahal/invitation";
 
@@ -24,5 +25,10 @@ export const metadata: Metadata = {
 };
 
 export default function SheeshMahalPage() {
-  return <SheeshMahalInvitation />;
+  return (
+    <>
+      <RecordDesignView design={sheeshMahalDesign.id} />
+      <SheeshMahalInvitation />
+    </>
+  );
 }

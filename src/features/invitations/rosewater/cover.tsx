@@ -34,6 +34,7 @@ export function RosewaterCover({ invite, baseArt }: CoverProps) {
       className={styles.cover}
       aria-label="Wedding invitation"
       style={letterArt(baseArt)}
+      data-editor-section="cover"
     >
       <div className={styles.folio} data-open={open}>
         <div className={styles.illustration} aria-hidden="true">
@@ -99,7 +100,7 @@ export function RosewaterFamily({ invite, baseArt, isSample }: FamilyProps) {
       ];
 
   return (
-    <div className={styles.family} style={letterArt(baseArt)}>
+    <div className={styles.family} style={letterArt(baseArt)} data-editor-section="family">
       <section className={styles.familyLetter} aria-labelledby={familyId}>
         <div className={styles.familyMark} aria-hidden="true">
           <Monogram names={invite.names} />

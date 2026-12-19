@@ -3,8 +3,19 @@ import { useRef, type CSSProperties, type ReactNode } from "react";
 import { weddingDateLabel } from "../bloom/calendar";
 import type { BloomInvitation } from "../bloom/content";
 import type { EntrancePlace } from "./content";
+import { KedarYatra, LakshmiAshirwad, VrindavanJhula } from "./devotional";
+import { KhatuShyam } from "./khatu-shyam";
+import { RamMandir } from "./ram-mandir";
 import { VenueJourney } from "./venue-journey";
 import s from "./entrance.module.css";
+
+const blessings: Partial<Record<EntrancePlace, string>> = {
+  khatu: "॥ जय श्री श्याम ॥",
+  ayodhya: "॥ श्री सीताराम ॥",
+  lakshmi: "॥ श्री महालक्ष्म्यै नमः ॥",
+  kedar: "॥ ॐ नमः शिवाय ॥",
+  vrindavan: "॥ राधे राधे ॥",
+};
 
 export function Entrance({
   place,
@@ -23,8 +34,18 @@ export function Entrance({
   const { names, venue, weddingDate } = invitation;
   return (
     <>
-      <section className={s.stage} data-waiting={waiting || undefined}>
-        {place === "temple" || place === "haveli" ? (
+      <section className={s.stage} data-waiting={waiting || undefined} data-editor-section="cover">
+        {place === "lakshmi" ? (
+          <LakshmiAshirwad />
+        ) : place === "kedar" ? (
+          <KedarYatra />
+        ) : place === "vrindavan" ? (
+          <VrindavanJhula />
+        ) : place === "khatu" ? (
+          <KhatuShyam />
+        ) : place === "ayodhya" ? (
+          <RamMandir />
+        ) : place === "temple" || place === "haveli" ? (
           <div className={s.lens} aria-hidden>
             {/* A single camera passes the hinged doors, then two pairs of columns. */}
             <div className={s.camera}>
@@ -56,7 +77,7 @@ export function Entrance({
                 style={
                   {
                     left: ((i * 37) % 100) + "%",
-                    animationDelay: ((i * 19) % 50) / 10 + "s",
+                    animationDelay: (place === "kedar" ? -1 : 1) * (((i * 19) % 50) / 10) + "s",
                     "--side": (i % 2 ? 1 : -1) * (4 + (i % 10)) + "vw",
                     "--size": 2 + (i % 4) + "px",
                   } as CSSProperties
@@ -71,6 +92,11 @@ export function Entrance({
           </button>
         )}
         <div className={s.inscription} inert={waiting}>
+          {blessings[place] && (
+            <p className={s.blessing} lang="hi">
+              {blessings[place]}
+            </p>
+          )}
           <p className={s.intro}>The wedding of</p>
           <h1 data-long={names.join("").length > 17 || undefined}>
             <span>{names[0]}</span>

@@ -43,6 +43,8 @@ export function ShubhVivahInvitation({ saved }: { saved?: BloomInvitation } = {}
     );
   }
 
+  const stationeryUrl = getStationeryUrl(isSample ? undefined : invitation);
+
   return (
     <main className="flex h-dvh flex-col bg-[#fffbf1] text-[#343b28]">
       {isSample && (
@@ -59,9 +61,11 @@ export function ShubhVivahInvitation({ saved }: { saved?: BloomInvitation } = {}
         </header>
       )}
       <iframe
-        key={payload ?? "sample"}
+        // The stationery reads its details once, so new details need a fresh frame. In the
+        // editor's preview the payload never changes, so the address stands in for it.
+        key={payload === "preview" ? stationeryUrl : (payload ?? "sample")}
         title={invitation.names.join(" & ") + " wedding invitation"}
-        src={getStationeryUrl(isSample ? undefined : invitation)}
+        src={stationeryUrl}
         className="min-h-0 w-full flex-1 border-0"
         referrerPolicy="no-referrer"
       />

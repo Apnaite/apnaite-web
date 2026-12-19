@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { validateBloomInvitation, type BloomInvitation } from "../bloom/content";
+import { useEditorPreviewDetails } from "./editor-preview";
 import {
   decodeInvitationDetails,
   readInvitationFragment,
@@ -24,6 +25,7 @@ function getServerFragment() {
 /**
  * The invitation a guest page shows: `saved` when the page loaded it from the API
  * (/i/<link token>), else details packed into an old #details= link, else the sample.
+ * Inside the editor's preview frame it is what the host has typed so far.
  */
 export function useInvitationDetails(sample: BloomInvitation, saved?: BloomInvitation) {
   return useSharedInvitationDetails(sample, validateBloomInvitation, saved);
@@ -35,6 +37,7 @@ export function useSharedInvitationDetails<T>(
   saved?: T,
 ) {
   const payload = useSyncExternalStore(subscribe, readFragment, getServerFragment);
+  const preview = useEditorPreviewDetails(validate);
   const [decoded, setDecoded] = useState<{
     payload: string;
     result: Awaited<ReturnType<typeof decodeInvitationDetails<T>>>;
@@ -57,6 +60,18 @@ export function useSharedInvitationDetails<T>(
       pending: false,
       unsupported: false,
       invitation: saved,
+      isSample: false,
+    };
+  }
+
+  if (preview.active) {
+    // One payload for the whole session: designs remount on a new payload, and typing must not
+    // replay the opening. The sample shows until the editor's first message arrives.
+    return {
+      payload: "preview",
+      pending: false,
+      unsupported: false,
+      invitation: preview.invitation ?? sample,
       isSample: false,
     };
   }

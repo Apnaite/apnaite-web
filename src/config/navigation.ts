@@ -5,7 +5,7 @@ export type NavLink = { label: string; href: string };
 /** Links in the public site header. */
 export const mainNav: NavLink[] = [
   { label: "How it works", href: routes.howItWorks },
-  { label: "Invitations", href: routes.invitations },
+  { label: "Invitations", href: routes.allInvitations },
 ];
 
 /** Links in the public site footer. */

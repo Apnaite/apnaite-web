@@ -2,22 +2,13 @@
 
 import { Check, Copy, ExternalLink, PenLine } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { Badge, Button, Heading, Text } from "@/components/ui";
 import { routes } from "@/config/routes";
-import { useAuth } from "@/features/auth/auth-provider";
-import { signInEnabled } from "@/config/features";
-import { signInHref } from "@/features/auth/return-to";
 
-import { InvitationApiError, myInvitations } from "./api";
 import { findDesign, previewImage } from "./designs";
 import type { MyInvitation } from "./types";
-
-type State =
-  | { status: "loading" }
-  | { status: "failed"; message: string }
-  | { status: "ready"; invitations: MyInvitation[] };
 
 const roleLabels: Record<MyInvitation["role"], string> = {
   OWNER: "Owner",
@@ -57,7 +48,8 @@ function CopyLinkButton({ url }: { url: string }) {
   );
 }
 
-function InvitationRow({ invitation }: { invitation: MyInvitation }) {
+/** One published invitation in the dashboard: its edit page and guest link. */
+export function InvitationRow({ invitation }: { invitation: MyInvitation }) {
   const entry = invitation.templateId ? findDesign(invitation.templateId) : null;
   const canEdit = invitation.role === "OWNER" || invitation.role === "EDITOR";
   const origin = typeof window === "undefined" ? "" : window.location.origin;
@@ -74,7 +66,7 @@ function InvitationRow({ invitation }: { invitation: MyInvitation }) {
       </div>
       <div className="grid min-w-0 content-start gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <Heading as="h2" size="sm" className="min-w-0 truncate text-primary">
+          <Heading as="h3" size="sm" className="min-w-0 truncate text-primary">
             {invitation.title}
           </Heading>
           {invitation.role !== "OWNER" && (
@@ -116,123 +108,14 @@ function InvitationRow({ invitation }: { invitation: MyInvitation }) {
   );
 }
 
-function Panel({ title, children }: { title: string; children: React.ReactNode }) {
+/** A boxed message with its action: empty, signed-out and failed states. */
+export function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="grid justify-items-start gap-4 rounded-lg border border-border bg-surface p-6">
       <Heading as="h2" size="sm" className="text-primary">
         {title}
       </Heading>
       {children}
-    </div>
-  );
-}
-
-/** The signed-in host's invitations, each with its edit page and guest link. */
-export function MyInvitations() {
-  const { status } = useAuth();
-  const [state, setState] = useState<State>({ status: "loading" });
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    if (status !== "signed-in") return;
-    let active = true;
-    myInvitations().then(
-      (invitations) => active && setState({ status: "ready", invitations }),
-      (error: unknown) =>
-        active &&
-        setState({
-          status: "failed",
-          message:
-            error instanceof InvitationApiError && error.status !== 404
-              ? error.message
-              : "Your invitations couldn’t be loaded. Please try again.",
-        }),
-    );
-    return () => {
-      active = false;
-    };
-  }, [status, attempt]);
-
-  const keyHint = (
-    <Text size="sm" tone="muted">
-      Made one without signing in? Open it with the private edit link you saved when you created it.
-    </Text>
-  );
-
-  if (status === "loading" || (status === "signed-in" && state.status === "loading")) {
-    return (
-      <p role="status" className="text-muted-foreground">
-        Loading your invitations…
-      </p>
-    );
-  }
-
-  if (status !== "signed-in" && !signInEnabled) {
-    return (
-      <Panel title="Open your invitation with its edit link">
-        <Text>
-          Use the private edit link you saved when you created the invitation. Accounts are coming
-          soon.
-        </Text>
-        <Button href={routes.invitations} shape="pill">
-          Browse designs
-        </Button>
-      </Panel>
-    );
-  }
-
-  if (status !== "signed-in") {
-    return (
-      <Panel title="Sign in to see your invitations">
-        <Text>Invitations you create while signed in are kept here, ready to edit.</Text>
-        {keyHint}
-        <Button href={signInHref(routes.myInvitations)} shape="pill">
-          Sign in
-        </Button>
-      </Panel>
-    );
-  }
-
-  if (state.status === "failed") {
-    return (
-      <Panel title="Something went wrong">
-        <Text role="alert">{state.message}</Text>
-        <Button
-          type="button"
-          variant="outline"
-          shape="pill"
-          onClick={() => {
-            setState({ status: "loading" });
-            setAttempt((value) => value + 1);
-          }}
-        >
-          Try again
-        </Button>
-      </Panel>
-    );
-  }
-
-  if (state.status === "ready" && state.invitations.length === 0) {
-    return (
-      <Panel title="No invitations yet">
-        <Text>Pick a design and create a guest link. It will appear here.</Text>
-        {keyHint}
-        <Button href={routes.invitations} shape="pill">
-          Browse designs
-        </Button>
-      </Panel>
-    );
-  }
-
-  return (
-    <div className="grid gap-4">
-      <ul className="grid gap-3">
-        {state.status === "ready" &&
-          state.invitations.map((invitation) => (
-            <InvitationRow key={invitation.id} invitation={invitation} />
-          ))}
-      </ul>
-      {keyHint}
     </div>
   );
 }

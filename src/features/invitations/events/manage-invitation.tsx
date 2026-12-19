@@ -71,13 +71,13 @@ function TabBar({
     >
       {signedIn && (
         <Button
-          href={routes.myInvitations}
+          href={routes.dashboard}
           size="sm"
           shape="pill"
           variant="ghost"
           className="absolute top-2 left-2 hidden sm:inline-flex"
         >
-          <ArrowLeft aria-hidden /> My invitations
+          <ArrowLeft aria-hidden /> Dashboard
         </Button>
       )}
       {tabs.map(({ id, label }) => (
@@ -198,7 +198,10 @@ export function ManageInvitation({ eventId }: { eventId: string }) {
   return (
     <>
       <TabBar tab={tab} onChange={setTab} signedIn={session === "signed-in"} />
-      <div hidden={tab !== "invitation"}>{editor}</div>
+      {/* The editor keeps its live preview clear of the tab bar above it. */}
+      <div hidden={tab !== "invitation"} className="[--editor-top:3.25rem]">
+        {editor}
+      </div>
       {tab === "guests" && (
         <GuestsPanel eventId={event.id} manageToken={key ?? ""} title={event.title} />
       )}

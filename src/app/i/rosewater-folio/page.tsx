@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { RecordDesignView } from "@/features/dashboard/record-view";
 import { rosewaterDesign } from "@/features/invitations/rosewater/content";
 import { RosewaterInvitation } from "@/features/invitations/rosewater/invitation";
 
@@ -25,5 +26,10 @@ export const metadata: Metadata = {
 };
 
 export default function RosewaterPage() {
-  return <RosewaterInvitation />;
+  return (
+    <>
+      <RecordDesignView design={rosewaterDesign.id} />
+      <RosewaterInvitation />
+    </>
+  );
 }

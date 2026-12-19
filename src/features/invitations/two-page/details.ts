@@ -32,6 +32,20 @@ export function normalizeWhatsApp(value: string) {
   return /^\+?[\d ()-]+$/.test(value.trim()) && /^[1-9]\d{7,14}$/.test(digits) ? digits : null;
 }
 
+/** A real calendar date written yyyy-mm-dd. */
+export function isCardDate(date: unknown): date is string {
+  if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date.startsWith("0000")) {
+    return false;
+  }
+  const day = new Date(date + "T00:00:00Z");
+  return !Number.isNaN(day.valueOf()) && day.toISOString().slice(0, 10) === date;
+}
+
+/** A 24-hour time written hh:mm. */
+export function isCardTime(time: unknown): time is string {
+  return typeof time === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time);
+}
+
 export function validateCardDetails(value: unknown): CardDetails | null {
   if (!value || typeof value !== "object") return null;
   const input = value as Record<string, unknown>;
@@ -43,17 +57,7 @@ export function validateCardDetails(value: unknown): CardDetails | null {
   if (!title || !venue || !address || note === null || phone === null) return null;
 
   const { date, time } = input;
-  if (
-    typeof date !== "string" ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
-    date.startsWith("0000") ||
-    typeof time !== "string" ||
-    !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)
-  ) {
-    return null;
-  }
-  const day = new Date(date + "T00:00:00Z");
-  if (Number.isNaN(day.valueOf()) || day.toISOString().slice(0, 10) !== date) return null;
+  if (!isCardDate(date) || !isCardTime(time)) return null;
 
   const whatsapp = normalizeWhatsApp(phone);
   return whatsapp === null ? null : { title, date, time, venue, address, note, whatsapp };

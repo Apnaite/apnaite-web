@@ -96,6 +96,15 @@
 .scene {
   opacity: 0;
 }
+.scene picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.scene[data-design="ram-mandir"] img {
+  object-position: center top;
+  --banner-origin: center top;
+}
 .scene[data-active="true"] {
   opacity: 1;
   z-index: -1;
@@ -112,7 +121,7 @@
     transition: opacity var(--dissolve) ease-in-out;
   }
   .scene[data-moving="true"] :is(picture img, .backdrop) {
-    transform-origin: 50% 45%;
+    transform-origin: var(--banner-origin, 50% 45%);
     animation: pushIn calc(var(--slide-duration) + var(--dissolve)) linear both;
   }
   .feature[data-running="false"] .scene img {

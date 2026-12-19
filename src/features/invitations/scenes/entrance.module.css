@@ -560,3 +560,368 @@
   h1[data-long] {
   font-size: min(8cqw, 8.5cqh);
 }
+
+/* The Ayodhya portrait stays visible beside the invitation after darshan. */
+[data-entry="ayodhya"] .stage {
+  --tone: #3c180a;
+  --highlight: #ffdd97;
+  --cream: #fff7e0;
+}
+[data-entry="ayodhya"] .light {
+  background: linear-gradient(90deg, transparent 24%, #3810005e 47%, #2d0c00da 82%, #301100de);
+  animation-delay: 4.95s;
+}
+[data-entry="ayodhya"] .inscription {
+  left: 50%;
+  padding: max(3.6rem, 7cqh) 3cqw 4cqh;
+  font-family: AtelierBook, var(--font-serif);
+  font-size: clamp(1.18rem, 3.05cqh, 2rem);
+}
+[data-entry="ayodhya"] .inscription > * {
+  animation-delay: var(--delay, 5.2s);
+}
+.blessing {
+  margin-top: auto;
+  color: var(--highlight);
+  font: 400 clamp(1.12rem, 3.2cqh, 2.6rem)/1.4 serif;
+}
+[data-entry="ayodhya"] .intro {
+  --delay: 5.37s;
+  margin-top: 3.8cqh;
+}
+[data-entry="ayodhya"] .inscription h1 {
+  --delay: 5.53s;
+  flex-direction: column;
+  align-items: center;
+  font-size: min(9cqw, 13cqh);
+  line-height: 0.94;
+  margin: 2cqh auto 3.2cqh;
+}
+[data-entry="ayodhya"] .inscription h1[data-long] {
+  font-size: min(5cqw, 8.5cqh);
+}
+[data-entry="ayodhya"] .inscription h1 em {
+  font:
+    400 0.62em/0.82 AtelierScript,
+    var(--font-serif);
+}
+[data-entry="ayodhya"] .date {
+  --delay: 5.74s;
+}
+[data-entry="ayodhya"] .venue {
+  --delay: 5.86s;
+  margin-top: 0.12em;
+}
+[data-entry="ayodhya"] .actions {
+  --delay: 5.98s;
+  margin-bottom: auto;
+}
+[data-entry="ayodhya"] .actions button:first-child {
+  background: linear-gradient(115deg, #ffe4a6, #fff4d7 48%, #f8cb7e);
+}
+[data-entry="ayodhya"] .air i {
+  top: -3%;
+  height: calc(var(--size) * 2);
+  border-radius: 96% 12%;
+  background: #ffb225;
+  box-shadow: 0 0 7px #ffd77399;
+  animation-name: petal;
+}
+[data-entry="ayodhya"] .air i:nth-child(3n) {
+  background: #ff8950;
+}
+@media (max-aspect-ratio: 1/1) {
+  [data-entry="ayodhya"] .light {
+    background: linear-gradient(transparent 35%, #40150030 48%, #381103c9 61%, #2c0c00eb);
+  }
+  [data-entry="ayodhya"] .inscription {
+    inset: 54% 0 0;
+    padding: 1.4cqh 4cqw max(2.8cqh, env(safe-area-inset-bottom));
+    font-size: clamp(1.04rem, 2.5cqh, 1.7rem);
+  }
+  .blessing {
+    font-size: clamp(1rem, 2.45cqh, 1.75rem);
+  }
+  [data-entry="ayodhya"] .intro {
+    margin-top: 1.35cqh;
+    font-size: clamp(0.59rem, 1.3cqh, 0.93rem);
+    gap: 0.8em;
+  }
+  [data-entry="ayodhya"] .intro::before,
+  [data-entry="ayodhya"] .intro::after {
+    width: 2.8em;
+  }
+  [data-entry="ayodhya"] .inscription h1 {
+    flex-direction: row;
+    font-size: min(11.35cqw, 7.5cqh);
+    margin: 1.25cqh 0 1.8cqh;
+  }
+  [data-entry="ayodhya"] .inscription h1[data-long] {
+    font-size: min(8.25cqw, 6cqh);
+  }
+  [data-entry="ayodhya"] .actions {
+    margin-top: 2.7cqh;
+  }
+}
+
+/*
+ * In the editor on a phone, a sheet of fields covers the foot of the preview. The names sit at
+ * the foot of this cover, so the cover and the details dialog keep to the part that shows.
+ */
+:global(html[data-editor-covered]) .stage {
+  height: calc(100dvh - var(--editor-covered));
+}
+:global(html[data-editor-covered]) .dialog {
+  max-height: calc(100dvh - var(--editor-covered) - 4.5rem);
+  margin-block: 3.75rem auto;
+}
+
+/* Khatu Shyam Ji. Leave the crown and face clear above the invitation. */
+[data-entry="khatu"] .stage {
+  --tone: #3a0616;
+  --cream: #fff6e2;
+  --highlight: #ffdc95;
+}
+[data-entry="khatu"] .light {
+  background: linear-gradient(transparent 42%, #3d0213ce 55%, #310311ed 84%, #22000cf7);
+  animation-delay: 4.75s;
+}
+[data-entry="khatu"] .air i {
+  top: -3%;
+  width: calc(1.6 * var(--size));
+  height: calc(2.5 * var(--size));
+  border-radius: 70% 32% 70% 18%;
+  background: linear-gradient(45deg, #8e002b, #ff607b);
+  box-shadow: none;
+  animation-name: petal;
+}
+[data-entry="khatu"] .air i:nth-child(3n) {
+  background: linear-gradient(45deg, #ffaa75, #fff6d9);
+}
+[data-entry="khatu"] .inscription {
+  top: 47%;
+  padding: 1cqh 3cqw max(3cqh, env(safe-area-inset-bottom));
+  font-family: AtelierBook, var(--font-serif);
+  font-size: clamp(1rem, 2.6cqh, 1.85rem);
+  text-shadow: 0 2px 12px #27000e;
+}
+[data-entry="khatu"] .blessing {
+  --delay: 5.12s;
+  font-size: clamp(1rem, 2.65cqh, 2rem);
+}
+[data-entry="khatu"] .intro {
+  --delay: 5.34s;
+  margin-top: 1.35cqh;
+  font-size: clamp(0.58rem, 1.32cqh, 0.92rem);
+  gap: 0.85em;
+}
+[data-entry="khatu"] .intro::before,
+[data-entry="khatu"] .intro::after {
+  width: 3em;
+}
+[data-entry="khatu"] .inscription h1 {
+  --delay: 5.52s;
+  font-size: min(11cqw, 9cqh);
+  margin: 1.4cqh 0 1.65cqh;
+}
+[data-entry="khatu"] .inscription h1[data-long] {
+  font-size: min(7.5cqw, 7cqh);
+}
+[data-entry="khatu"] .inscription h1 em {
+  font:
+    400 0.75em/1 AtelierScript,
+    var(--font-serif);
+}
+[data-entry="khatu"] .date {
+  --delay: 5.74s;
+}
+[data-entry="khatu"] .venue {
+  --delay: 5.86s;
+  margin-top: 0.15em;
+}
+[data-entry="khatu"] .actions {
+  --delay: 6s;
+  margin-top: 2.6cqh;
+  margin-bottom: auto;
+}
+[data-entry="khatu"] .actions button:first-child {
+  background: linear-gradient(115deg, #ffe3ab, #fff5d9 48%, #f8cd83);
+}
+
+/* The blessing and the names follow each scene's final camera movement. */
+:is([data-entry="lakshmi"], [data-entry="kedar"], [data-entry="vrindavan"]) .inscription {
+  padding: 2cqh 3cqw max(3cqh, env(safe-area-inset-bottom));
+  font:
+    400 clamp(1rem, 2.55cqh, 1.9rem)/1.2 AtelierBook,
+    var(--font-serif);
+  text-align: center;
+}
+:is([data-entry="lakshmi"], [data-entry="kedar"], [data-entry="vrindavan"]) .inscription > * {
+  animation-delay: calc(var(--reveal) + var(--beat, 0s));
+}
+:is([data-entry="lakshmi"], [data-entry="kedar"], [data-entry="vrindavan"]) .blessing {
+  font-size: clamp(1rem, 2.6cqh, 2rem);
+}
+:is([data-entry="lakshmi"], [data-entry="kedar"], [data-entry="vrindavan"]) .intro {
+  --beat: 0.17s;
+  margin-top: 1.4cqh;
+  gap: 0.8em;
+  font-size: clamp(0.58rem, 1.32cqh, 0.88rem);
+}
+:is([data-entry="lakshmi"], [data-entry="kedar"], [data-entry="vrindavan"]) .inscription h1 {
+  --beat: 0.35s;
+  margin-block: 1.3cqh;
+  line-height: 1;
+}
+:is([data-entry="lakshmi"], [data-entry="kedar"], [data-entry="vrindavan"]) .date {
+  --beat: 0.59s;
+}
+:is([data-entry="lakshmi"], [data-entry="kedar"], [data-entry="vrindavan"]) .venue {
+  --beat: 0.75s;
+  margin-top: 0.2em;
+}
+:is([data-entry="lakshmi"], [data-entry="kedar"], [data-entry="vrindavan"]) .actions {
+  --beat: 0.9s;
+  margin: 2cqh 0 auto;
+}
+
+[data-entry="lakshmi"] .stage {
+  --tone: #530c10;
+  --highlight: #ffdb8a;
+  --reveal: 5.08s;
+}
+[data-entry="lakshmi"] .light {
+  background: linear-gradient(90deg, transparent 42%, #400308bf 65%, #2f0208a6);
+  animation-delay: 4.44s;
+}
+[data-entry="lakshmi"] .inscription {
+  left: 51%;
+}
+[data-entry="lakshmi"] .inscription h1 {
+  flex-direction: column;
+  align-items: center;
+  font-size: min(10cqw, 13cqh);
+}
+[data-entry="lakshmi"] .inscription h1 em {
+  font:
+    400 0.65em/0.9 AtelierScript,
+    var(--font-serif);
+}
+[data-entry="lakshmi"] .actions button:first-child {
+  background: linear-gradient(120deg, #f9ca70, #fff3bb 50%, #f7c16c);
+}
+[data-entry="kedar"] .stage {
+  --tone: #071525;
+  --cream: #fffaf0;
+  --highlight: #ffca7e;
+  --reveal: 5.44s;
+}
+[data-entry="kedar"] .light {
+  background: linear-gradient(90deg, #031126, #071323e3 38%, transparent 62%);
+  animation-delay: 4.9s;
+}
+[data-entry="kedar"] .inscription {
+  right: 52%;
+}
+[data-entry="kedar"] .inscription h1 {
+  flex-direction: column;
+  align-items: center;
+  font-family: AtelierRoman, var(--font-serif);
+  font-size: min(8.5cqw, 11cqh);
+  letter-spacing: -0.025em;
+}
+[data-entry="kedar"] .air {
+  animation: snowfall 3.4s both;
+}
+@keyframes snowfall {
+  0%,
+  67% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+[data-entry="kedar"] .air i {
+  top: -3%;
+  background: white;
+  box-shadow: 0 0 7px #a1cfff;
+  animation: snow 4.8s linear infinite;
+}
+[data-entry="kedar"] .air i:nth-child(3n) {
+  animation-duration: 6.4s;
+}
+[data-entry="kedar"] .air i:nth-child(2n) {
+  animation-duration: 3.1s;
+}
+:is([data-entry="kedar"], [data-entry="lakshmi"]) .inscription h1[data-long] {
+  font-size: min(5.4cqw, 8cqh);
+}
+[data-entry="vrindavan"] .stage {
+  --tone: #fff3d6;
+  --cream: #642239;
+  --highlight: #8d3b2e;
+  --reveal: 4.66s;
+}
+[data-entry="vrindavan"] .light {
+  background: radial-gradient(
+    ellipse 46% 35% at 50% 83%,
+    #fff3dfff 31%,
+    #ffefcfde 63%,
+    transparent
+  );
+  animation-delay: 3.9s;
+}
+[data-entry="vrindavan"] .inscription {
+  top: 55%;
+  text-shadow: 0 1px 6px #fff4d9;
+}
+[data-entry="vrindavan"] .inscription h1 {
+  font-family: AtelierScript, var(--font-serif);
+  font-size: min(14cqw, 10cqh);
+  letter-spacing: 0;
+}
+[data-entry="vrindavan"] .inscription h1[data-long] {
+  font-size: min(9cqw, 7.5cqh);
+}
+[data-entry="vrindavan"] .air i {
+  top: -4%;
+  width: calc(2.5 * var(--size));
+  height: calc(3.3 * var(--size));
+  border-radius: 70% 40% 70% 12%;
+  background: radial-gradient(ellipse at top, #ffb1ac, #d84b69 65%, #9e214b);
+  box-shadow: none;
+  animation: petal 5.4s linear 2 both;
+}
+[data-entry="vrindavan"] .air i:nth-child(3n) {
+  animation-duration: 4.15s;
+  filter: blur(1px);
+  background: linear-gradient(120deg, #ef5771, #ffb9bd);
+}
+@container (aspect-ratio <= 1/1) {
+  [data-entry="lakshmi"] .light {
+    background: linear-gradient(transparent 52%, #500d11 61%, #30030c);
+  }
+  [data-entry="kedar"] .light {
+    background: linear-gradient(transparent 37%, #061327c9 53%, #031022fa 87%);
+  }
+  [data-entry="vrindavan"] .light {
+    background: linear-gradient(transparent 42%, #fff0d9da 62%, #ffeacbef 92%, #ffeacb85);
+  }
+  [data-entry="vrindavan"] .inscription {
+    top: min(55%, 94cqw);
+  }
+  [data-entry="lakshmi"] .inscription {
+    inset: 58% 0 0;
+  }
+  [data-entry="kedar"] .inscription {
+    inset: 46% 0 0;
+  }
+  :is([data-entry="lakshmi"], [data-entry="kedar"]) .inscription h1 {
+    flex-direction: row;
+    font-size: min(10.4cqw, 7.3cqh);
+  }
+  :is([data-entry="lakshmi"], [data-entry="kedar"]) .inscription h1[data-long] {
+    font-size: min(7.5cqw, 6cqh);
+  }
+}

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import type { ComponentType } from "react";
 
+import { RecordDesignView } from "@/features/dashboard/record-view";
 import type { BloomInvitation } from "@/features/invitations/bloom/content";
 import { BloomInvitationPage } from "@/features/invitations/bloom/invitation";
 import { eventToBloom, eventToCard } from "@/features/invitations/events/adapters";
@@ -93,8 +94,21 @@ export default async function InvitationPage({ params }: Props) {
   const { design: segment } = await params;
   const card = findCardDesign(segment);
   const scene = findScene(segment);
-  if (scene) return <SceneInvitation scene={scene} />;
-  if (card) return <CardInvitation design={card} />;
+  // Samples are remembered for the signed-in host's dashboard. Guests' invitations are not.
+  if (scene)
+    return (
+      <>
+        <RecordDesignView design={scene.id} />
+        <SceneInvitation scene={scene} />
+      </>
+    );
+  if (card)
+    return (
+      <>
+        <RecordDesignView design={card.id} />
+        <CardInvitation design={card} />
+      </>
+    );
 
   const { view, entry } = await savedInvitation(segment);
   return (

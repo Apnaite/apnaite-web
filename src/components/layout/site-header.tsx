@@ -3,7 +3,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Logo } from "@/components/brand/logo";
-import { signInEnabled } from "@/config/features";
 import { mainNav } from "@/config/navigation";
 import { AccountAction } from "@/features/auth/account-action";
 import { cn } from "@/lib/utils";
@@ -33,7 +32,8 @@ export function SiteHeader({
   showSignIn = true,
   className,
 }: SiteHeaderProps) {
-  const account = showSignIn && signInEnabled ? <AccountAction className={navLinkClasses} /> : null;
+  // Renders nothing for a visitor with no account while sign-in is switched off.
+  const account = showSignIn ? <AccountAction className={navLinkClasses} /> : null;
 
   if (variant === "overlay") {
     return (
@@ -56,7 +56,7 @@ export function SiteHeader({
                 </Link>
               </li>
             ))}
-            {account && <li>{account}</li>}
+            {account && <li className="empty:hidden">{account}</li>}
           </ul>
         </nav>
         <span className="col-start-2 row-start-1 flex items-center gap-6 justify-self-end md:col-start-3">
@@ -109,7 +109,7 @@ export function SiteHeader({
                   </Link>
                 </li>
               ))}
-              {account && <li>{account}</li>}
+              {account && <li className="empty:hidden">{account}</li>}
               {action && <li className="pt-2">{action}</li>}
             </Container>
           </nav>

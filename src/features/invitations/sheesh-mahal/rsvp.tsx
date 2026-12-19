@@ -93,7 +93,7 @@ export function SheeshMahalRsvp({ invitation, isSample }: Props) {
 
   return (
     <>
-      <section className={styles.section} aria-labelledby={headingId}>
+      <section className={styles.section} aria-labelledby={headingId} data-editor-section="extras">
         <Divider />
         <h2 id={headingId}>Will you join us?</h2>
         <p className={styles.intro}>

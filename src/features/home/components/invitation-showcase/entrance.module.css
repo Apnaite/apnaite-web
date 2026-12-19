@@ -38,6 +38,7 @@
 }
 .showcase[data-fan] header {
   position: absolute;
+  pointer-events: auto;
   z-index: 1;
   width: 100%;
   top: 5svh;

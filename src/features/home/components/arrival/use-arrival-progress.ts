@@ -80,6 +80,9 @@ export function useArrivalProgress(
     let lastFan: number | undefined;
     let stickyTop = 0;
     let last: number | undefined;
+    let wheelDistance = 0;
+    let wheelReset = 0;
+    let settling = false;
 
     const setPhase = (phase: ArrivalPhase) => {
       if (wrapper.dataset.phase !== phase) wrapper.dataset.phase = phase;
@@ -185,7 +188,28 @@ export function useArrivalProgress(
       if (!staticLayout.matches && distance > 0) schedule();
     };
 
+    // Let careful, short scrolls scrub the scene naturally. A deliberate large
+    // wheel gesture settles at the courtyard so the next section is easy to see.
+    const onWheel = (event: WheelEvent) => {
+      if (staticLayout.matches || event.deltaY <= 0 || settling || !distance) return;
+      const heroStart = wrapper.getBoundingClientRect().top + window.scrollY;
+      const heroEnd = heroStart + distance;
+      if (window.scrollY < heroStart || window.scrollY >= heroEnd - 2) return;
+
+      wheelDistance += event.deltaY;
+      window.clearTimeout(wheelReset);
+      wheelReset = window.setTimeout(() => (wheelDistance = 0), 180);
+      if (wheelDistance < 80) return;
+
+      event.preventDefault();
+      wheelDistance = 0;
+      settling = true;
+      window.scrollTo({ top: heroStart + distance, behavior: "smooth" });
+      window.setTimeout(() => (settling = false), 900);
+    };
+
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("resize", invalidate, { passive: true });
     window.addEventListener("pageshow", invalidate);
     staticLayout.addEventListener("change", invalidate);
@@ -201,7 +225,9 @@ export function useArrivalProgress(
     return () => {
       resetFan();
       cancelAnimationFrame(frame);
+      window.clearTimeout(wheelReset);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("wheel", onWheel);
       window.removeEventListener("resize", invalidate);
       window.removeEventListener("pageshow", invalidate);
       staticLayout.removeEventListener("change", invalidate);

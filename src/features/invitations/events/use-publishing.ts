@@ -2,6 +2,8 @@
 
 import { useRef, useState } from "react";
 
+import { useAuth } from "@/features/auth/auth-provider";
+
 import { createEvent, deleteEvent, InvitationApiError, replaceEvent } from "./api";
 import type { EventContent } from "./types";
 
@@ -32,6 +34,7 @@ export function usePublishing(
   const [error, setError] = useState<string>();
   const [deleted, setDeleted] = useState(false);
   const working = useRef(false);
+  const { ensureAccount } = useAuth();
 
   function isSaved(content: EventContent) {
     return saved?.content === JSON.stringify(content);
@@ -70,6 +73,9 @@ export function usePublishing(
         );
         setSaved({ ...saved, revision: updated.revision, content: key });
       } else {
+        // A visitor with no account gets an anonymous one, so the invitation has an owner and
+        // shows in their dashboard. If that fails it still works through its private edit link.
+        await ensureAccount().catch(() => undefined);
         const created = await createEvent(templateId, content);
         setSaved({ ...created, content: key });
         setDeleted(false);

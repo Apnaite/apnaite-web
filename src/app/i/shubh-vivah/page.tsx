@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { RecordDesignView } from "@/features/dashboard/record-view";
 import { shubhVivahDesign } from "@/features/invitations/shubh-vivah/content";
 import { ShubhVivahInvitation } from "@/features/invitations/shubh-vivah/invitation";
 
@@ -24,5 +25,10 @@ export const metadata: Metadata = {
 };
 
 export default function ShubhVivahPage() {
-  return <ShubhVivahInvitation />;
+  return (
+    <>
+      <RecordDesignView design={shubhVivahDesign.id} />
+      <ShubhVivahInvitation />
+    </>
+  );
 }

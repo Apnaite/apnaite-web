@@ -286,7 +286,11 @@ export function RambaghCelebrations({
   const venue = programmeLocation(invite);
 
   return (
-    <section className={styles.section} aria-labelledby={sectionTitle}>
+    <section
+      className={styles.section}
+      aria-labelledby={sectionTitle}
+      data-editor-section="functions"
+    >
       <header className={styles.heading}>
         {dateLine ? <p className={styles.kicker}>{dateLine}</p> : null}
         <h2 id={sectionTitle}>The celebrations</h2>
@@ -384,7 +388,11 @@ export function RambaghGallery({
 }) {
   if (isSample) return <Gallery baseArt={baseArt} />;
   return album?.startsWith("https://") ? (
-    <section className={`${styles.section} ${styles.album}`} aria-label="Wedding photographs">
+    <section
+      className={`${styles.section} ${styles.album}`}
+      aria-label="Wedding photographs"
+      data-editor-section="extras"
+    >
       <p className={styles.kicker}>Before the big day</p>
       <h2>Our photo album</h2>
       <a href={album} target="_blank" rel="noreferrer">

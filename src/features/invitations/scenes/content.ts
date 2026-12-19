@@ -8,7 +8,10 @@ type Palette = {
   foil: string;
   firstEvent: { time: string; description: string; outfit: string };
 };
-export type EntrancePlace = "temple" | "haveli" | "jasmine" | "lake" | "train" | "pine" | "fort";
+export const journeyPlaces = ["jasmine", "lake", "train", "pine", "fort"] as const;
+export type JourneyPlace = (typeof journeyPlaces)[number];
+export type EntrancePlace =
+  JourneyPlace | "khatu" | "ayodhya" | "temple" | "haveli" | "lakshmi" | "kedar" | "vrindavan";
 type EntranceArt = Palette & { place: EntrancePlace };
 type Artwork = Palette & {
   motion:
@@ -23,7 +26,10 @@ type Artwork = Palette & {
     | "vinyl"
     | "fan"
     | "bells"
-    | "moon";
+    | "moon"
+    | "kites"
+    | "rangoli"
+    | "lanterns";
   font:
     "regal" | "script" | "couture" | "post" | "breeze" | "botanical" | "deco" | "festive" | "moon";
 };
@@ -232,6 +238,124 @@ export const scenes = [
         time: "13:00",
         description: "Join our families on the terrace for a Rajasthani thali and live folk music.",
         outfit: "Jewel tones",
+      },
+    },
+  ),
+  scene(
+    "lakshmi-ashirwad",
+    "Lakshmi Ashirwad",
+    "A golden blessing",
+    "A shower of gold falls from Maa Lakshmi’s palm upon a couple seated at her lotus.",
+    ["Ishani", "Viren"],
+    "Padma Mahal",
+    "Udaipur, Rajasthan",
+    "2027-11-14",
+    "Lakshmi puja",
+    {
+      place: "lakshmi",
+      ink: "#54132a",
+      paper: "#fff6df",
+      gold: "#88431b",
+      foil: "#cf913e",
+      firstEvent: {
+        time: "08:30",
+        description: "Light a diya with us as our families seek Maa Lakshmi’s blessings.",
+        outfit: "Red and gold",
+      },
+    },
+  ),
+  scene(
+    "kedar-yatra",
+    "Kedar Yatra",
+    "Himalayan pilgrimage",
+    "Follow the lamps through the snow to a quiet darshan of Lord Shiva.",
+    ["Avni", "Ishaan"],
+    "Mandakini House",
+    "Guptkashi, Uttarakhand",
+    "2027-05-24",
+    "Rudrabhishek",
+    {
+      place: "kedar",
+      ink: "#142942",
+      paper: "#f5f7f7",
+      gold: "#855125",
+      foil: "#babecf",
+      firstEvent: {
+        time: "07:00",
+        description:
+          "Join us for morning prayers to Mahadev, followed by breakfast on the terrace.",
+        outfit: "Ivory and saffron",
+      },
+    },
+  ),
+  scene(
+    "vrindavan-jhula",
+    "Vrindavan Jhula",
+    "Garden of Radha and Krishna",
+    "Radha and Krishna sway beneath a canopy of roses beside the Yamuna.",
+    ["Meera", "Naman"],
+    "Kadamb Bagh",
+    "Vrindavan, Uttar Pradesh",
+    "2027-03-16",
+    "Phoolon ki Holi",
+    {
+      place: "vrindavan",
+      ink: "#4f2130",
+      paper: "#fff7e8",
+      gold: "#954532",
+      foil: "#b68c52",
+      firstEvent: {
+        time: "10:30",
+        description:
+          "Celebrate with our families under the kadamb trees with music and rose petals.",
+        outfit: "Pastels and floral prints",
+      },
+    },
+  ),
+  scene(
+    "khatu-shyam",
+    "Khatu Shyam Ji",
+    "Khatu darshan",
+    "Rose velvet curtains part for a darshan of Shyam Ji beneath a silver arch.",
+    ["Radha", "Madhav"],
+    "Gulab Bagh",
+    "Khatu, Sikar, Rajasthan",
+    "2027-11-28",
+    "Shyam kirtan",
+    {
+      place: "khatu",
+      ink: "#491628",
+      paper: "#fff6e8",
+      gold: "#874023",
+      foil: "#ca9551",
+      firstEvent: {
+        time: "09:00",
+        description:
+          "Join our families for bhajans in the courtyard, followed by aarti and prasad.",
+        outfit: "Shades of rose and ivory",
+      },
+    },
+  ),
+  scene(
+    "ram-mandir",
+    "Ram Mandir",
+    "Ayodhya",
+    "Ascend the temple steps as golden doors open for a darshan of Ram Lalla.",
+    ["Maithili", "Raghav"],
+    "Sarayu Bagh",
+    "Ayodhya, Uttar Pradesh",
+    "2027-11-21",
+    "Ganesh puja",
+    {
+      place: "ayodhya",
+      ink: "#52270e",
+      paper: "#fff6e3",
+      gold: "#91460d",
+      foil: "#c58529",
+      firstEvent: {
+        time: "09:00",
+        description: "Join our families for morning prayers, followed by prasad in the courtyard.",
+        outfit: "Traditional Indian attire",
       },
     },
   ),
@@ -569,10 +693,87 @@ export const scenes = [
       },
     },
   ),
+  scene(
+    "patang-sky",
+    "Patang",
+    "Kite festival",
+    "Paper kites climb into a rose-gold sky above the old city.",
+    ["Meher", "Arjun"],
+    "Hawa Terrace",
+    "Johari Bazaar, Jaipur",
+    "2028-01-15",
+    "Kite-flying brunch",
+    {
+      motion: "kites",
+      font: "breeze",
+      paper: "#fff1dc",
+      ink: "#4a1d3f",
+      gold: "#a23b52",
+      foil: "#f08c5a",
+      firstEvent: {
+        description: "Bring your steadiest hands for kites, til laddoos and chai on the terrace.",
+        outfit: "Bright and breezy",
+        time: "10:30",
+      },
+    },
+  ),
+  scene(
+    "rangoli-aangan",
+    "Rangoli",
+    "Festive courtyard",
+    "A rangoli draws itself petal by petal beneath garlands of marigold.",
+    ["Saanvi", "Aditya"],
+    "Aangan Haveli",
+    "Old City, Ahmedabad",
+    "2027-11-06",
+    "Haldi",
+    {
+      motion: "rangoli",
+      font: "regal",
+      paper: "#fff3d6",
+      ink: "#7a1c3c",
+      gold: "#b3521a",
+      foil: "#e39a2d",
+      firstEvent: {
+        description: "Help us fill the courtyard with colour, then stay for haldi and garba.",
+        outfit: "Sunshine yellow",
+        time: "09:30",
+      },
+    },
+  ),
+  scene(
+    "akash-deep",
+    "Akash Deep",
+    "Sky lanterns",
+    "Paper lanterns drift up over a still lake as dusk settles.",
+    ["Naina", "Kunal"],
+    "Taal Mahal",
+    "Upper Lake, Bhopal",
+    "2028-02-12",
+    "Lakeside mehendi",
+    {
+      motion: "lanterns",
+      font: "script",
+      paper: "#0c2a3d",
+      ink: "#fff1d6",
+      gold: "#ffcf8a",
+      foil: "#f2a65a",
+      firstEvent: {
+        description: "Mehendi, chaat and old film songs on the lawns by the water.",
+        outfit: "Dusk pinks and gold",
+        time: "11:00",
+      },
+    },
+  ),
 ];
 export type Scene = (typeof scenes)[number];
 export const findScene = (id: string) => scenes.find((scene) => scene.id === id);
 const entryHints: Record<EntrancePlace, string> = {
+  lakshmi: "receive Maa Lakshmi’s blessings",
+  kedar: "walk up to the temple",
+  vrindavan: "set the flower swing in motion",
+  khatu: "draw back the temple curtains",
+  ayodhya: "enter Ram Mandir",
   temple: "step through the doors",
   haveli: "step through the doors",
   jasmine: "part the jasmine curtain",
@@ -581,9 +782,20 @@ const entryHints: Record<EntrancePlace, string> = {
   pine: "follow the path through the pines",
   fort: "watch the fireworks",
 };
+/** What the first scroll does, for designs whose opening is more than "open". */
+const openingActs: Partial<Record<Scene["id"], string>> = {
+  "jashn-noir": "light the sky",
+  "patang-sky": "fly the kites",
+  "rangoli-aangan": "draw the rangoli",
+  "akash-deep": "release the lanterns",
+};
+/** The line on the cover that asks a guest to scroll. */
+export const openingHint = (id: Scene["id"]) => "Scroll to " + (openingActs[id] ?? "open");
 export const previewInstruction = (id: string) => {
   const entry = findScene(id)?.entry;
   if (entry) return "Scroll inside the invitation to " + entryHints[entry.place] + ".";
+  const act = id === "jashn-noir" ? undefined : openingActs[id as Scene["id"]];
+  if (act) return "Scroll inside the invitation to " + act + ".";
   return id === "lotus-dawn"
     ? "Scroll inside the invitation to open the lotus envelope."
     : id === "mor-bagh"
