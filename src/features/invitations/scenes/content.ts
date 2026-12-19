@@ -12,6 +12,8 @@ export const journeyPlaces = ["jasmine", "lake", "train", "pine", "fort"] as con
 export type JourneyPlace = (typeof journeyPlaces)[number];
 export type EntrancePlace =
   JourneyPlace | "khatu" | "ayodhya" | "temple" | "haveli" | "lakshmi" | "kedar" | "vrindavan";
+/** Places whose designs have one wide picture and no phone-size one. */
+export const widePictureOnly: readonly EntrancePlace[] = ["khatu", "lakshmi", "kedar", "vrindavan"];
 type EntranceArt = Palette & { place: EntrancePlace };
 type Artwork = Palette & {
   motion:
