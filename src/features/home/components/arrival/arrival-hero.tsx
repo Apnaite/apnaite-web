@@ -157,7 +157,7 @@ export function ArrivalHero({ scene, header }: ArrivalHeroProps) {
           <Text className="mt-3 max-w-[36ch]">{scene.arrival.description}</Text>
           {createInvitation && (
             <Button
-              href={routes.invitations}
+              href={routes.allInvitations}
               variant="accent"
               size="lg"
               className={cn(styles.arrivalAction, "mt-5 font-extrabold")}
@@ -167,22 +167,24 @@ export function ArrivalHero({ scene, header }: ArrivalHeroProps) {
           )}
         </div>
 
-        {scene.id !== "wedding-house" && <a
-          href={`#${nextSection}`}
-          onClick={onTriggerClick}
-          className={cn(
-            styles.trigger,
-            "inline-flex min-h-[2.875rem] items-center justify-center gap-3 rounded-full border border-border-strong bg-inverse/90 px-5 py-3 text-sm font-extrabold transition-colors hover:bg-primary",
-          )}
-        >
-          {scene.prompts.start ? (
-            <span className={styles.promptStart}>{scene.prompts.start}</span>
-          ) : null}
-          {scene.prompts.travel ? (
-            <span className={styles.promptTravel}>{scene.prompts.travel}</span>
-          ) : null}
-          <span className={styles.promptEnd}>{scene.prompts.end}</span>
-        </a>}
+        {scene.id !== "wedding-house" && (
+          <a
+            href={`#${nextSection}`}
+            onClick={onTriggerClick}
+            className={cn(
+              styles.trigger,
+              "inline-flex min-h-[2.875rem] items-center justify-center gap-3 rounded-full border border-border-strong bg-inverse/90 px-5 py-3 text-sm font-extrabold transition-colors hover:bg-primary",
+            )}
+          >
+            {scene.prompts.start ? (
+              <span className={styles.promptStart}>{scene.prompts.start}</span>
+            ) : null}
+            {scene.prompts.travel ? (
+              <span className={styles.promptTravel}>{scene.prompts.travel}</span>
+            ) : null}
+            <span className={styles.promptEnd}>{scene.prompts.end}</span>
+          </a>
+        )}
       </div>
     </section>
   );

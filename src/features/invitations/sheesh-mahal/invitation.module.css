@@ -276,3 +276,12 @@
     visibility: hidden;
   }
 }
+
+/*
+ * In the editor on a phone, a sheet of fields covers the foot of the preview. The opening keeps
+ * to the part that shows, so the names stay in sight while they are typed.
+ */
+:global(html[data-editor-covered]) .opening {
+  height: calc(100svh - var(--editor-covered));
+  min-height: 0;
+}

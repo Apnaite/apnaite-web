@@ -9,7 +9,7 @@ import { useInvitationDetails } from "../components/use-invitation-details";
 import { useScrollOpening } from "../components/use-scroll-opening";
 import { Entrance } from "./entrance";
 import { AtelierOpening } from "./atelier";
-import type { Scene } from "./content";
+import { journeyPlaces, openingHint, type Scene } from "./content";
 import s from "./scene.module.css";
 
 function Opening({ scene, names }: { scene: Scene; names: string[] }) {
@@ -94,19 +94,20 @@ export function SceneInvitation({ scene, saved }: { scene: Scene; saved?: BloomI
       theme["--gate"] = "url(" + artRoot + "-gate.webp)";
       theme["--gate-phone"] = "url(" + artRoot + "-gate-mobile.webp)";
       theme["--pier"] = "url(" + artRoot + "-pillar.webp)";
-    } else if (scene.entry.place !== "ayodhya") {
+    } else if (journeyPlaces.some((place) => place === scene.entry?.place)) {
       theme["--foreground"] = "url(" + artRoot + "-foreground.webp)";
     }
   }
   const celebrations = (
-    <section className={s.details} id="celebrations">
+    // Family lines sit at the top of this part, and only once the hosts have written them.
+    <section className={s.details} id="celebrations" data-editor-section="functions family">
       {family?.blessings.some(Boolean) && (
         <p>With the blessings of {family.blessings.filter(Boolean).join(" & ")}</p>
       )}
       <p className={s.label}>{family?.hosts}</p>
       <h2>The celebrations</h2>
       {events.map((e, i) => (
-        <article key={i}>
+        <article key={i} data-editor-section="functions">
           <p className={s.label}>
             {scheduleDay(e.date)} · {scheduleTime(e.date, e.time)} IST
           </p>
@@ -117,7 +118,7 @@ export function SceneInvitation({ scene, saved }: { scene: Scene; saved?: BloomI
           {e.outfit && <em>Dress · {e.outfit}</em>}
         </article>
       ))}
-      <footer>
+      <footer data-editor-section="venue extras">
         <p className={s.label}>The venue</p>
         <h3>{venue}</h3>
         <p>{address}</p>
@@ -186,11 +187,15 @@ export function SceneInvitation({ scene, saved }: { scene: Scene; saved?: BloomI
         </Entrance>
       ) : (
         <div className={s.book}>
-          <section key={play} className={s.cover} data-waiting={waiting || undefined}>
+          <section
+            key={play}
+            className={s.cover}
+            data-waiting={waiting || undefined}
+            data-editor-section="cover"
+          >
             {waiting && (
               <span className={s.hint}>
-                {scene.id === "jashn-noir" ? "Scroll to light the sky" : "Scroll to open"}{" "}
-                <ArrowDown size={14} />
+                {openingHint(scene.id)} <ArrowDown size={14} />
               </span>
             )}
             {scene.art ? (

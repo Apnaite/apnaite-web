@@ -145,7 +145,7 @@ function DateChapter({ invitation }: { invitation: BloomInvitation }) {
     date,
   );
   return (
-    <section className={styles.chapter} id="paper">
+    <section className={styles.chapter} id="paper" data-editor-section="cover">
       <Heading>The Date</Heading>
       <p className={styles.scrapePrompt}>✦ Scratch to reveal the date ✦</p>
       <div className={styles.scratchTiles}>
@@ -178,7 +178,7 @@ function Letter({ invitation, isSample }: { invitation: BloomInvitation; isSampl
   const fullNames = invitation.family?.fullNames;
   const hosts = invitation.family?.hosts;
   return (
-    <section className={styles.letter} aria-label="Formal invitation">
+    <section className={styles.letter} aria-label="Formal invitation" data-editor-section="family">
       <Flourish />
       <p className={styles.devotion} lang="hi">
         ॥ श्री गणेशाय नमः ॥
@@ -224,7 +224,7 @@ function Story() {
 function Portraits({ invitation, isSample }: { invitation: BloomInvitation; isSample: boolean }) {
   if (!isSample && !invitation.galleryUrl) return null;
   return (
-    <section className={styles.chapter}>
+    <section className={styles.chapter} data-editor-section="extras">
       <Heading>Us, so far</Heading>
       {isSample ? (
         <>
@@ -272,7 +272,7 @@ function functionStyle(event: FunctionDetails) {
 
 function Celebrations({ invitation }: { invitation: BloomInvitation }) {
   return (
-    <section className={styles.chapter}>
+    <section className={styles.chapter} data-editor-section="functions">
       <Heading>The celebrations</Heading>
       <ol className={styles.timeline}>
         {invitation.events.map((event, index) => {
@@ -350,7 +350,7 @@ function Countdown({ event }: { event: FunctionDetails }) {
     ["Seconds", 1],
   ] as const;
   return (
-    <section className={styles.chapter}>
+    <section className={styles.chapter} data-editor-section="functions">
       <Heading>The celebration begins</Heading>
       <div role="timer" className={styles.countdown} aria-label="Time until the first celebration">
         {units.map(([label, divisor], index) => {
@@ -383,7 +383,7 @@ function Location({ invitation, isSample }: { invitation: BloomInvitation; isSam
   const query = encodeURIComponent(invitation.venue + ", " + invitation.address);
   const map = invitation.mapUrl || "https://www.google.com/maps/search/?api=1&query=" + query;
   return (
-    <section className={styles.chapter}>
+    <section className={styles.chapter} data-editor-section="venue">
       <Heading>Location</Heading>
       <div className={styles.venuePhoto}>
         <Image src={art + "venue.webp"} fill sizes="(max-width: 550px) 90vw, 480px" alt="" />
@@ -440,7 +440,7 @@ function DressCode({ invitation }: { invitation: BloomInvitation }) {
   const outfits = invitation.events.filter((event) => Boolean(event.outfit));
   if (!outfits.length) return null;
   return (
-    <section className={styles.chapter}>
+    <section className={styles.chapter} data-editor-section="functions">
       <Heading>Dress code</Heading>
       <div className={styles.dressArt}>
         <Image src={art + "dress.webp"} fill sizes="(max-width: 550px) 85vw, 440px" alt="" />
@@ -475,7 +475,7 @@ function Families({ invitation }: { invitation: BloomInvitation }) {
   const hosts = invitation.family?.hosts;
   if (!blessings?.length && !hosts) return null;
   return (
-    <section className={styles.chapter}>
+    <section className={styles.chapter} data-editor-section="family">
       <Heading>Our families</Heading>
       {blessings?.length ? (
         <div className={styles.familyGroup}>

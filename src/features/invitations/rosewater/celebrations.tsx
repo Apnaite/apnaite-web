@@ -200,7 +200,11 @@ export function RosewaterCelebrations({
   const activeTone = event ? eventTone(event, selected ?? 0) : tones[0];
 
   return (
-    <section className={styles.celebrations} aria-labelledby={titleId}>
+    <section
+      className={styles.celebrations}
+      aria-labelledby={titleId}
+      data-editor-section="functions"
+    >
       <div className={styles.inner}>
         <div className={styles.sectionHead}>
           <div>
@@ -327,7 +331,7 @@ export function RosewaterGallery({
 function AlbumLink({ album }: { album: string }) {
   const titleId = useId();
   return (
-    <section className={styles.gallery} aria-labelledby={titleId}>
+    <section className={styles.gallery} aria-labelledby={titleId} data-editor-section="extras">
       <div className={styles.inner}>
         <div className={styles.album}>
           <h2 id={titleId}>Our photo album</h2>

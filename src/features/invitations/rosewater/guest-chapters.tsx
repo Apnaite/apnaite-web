@@ -138,6 +138,7 @@ export function RosewaterWishes({ invite, isSample }: GuestChapterProps) {
     <section
       className={`${styles.chapter} ${styles.wishes}`}
       id="rosewater-wishes"
+      data-editor-section="extras"
       aria-labelledby="rosewater-wishes-heading"
     >
       <div className={styles.wishLayout}>
@@ -410,6 +411,7 @@ export function RosewaterVenue({ invite, baseArt }: ChapterProps) {
     <section
       className={`${styles.chapter} ${styles.venue}`}
       id="rosewater-venue"
+      data-editor-section="venue"
       aria-labelledby="rosewater-venue-heading"
     >
       <div className={styles.venueContent}>

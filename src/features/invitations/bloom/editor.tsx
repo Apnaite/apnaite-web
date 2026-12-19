@@ -1,12 +1,27 @@
 "use client";
 
-import { ArrowLeft, ArrowUpRight, Eye, Plus, Trash2 } from "lucide-react";
-import Image from "next/image";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Eye, Plus, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
 import { Button, Field, Input, Textarea } from "@/components/ui";
 import { routes } from "@/config/routes";
+import { DraftNote } from "@/features/dashboard/draft-note";
+import { RecordDesignView } from "@/features/dashboard/record-view";
+import { useDraft } from "@/features/dashboard/use-draft";
+import { cn } from "@/lib/utils";
 
+import {
+  editorPreviewQuery,
+  type EditorMessage,
+  type EditorSection,
+  type PreviewMessage,
+} from "../components/editor-preview";
+import {
+  keepFieldInView,
+  SheetBar,
+  sheetStyles,
+  useSheetAboveKeyboard,
+} from "../components/editor-sheet";
 import { bloomToEvent } from "../events/adapters";
 import { newId } from "../events/ids";
 import { PublishPanel } from "../events/publish-panel";
@@ -22,6 +37,33 @@ type InputError = { field: string; message: string };
 
 const maxEvents = 6;
 const pair = [0, 1] as const;
+
+/**
+ * The form shows one part of the invitation at a time: the part the live preview is showing.
+ * On a wide screen the preview is beside the form. On a phone it fills the screen and the form
+ * is a sheet over its lower half.
+ */
+const stepInfo: Record<EditorSection, { label: string; hint: string }> = {
+  cover: { label: "Cover", hint: "What guests see first: your names, the date and the venue." },
+  family: { label: "Family", hint: "Optional. Who is inviting, and the elders’ blessings." },
+  functions: { label: "Celebrations", hint: "Each function with its date and start time." },
+  venue: { label: "Venue", hint: "Where it happens and how guests get there." },
+  extras: { label: "RSVP & photos", hint: "Optional. Where guests reply, and your photo album." },
+};
+
+function isDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + "T00:00:00Z");
+  return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value;
+}
+
+function isTime(value: string) {
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+
+function isPhone(value: string) {
+  return /^\+?[\d ()-]+$/.test(value) && /^[1-9]\d{7,14}$/.test(value.replace(/\D/g, ""));
+}
 
 function newFunction(key: number, date: string, title = ""): DraftEvent {
   return {
@@ -71,6 +113,53 @@ function draftFrom(invitation: BloomInvitation): Draft {
   };
 }
 
+/**
+ * A draft read back from the host's account. It was saved unchecked and may be from an older
+ * editor, so every field is read as text and anything else is dropped.
+ */
+function readDraft(details: unknown, sample: BloomInvitation): Draft | null {
+  if (!details || typeof details !== "object" || Array.isArray(details)) return null;
+  const saved = details as Record<string, unknown>;
+  const text = (value: unknown) => (typeof value === "string" ? value.slice(0, 300) : "");
+  const textPair = (value: unknown): [string, string] =>
+    Array.isArray(value) ? [text(value[0]), text(value[1])] : ["", ""];
+  const record = (value: unknown) =>
+    value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+  const family = record(saved.family);
+  const events = (Array.isArray(saved.events) ? saved.events : [])
+    .slice(0, maxEvents)
+    .map(record)
+    .map((item, key) => ({
+      key,
+      id: /^[0-9a-f-]{36}$/.test(text(item.id)) ? text(item.id) : newId(),
+      title: text(item.title),
+      date: text(item.date),
+      time: text(item.time),
+      description: text(item.description),
+      outfit: text(item.outfit),
+      location: text(item.location),
+      subSchedule: text(item.subSchedule),
+    }));
+
+  return {
+    names: textPair(saved.names),
+    weddingDate: text(saved.weddingDate),
+    venue: text(saved.venue),
+    address: text(saved.address),
+    mapUrl: text(saved.mapUrl),
+    hostPhone: text(saved.hostPhone),
+    galleryUrl: text(saved.galleryUrl),
+    family: sample.family
+      ? {
+          hosts: text(family.hosts),
+          blessings: textPair(family.blessings),
+          ...(sample.family.fullNames ? { fullNames: textPair(family.fullNames) } : {}),
+        }
+      : undefined,
+    events: events.length ? events : [newFunction(0, "", "Wedding ceremony")],
+  };
+}
+
 function isShareableUrl(value: string, mapsOnly = false) {
   try {
     const url = new URL(value);
@@ -95,12 +184,80 @@ function isShareableUrl(value: string, mapsOnly = false) {
   }
 }
 
-function previewDate(date: string) {
-  if (!date) return "";
-  const parsed = new Date(date + "T12:00:00Z");
-  return Number.isNaN(parsed.valueOf())
-    ? ""
-    : new Intl.DateTimeFormat("en-IN", { dateStyle: "long", timeZone: "UTC" }).format(parsed);
+/** The first thing still missing or wrong in one part of the form. */
+function stepError(step: EditorSection, draft: Draft): InputError | null {
+  const issue = (field: string, message: string) => ({ field, message });
+  if (step === "cover") {
+    if (!draft.names[0].trim()) return issue("first-name", "Enter the first name.");
+    if (!draft.names[1].trim()) return issue("second-name", "Enter the second name.");
+    if (!isDate(draft.weddingDate)) return issue("wedding-date", "Choose the wedding date.");
+    if (!draft.venue.trim()) return issue("venue", "Enter a venue name.");
+  }
+  if (step === "functions") {
+    for (const item of draft.events) {
+      const field = "function-" + item.key;
+      if (!item.title.trim()) return issue(field + "-title", "Enter a function name.");
+      if (!isDate(item.date)) return issue(field + "-date", "Choose the date.");
+      if (!isTime(item.time)) return issue(field + "-time", "Choose the start time.");
+    }
+  }
+  if (step === "venue") {
+    const mapUrl = draft.mapUrl.trim();
+    if (!draft.venue.trim()) return issue("venue", "Enter a venue name.");
+    if (!draft.address.trim()) return issue("address", "Enter the venue address.");
+    if (mapUrl && !isShareableUrl(mapUrl, true)) {
+      return issue("map-url", "Use an HTTPS link copied from Google Maps.");
+    }
+  }
+  if (step === "extras") {
+    const phone = draft.hostPhone.trim();
+    const galleryUrl = draft.galleryUrl?.trim() ?? "";
+    if (phone && !isPhone(phone)) {
+      return issue("host-phone", "Enter a WhatsApp number with its country code.");
+    }
+    if (galleryUrl && !isShareableUrl(galleryUrl)) {
+      return issue("gallery-url", "Use an HTTPS link to your photo album.");
+    }
+  }
+  return null;
+}
+
+/** The part of the form a field is in. The venue name shows on the cover and with the venue. */
+function stepOfField(field: string, current: EditorSection): EditorSection {
+  if (field === "venue") return current === "venue" ? "venue" : "cover";
+  if (field === "address" || field === "map-url") return "venue";
+  if (field === "host-phone" || field === "gallery-url") return "extras";
+  if (field.startsWith("function-")) return "functions";
+  if (field.startsWith("family-")) return "family";
+  return field === "form" ? current : "cover";
+}
+
+/**
+ * What the live preview shows while the host is still typing: their details, with the sample's
+ * in every required place they haven't filled yet. Optional details show only once typed.
+ */
+function previewInvitation(draft: Draft, sample: BloomInvitation) {
+  const weddingDate = isDate(draft.weddingDate) ? draft.weddingDate : sample.weddingDate;
+  const venue = draft.venue.trim();
+  const mapUrl = draft.mapUrl.trim();
+  const galleryUrl = draft.galleryUrl?.trim() ?? "";
+  const phone = draft.hostPhone.trim();
+  return validateBloomInvitation({
+    names: [draft.names[0].trim() || sample.names[0], draft.names[1].trim() || sample.names[1]],
+    weddingDate,
+    venue: venue || sample.venue,
+    address: draft.address.trim() || (venue ? "Venue address" : sample.address),
+    mapUrl: isShareableUrl(mapUrl, true) ? mapUrl : "",
+    galleryUrl: isShareableUrl(galleryUrl) ? galleryUrl : "",
+    hostPhone: isPhone(phone) ? phone : "",
+    family: draft.family,
+    events: draft.events.map((item, index) => ({
+      ...item,
+      title: item.title.trim() || sample.events[index]?.title || "Function " + (index + 1),
+      date: isDate(item.date) ? item.date : weddingDate,
+      time: isTime(item.time) ? item.time : (sample.events[index]?.time ?? "18:00"),
+    })),
+  });
 }
 
 export function BloomEditor({
@@ -127,16 +284,161 @@ export function BloomEditor({
   const [review, setReview] = useState<Review | null>(null);
   const [preparing, setPreparing] = useState(false);
   const [error, setError] = useState<InputError>();
+  // Until the invitation has its guest link, a signed-in host's details are kept as a draft.
+  const draftStore = useDraft({
+    templateId: design.id,
+    enabled: !existing && !publishing.saved,
+    value: draft,
+    title: draft.names
+      .map((name) => name.trim())
+      .filter(Boolean)
+      .join(" & "),
+    read: (details) => readDraft(details, sample),
+    onRestore(saved) {
+      nextEventKey.current = saved.events.length;
+      setDraft(saved);
+    },
+  });
   const formRef = useRef<HTMLFormElement>(null);
   const editorTitle = useRef<HTMLHeadingElement>(null);
   const reviewTitle = useRef<HTMLHeadingElement>(null);
   const nextEventKey = useRef(existing ? existing.invitation.events.length : 1);
   const revision = useRef(0);
   const preparingLink = useRef(false);
+  const livePreview = useRef<HTMLIFrameElement>(null);
+  const stepNav = useRef<HTMLElement>(null);
+  const pendingFocus = useRef<string>(undefined);
+  const [step, setStep] = useState<EditorSection>("cover");
+  const [sheetOpen, setSheetOpen] = useState(true);
+  // How much of the preview shows above the sheet, as last told to the preview.
+  const shown = useRef(1);
+  const hasFamily = draft.family !== undefined;
+  const steps = useMemo<EditorSection[]>(
+    () => ["cover", ...(hasFamily ? (["family"] as const) : []), "functions", "venue", "extras"],
+    [hasFamily],
+  );
+  const stepIndex = steps.indexOf(step);
+  const lastStep = stepIndex === steps.length - 1;
+  const previewDetails = useMemo(() => previewInvitation(draft, sample), [draft, sample]);
+  // What the preview frame is told when it loads, read from event handlers only.
+  const latest = useRef({ details: previewDetails, step, steps });
+
+  const postToPreview = useCallback((message: Omit<EditorMessage, "source">) => {
+    livePreview.current?.contentWindow?.postMessage(
+      { source: "apnaite-editor", ...message } satisfies EditorMessage,
+      window.location.origin,
+    );
+  }, []);
+
+  useSheetAboveKeyboard();
 
   useEffect(() => {
     if (review) reviewTitle.current?.focus();
   }, [review]);
+
+  // On a phone the sheet covers the lower part of the invitation. The preview is told how much
+  // still shows, so the part "in view" is one the host can see.
+  useEffect(() => {
+    const form = formRef.current;
+    const frame = livePreview.current;
+    if (review || !form || !frame) return;
+    const measure = () => {
+      const sheet = form.getBoundingClientRect();
+      const box = frame.getBoundingClientRect();
+      const over = box.height > 0 && sheet.left < box.right && sheet.right > box.left;
+      const covered = over ? Math.max(0, box.bottom - Math.max(sheet.top, box.top)) : 0;
+      const visible = over ? 1 - Math.min(covered, box.height) / box.height : 1;
+      if (Math.abs(visible - shown.current) < 0.02) return;
+      shown.current = visible;
+      postToPreview({ visible });
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(form);
+    observer.observe(frame);
+    window.visualViewport?.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.visualViewport?.removeEventListener("resize", measure);
+    };
+  }, [review, postToPreview]);
+
+  useEffect(() => {
+    latest.current = { details: previewDetails ?? latest.current.details, step, steps };
+  });
+
+  // Typing shows in the preview at once. The stationery design reloads its page for every
+  // change, so it waits for a pause.
+  useEffect(() => {
+    if (!previewDetails) return;
+    const timer = window.setTimeout(
+      () => postToPreview({ invitation: previewDetails }),
+      design.id === "shubh-vivah" ? 600 : 60,
+    );
+    return () => window.clearTimeout(timer);
+  }, [previewDetails, postToPreview, design.id]);
+
+  useEffect(() => {
+    function message(event: MessageEvent) {
+      if (
+        event.origin !== window.location.origin ||
+        event.source !== livePreview.current?.contentWindow
+      ) {
+        return;
+      }
+      const data = event.data as Partial<PreviewMessage> | null;
+      if (!data || data.source !== "apnaite-preview") return;
+      if (data.type === "ready") {
+        postToPreview({
+          invitation: latest.current.details,
+          section: latest.current.step,
+          visible: shown.current,
+        });
+      } else if (data.type === "section" && data.section) {
+        // The host scrolled the preview: show the fields for the part now in view.
+        if (latest.current.steps.includes(data.section)) setStep(data.section);
+      }
+    }
+    window.addEventListener("message", message);
+    return () => window.removeEventListener("message", message);
+  }, [postToPreview]);
+
+  // The optional parts are folded disclosures. As the current step they are always open.
+  useEffect(() => {
+    const panel = formRef.current?.querySelector<HTMLDetailsElement>(
+      'details[data-step="' + step + '"]',
+    );
+    if (panel) panel.open = true;
+  }, [step, review]);
+
+  useEffect(() => {
+    if (!pendingFocus.current) return;
+    focusField(pendingFocus.current);
+    pendingFocus.current = undefined;
+  });
+
+  /** Shows one part of the form and brings the same part of the invitation into the preview. */
+  function goTo(next: EditorSection) {
+    setStep(next);
+    postToPreview({ section: next });
+    requestAnimationFrame(() => {
+      const nav = stepNav.current;
+      if (nav && nav.getBoundingClientRect().top < 0) nav.scrollIntoView({ block: "start" });
+    });
+  }
+
+  function reveal(problem: InputError) {
+    setError(problem);
+    setSheetOpen(true);
+    const target = stepOfField(problem.field, step);
+    pendingFocus.current = problem.field;
+    if (target !== step) goTo(target);
+  }
+
+  function nextStep() {
+    const problem = stepError(step, draft);
+    if (problem) reveal(problem);
+    else goTo(steps[stepIndex + 1]);
+  }
 
   function amend<K extends keyof Draft>(key: K, value: Draft[K]) {
     setDraft((current) => ({ ...current, [key]: value }));
@@ -212,43 +514,18 @@ export function BloomEditor({
     event.preventDefault();
     if (preparingLink.current) return;
 
-    function invalid(field: string, message: string) {
-      setError({ field, message });
-      focusField(field);
+    for (const id of steps) {
+      const problem = stepError(id, draft);
+      if (problem) return reveal(problem);
     }
-
-    const names: BloomInvitation["names"] = [draft.names[0].trim(), draft.names[1].trim()];
-    const venue = draft.venue.trim();
-    const address = draft.address.trim();
-    const mapUrl = draft.mapUrl.trim();
-    const galleryUrl = draft.galleryUrl?.trim() ?? "";
-    const phone = draft.hostPhone.trim();
-    const phoneDigits = phone.replace(/\D/g, "");
-
-    if (!names[0]) return invalid("first-name", "Enter the first name.");
-    if (!names[1]) return invalid("second-name", "Enter the second name.");
-    if (!venue) return invalid("venue", "Enter a venue name.");
-    if (!address) return invalid("address", "Enter the venue address.");
-    if (mapUrl && !isShareableUrl(mapUrl, true)) {
-      return invalid("map-url", "Use an HTTPS link copied from Google Maps.");
-    }
-    if (galleryUrl && !isShareableUrl(galleryUrl)) {
-      return invalid("gallery-url", "Use an HTTPS link to your photo album.");
-    }
-    if (phone && (!/^\+?[\d ()-]+$/.test(phone) || !/^[1-9]\d{7,14}$/.test(phoneDigits))) {
-      return invalid("host-phone", "Enter a WhatsApp number with its country code.");
-    }
-    const untitled = draft.events.find((item) => !item.title.trim());
-    if (untitled) return invalid("function-" + untitled.key + "-title", "Enter a function name.");
-
     const details = validateBloomInvitation({
       ...draft,
-      names,
-      venue,
-      address,
-      mapUrl,
-      galleryUrl,
-      hostPhone: phoneDigits,
+      names: [draft.names[0].trim(), draft.names[1].trim()],
+      venue: draft.venue.trim(),
+      address: draft.address.trim(),
+      mapUrl: draft.mapUrl.trim(),
+      galleryUrl: draft.galleryUrl?.trim() ?? "",
+      hostPhone: draft.hostPhone.replace(/\D/g, ""),
     });
     if (!details) {
       setError({ field: "form", message: "Check the dates, links and wedding details." });
@@ -283,13 +560,28 @@ export function BloomEditor({
     editorTitle.current?.focus();
   }
 
+  function startOver() {
+    const fresh = emptyDraft(sample);
+    nextEventKey.current = 1;
+    markEdited();
+    void draftStore.discard(fresh);
+    setDraft(fresh);
+    goTo("cover");
+  }
+
   const getError = (field: string) => (error?.field === field ? error.message : undefined);
-  const previewNames = draft.names.map((name) => name.trim());
+  /** For fields outside the current step, which are hidden. */
+  const off = (...shownIn: EditorSection[]) => !shownIn.includes(step) && styles.offStep;
 
   return (
-    <main className={styles.editor} aria-labelledby="invitation-editor-title">
+    <main
+      className={cn(styles.editor, !review && sheetStyles.root)}
+      data-mode={review ? "review" : "edit"}
+      aria-labelledby="invitation-editor-title"
+    >
+      {!existing && <RecordDesignView design={design.id} />}
       <div className={styles.inner}>
-        <header className={styles.intro}>
+        <header className={cn(styles.intro, !review && sheetStyles.top)}>
           <Button href={routes.invitations} variant="link">
             <ArrowLeft aria-hidden /> All designs
           </Button>
@@ -350,191 +642,111 @@ export function BloomEditor({
           </div>
         ) : (
           <div className={styles.columns}>
-            <form ref={formRef} className={styles.form} onSubmit={submit} onInput={markEdited}>
-              <fieldset className={styles.panel}>
-                <legend>Wedding details</legend>
-                <div className={styles.twoColumns}>
-                  {pair.map((index) => {
-                    const field = index === 0 ? "first-name" : "second-name";
-                    return (
-                      <Field
-                        key={field}
-                        label={index === 0 ? "First name" : "Second name"}
-                        error={getError(field)}
+            <form
+              ref={formRef}
+              className={cn(styles.form, sheetStyles.sheet)}
+              data-open={sheetOpen}
+              onSubmit={submit}
+              onInput={markEdited}
+              onFocus={keepFieldInView}
+              noValidate
+            >
+              <SheetBar
+                label={stepInfo[step].label}
+                count={stepIndex + 1 + " of " + steps.length}
+                open={sheetOpen}
+                onOpenChange={setSheetOpen}
+                onPrevious={stepIndex > 0 ? () => goTo(steps[stepIndex - 1]) : undefined}
+                onNext={lastStep ? undefined : () => goTo(steps[stepIndex + 1])}
+              />
+              <nav ref={stepNav} className={styles.stepNav} aria-label="Parts of the invitation">
+                <ol>
+                  {steps.map((id, index) => (
+                    <li key={id}>
+                      <button
+                        type="button"
+                        aria-current={id === step ? "step" : undefined}
+                        onClick={() => goTo(id)}
                       >
-                        <Input
-                          name={field}
-                          autoComplete="off"
-                          required
-                          maxLength={45}
-                          value={draft.names[index]}
-                          onChange={(event) => changeName(index, event.currentTarget.value)}
-                        />
-                      </Field>
-                    );
-                  })}
-                </div>
-                <Field label="Wedding date">
-                  <Input
-                    name="wedding-date"
-                    type="date"
-                    className={styles.date}
-                    required
-                    max="9999-12-31"
-                    value={draft.weddingDate}
-                    onInput={(event) => changeDate(event.currentTarget.value)}
-                  />
-                </Field>
-              </fieldset>
+                        <span>{index + 1}</span> {stepInfo[id].label}
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+                <p>{stepInfo[step].hint}</p>
+              </nav>
 
-              <fieldset className={styles.panel}>
-                <legend>Venue</legend>
-                <Field label="Venue name" error={getError("venue")}>
-                  <Input
-                    name="venue"
-                    required
-                    maxLength={100}
-                    value={draft.venue}
-                    onChange={(event) => amend("venue", event.currentTarget.value)}
-                  />
-                </Field>
-                <Field label="Venue address" error={getError("address")}>
-                  <Textarea
-                    name="address"
-                    required
-                    rows={2}
-                    maxLength={180}
-                    value={draft.address}
-                    onChange={(event) => amend("address", event.currentTarget.value)}
-                  />
-                </Field>
-              </fieldset>
-
-              <fieldset className={styles.panel}>
-                <legend>Celebration schedule</legend>
-                {draft.events.map((item, index) => {
-                  const field = "function-" + item.key;
-                  return (
-                    <fieldset className={styles.event} key={item.key}>
-                      <legend>Function {index + 1}</legend>
-                      <Field label="Function name" error={getError(field + "-title")}>
-                        <Input
-                          name={field + "-title"}
-                          required
-                          maxLength={64}
-                          value={item.title}
-                          onChange={(event) =>
-                            changeEvent(item.key, "title", event.currentTarget.value)
-                          }
-                        />
-                      </Field>
-                      <div className={styles.twoColumns}>
-                        <Field label="Function date">
-                          <Input
-                            name={field + "-date"}
-                            type="date"
-                            className={styles.date}
-                            required
-                            max="9999-12-31"
-                            value={item.date}
-                            onInput={(event) =>
-                              changeEvent(item.key, "date", event.currentTarget.value)
-                            }
-                          />
-                        </Field>
-                        <Field label="Start time">
-                          <Input
-                            name={field + "-time"}
-                            type="time"
-                            className={styles.date}
-                            required
-                            value={item.time}
-                            onInput={(event) =>
-                              changeEvent(item.key, "time", event.currentTarget.value)
-                            }
-                          />
-                        </Field>
-                      </div>
-                      <details className={styles.disclosure}>
-                        <summary>Optional function details</summary>
-                        <div className={styles.disclosureFields}>
-                          <div className={styles.twoColumns}>
-                            <Field label="Dress code">
-                              <Input
-                                name={field + "-outfit"}
-                                maxLength={80}
-                                value={item.outfit}
-                                onChange={(event) =>
-                                  changeEvent(item.key, "outfit", event.currentTarget.value)
-                                }
-                              />
-                            </Field>
-                            <Field label="Function location">
-                              <Input
-                                name={field + "-location"}
-                                maxLength={100}
-                                value={item.location}
-                                onChange={(event) =>
-                                  changeEvent(item.key, "location", event.currentTarget.value)
-                                }
-                              />
-                            </Field>
-                          </div>
-                          {design.id === "rambagh-palace" && (
-                            <Field label="Additional timings" hint="Separate each timing with a |.">
-                              <Input
-                                name={field + "-timings"}
-                                maxLength={140}
-                                value={item.subSchedule}
-                                onChange={(event) =>
-                                  changeEvent(item.key, "subSchedule", event.currentTarget.value)
-                                }
-                              />
-                            </Field>
-                          )}
-                          <Field label="Note for guests">
-                            <Textarea
-                              name={field + "-description"}
-                              rows={2}
-                              maxLength={140}
-                              value={item.description}
-                              onChange={(event) =>
-                                changeEvent(item.key, "description", event.currentTarget.value)
-                              }
-                            />
-                          </Field>
-                        </div>
-                      </details>
-                      {draft.events.length > 1 && (
-                        <Button
-                          variant="link"
-                          className={styles.remove}
-                          aria-label={"Remove function " + (index + 1)}
-                          onClick={() => removeFunction(item.key)}
+              <div className={cn(styles.fields, sheetStyles.fields)}>
+                <fieldset className={cn(styles.panel, off("cover"))}>
+                  <legend>Wedding details</legend>
+                  <div className={styles.twoColumns}>
+                    {pair.map((index) => {
+                      const field = index === 0 ? "first-name" : "second-name";
+                      return (
+                        <Field
+                          key={field}
+                          label={index === 0 ? "First name" : "Second name"}
+                          error={getError(field)}
                         >
-                          <Trash2 aria-hidden /> Remove function
-                        </Button>
-                      )}
-                    </fieldset>
-                  );
-                })}
-                <Button
-                  className={styles.add}
-                  variant="outline"
-                  disabled={draft.events.length >= maxEvents}
-                  onClick={addFunction}
-                >
-                  <Plus aria-hidden /> Add a function
-                </Button>
-                {draft.events.length === maxEvents && (
-                  <p className={styles.hint}>This invitation can show up to six functions.</p>
-                )}
-              </fieldset>
+                          <Input
+                            name={field}
+                            autoComplete="off"
+                            required
+                            maxLength={45}
+                            placeholder={sample.names[index]}
+                            value={draft.names[index]}
+                            onChange={(event) => changeName(index, event.currentTarget.value)}
+                          />
+                        </Field>
+                      );
+                    })}
+                  </div>
+                  <Field label="Wedding date" error={getError("wedding-date")}>
+                    <Input
+                      name="wedding-date"
+                      type="date"
+                      className={styles.date}
+                      required
+                      max="9999-12-31"
+                      value={draft.weddingDate}
+                      onInput={(event) => changeDate(event.currentTarget.value)}
+                    />
+                  </Field>
+                </fieldset>
 
-              <details className={styles.optionalPanel}>
-                <summary>Directions, contact and photos</summary>
-                <div className={styles.disclosureFields}>
-                  <Field label="Google Maps link" error={getError("map-url")}>
+                <fieldset className={cn(styles.panel, off("cover", "venue"))}>
+                  <legend>Venue</legend>
+                  <Field label="Venue name" error={getError("venue")}>
+                    <Input
+                      name="venue"
+                      required
+                      maxLength={100}
+                      placeholder={sample.venue}
+                      value={draft.venue}
+                      onChange={(event) => amend("venue", event.currentTarget.value)}
+                    />
+                  </Field>
+                  <Field
+                    label="Venue address"
+                    error={getError("address")}
+                    className={cn(off("venue"))}
+                  >
+                    <Textarea
+                      name="address"
+                      required
+                      rows={2}
+                      maxLength={180}
+                      placeholder={sample.address}
+                      value={draft.address}
+                      onChange={(event) => amend("address", event.currentTarget.value)}
+                    />
+                  </Field>
+                  <Field
+                    label="Google Maps link"
+                    hint="Optional. Guests tap it for directions."
+                    error={getError("map-url")}
+                    className={cn(off("venue"))}
+                  >
                     <Input
                       name="map-url"
                       inputMode="url"
@@ -544,124 +756,274 @@ export function BloomEditor({
                       onChange={(event) => amend("mapUrl", event.currentTarget.value)}
                     />
                   </Field>
-                  <Field
-                    label="Host WhatsApp number"
-                    hint="Include the country code so guests can reach you."
-                    error={getError("host-phone")}
-                  >
-                    <Input
-                      name="host-phone"
-                      type="tel"
-                      placeholder="+91"
-                      maxLength={28}
-                      value={draft.hostPhone}
-                      onChange={(event) => amend("hostPhone", event.currentTarget.value)}
-                    />
-                  </Field>
-                  <Field label="Photo album link" error={getError("gallery-url")}>
-                    <Input
-                      name="gallery-url"
-                      inputMode="url"
-                      placeholder="https://"
-                      maxLength={256}
-                      value={draft.galleryUrl ?? ""}
-                      onChange={(event) => amend("galleryUrl", event.currentTarget.value)}
-                    />
-                  </Field>
-                </div>
-              </details>
+                </fieldset>
 
-              {draft.family && (
-                <details className={styles.optionalPanel}>
-                  <summary>Family invitation and blessings</summary>
+                <fieldset className={cn(styles.panel, off("functions"))}>
+                  <legend>Celebration schedule</legend>
+                  {draft.events.map((item, index) => {
+                    const field = "function-" + item.key;
+                    return (
+                      <fieldset className={styles.event} key={item.key}>
+                        <legend>Function {index + 1}</legend>
+                        <Field label="Function name" error={getError(field + "-title")}>
+                          <Input
+                            name={field + "-title"}
+                            required
+                            maxLength={64}
+                            value={item.title}
+                            onChange={(event) =>
+                              changeEvent(item.key, "title", event.currentTarget.value)
+                            }
+                          />
+                        </Field>
+                        <div className={styles.twoColumns}>
+                          <Field label="Function date" error={getError(field + "-date")}>
+                            <Input
+                              name={field + "-date"}
+                              type="date"
+                              className={styles.date}
+                              required
+                              max="9999-12-31"
+                              value={item.date}
+                              onInput={(event) =>
+                                changeEvent(item.key, "date", event.currentTarget.value)
+                              }
+                            />
+                          </Field>
+                          <Field label="Start time" error={getError(field + "-time")}>
+                            <Input
+                              name={field + "-time"}
+                              type="time"
+                              className={styles.date}
+                              required
+                              value={item.time}
+                              onInput={(event) =>
+                                changeEvent(item.key, "time", event.currentTarget.value)
+                              }
+                            />
+                          </Field>
+                        </div>
+                        <details className={styles.disclosure}>
+                          <summary>Optional function details</summary>
+                          <div className={styles.disclosureFields}>
+                            <div className={styles.twoColumns}>
+                              <Field label="Dress code">
+                                <Input
+                                  name={field + "-outfit"}
+                                  maxLength={80}
+                                  value={item.outfit}
+                                  onChange={(event) =>
+                                    changeEvent(item.key, "outfit", event.currentTarget.value)
+                                  }
+                                />
+                              </Field>
+                              <Field label="Function location">
+                                <Input
+                                  name={field + "-location"}
+                                  maxLength={100}
+                                  value={item.location}
+                                  onChange={(event) =>
+                                    changeEvent(item.key, "location", event.currentTarget.value)
+                                  }
+                                />
+                              </Field>
+                            </div>
+                            {design.id === "rambagh-palace" && (
+                              <Field
+                                label="Additional timings"
+                                hint="Separate each timing with a |."
+                              >
+                                <Input
+                                  name={field + "-timings"}
+                                  maxLength={140}
+                                  value={item.subSchedule}
+                                  onChange={(event) =>
+                                    changeEvent(item.key, "subSchedule", event.currentTarget.value)
+                                  }
+                                />
+                              </Field>
+                            )}
+                            <Field label="Note for guests">
+                              <Textarea
+                                name={field + "-description"}
+                                rows={2}
+                                maxLength={140}
+                                value={item.description}
+                                onChange={(event) =>
+                                  changeEvent(item.key, "description", event.currentTarget.value)
+                                }
+                              />
+                            </Field>
+                          </div>
+                        </details>
+                        {draft.events.length > 1 && (
+                          <Button
+                            variant="link"
+                            className={styles.remove}
+                            aria-label={"Remove function " + (index + 1)}
+                            onClick={() => removeFunction(item.key)}
+                          >
+                            <Trash2 aria-hidden /> Remove function
+                          </Button>
+                        )}
+                      </fieldset>
+                    );
+                  })}
+                  <Button
+                    className={styles.add}
+                    variant="outline"
+                    disabled={draft.events.length >= maxEvents}
+                    onClick={addFunction}
+                  >
+                    <Plus aria-hidden /> Add a function
+                  </Button>
+                  {draft.events.length === maxEvents && (
+                    <p className={styles.hint}>This invitation can show up to six functions.</p>
+                  )}
+                </fieldset>
+
+                <details data-step="extras" className={cn(styles.optionalPanel, off("extras"))}>
+                  <summary>RSVP contact and photos</summary>
                   <div className={styles.disclosureFields}>
-                    <Field label="Invited by">
+                    <Field
+                      label="Host WhatsApp number"
+                      hint="Include the country code so guests can reach you."
+                      error={getError("host-phone")}
+                    >
                       <Input
-                        name="family-hosts"
-                        maxLength={120}
-                        value={draft.family.hosts}
-                        onChange={(event) => {
-                          const hosts = event.currentTarget.value;
-                          setDraft((current) =>
-                            current.family
-                              ? { ...current, family: { ...current.family, hosts } }
-                              : current,
-                          );
-                        }}
+                        name="host-phone"
+                        type="tel"
+                        placeholder="+91"
+                        maxLength={28}
+                        value={draft.hostPhone}
+                        onChange={(event) => amend("hostPhone", event.currentTarget.value)}
                       />
                     </Field>
-                    {draft.family.fullNames && (
+                    <Field label="Photo album link" error={getError("gallery-url")}>
+                      <Input
+                        name="gallery-url"
+                        inputMode="url"
+                        placeholder="https://"
+                        maxLength={256}
+                        value={draft.galleryUrl ?? ""}
+                        onChange={(event) => amend("galleryUrl", event.currentTarget.value)}
+                      />
+                    </Field>
+                  </div>
+                </details>
+
+                {draft.family && (
+                  <details data-step="family" className={cn(styles.optionalPanel, off("family"))}>
+                    <summary>Family invitation and blessings</summary>
+                    <div className={styles.disclosureFields}>
+                      <Field label="Invited by">
+                        <Input
+                          name="family-hosts"
+                          maxLength={120}
+                          value={draft.family.hosts}
+                          onChange={(event) => {
+                            const hosts = event.currentTarget.value;
+                            setDraft((current) =>
+                              current.family
+                                ? { ...current, family: { ...current.family, hosts } }
+                                : current,
+                            );
+                          }}
+                        />
+                      </Field>
+                      {draft.family.fullNames && (
+                        <div className={styles.twoColumns}>
+                          {pair.map((index) => (
+                            <Field key={index} label={"Formal name " + (index + 1)}>
+                              <Input
+                                name={"family-formal-name-" + (index + 1)}
+                                maxLength={85}
+                                value={draft.family?.fullNames?.[index] ?? ""}
+                                onChange={(event) =>
+                                  changeFamilyPair("fullNames", index, event.currentTarget.value)
+                                }
+                              />
+                            </Field>
+                          ))}
+                        </div>
+                      )}
                       <div className={styles.twoColumns}>
                         {pair.map((index) => (
-                          <Field key={index} label={"Formal name " + (index + 1)}>
+                          <Field key={index} label={"Blessing name " + (index + 1)}>
                             <Input
-                              name={"family-formal-name-" + (index + 1)}
+                              name={"family-blessing-" + (index + 1)}
                               maxLength={85}
-                              value={draft.family?.fullNames?.[index] ?? ""}
+                              value={draft.family?.blessings[index] ?? ""}
                               onChange={(event) =>
-                                changeFamilyPair("fullNames", index, event.currentTarget.value)
+                                changeFamilyPair("blessings", index, event.currentTarget.value)
                               }
                             />
                           </Field>
                         ))}
                       </div>
-                    )}
-                    <div className={styles.twoColumns}>
-                      {pair.map((index) => (
-                        <Field key={index} label={"Blessing name " + (index + 1)}>
-                          <Input
-                            name={"family-blessing-" + (index + 1)}
-                            maxLength={85}
-                            value={draft.family?.blessings[index] ?? ""}
-                            onChange={(event) =>
-                              changeFamilyPair("blessings", index, event.currentTarget.value)
-                            }
-                          />
-                        </Field>
-                      ))}
                     </div>
-                  </div>
-                </details>
-              )}
+                  </details>
+                )}
 
-              <div className={styles.submit}>
-                <Button type="submit" size="lg" disabled={preparing}>
+                {getError("form") && (
+                  <p className={styles.formError} role="alert">
+                    {getError("form")}
+                  </p>
+                )}
+                <DraftNote
+                  status={draftStore.status}
+                  hasDraft={draftStore.hasDraft}
+                  onStartOver={startOver}
+                />
+              </div>
+              <div className={cn(styles.submit, sheetStyles.actions)}>
+                {stepIndex > 0 && (
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className={styles.backButton}
+                    onClick={() => goTo(steps[stepIndex - 1])}
+                  >
+                    <ArrowLeft aria-hidden /> Back
+                  </Button>
+                )}
+                {!lastStep && (
+                  <Button size="lg" onClick={nextStep}>
+                    Next: {stepInfo[steps[stepIndex + 1]].label} <ArrowRight aria-hidden />
+                  </Button>
+                )}
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={preparing}
+                  className={cn(!lastStep && styles.offStep)}
+                >
                   <Eye aria-hidden /> {preparing ? "Preparing preview…" : "Preview invitation"}
                 </Button>
               </div>
-              {getError("form") && (
-                <p className={styles.formError} role="alert">
-                  {getError("form")}
-                </p>
-              )}
             </form>
 
-            <aside className={styles.sidebar} aria-label="Selected invitation design">
-              <div className={styles.designCard}>
-                <Image
-                  src={"/images/invitation-previews/" + design.id + ".webp"}
-                  alt=""
-                  width={460}
-                  height={818}
-                  className={styles.sampleArt}
-                />
-                <div>
-                  <p className={styles.label}>Selected design</p>
-                  <h2>{design.title}</h2>
-                  {previewNames.some(Boolean) && <p>{previewNames.filter(Boolean).join(" & ")}</p>}
-                  {draft.weddingDate && <p>{previewDate(draft.weddingDate)}</p>}
-                  {draft.venue.trim() && <p>{draft.venue.trim()}</p>}
+            <aside className={cn(styles.sidebar, sheetStyles.stage)} aria-label="Live preview">
+              <section className={styles.livePreview}>
+                <div className={styles.livePreviewHeading}>
+                  <p>Live preview</p>
+                  <span>{stepInfo[step].label}</span>
                 </div>
-                <Button
-                  href={design.guest}
-                  variant="outline"
-                  target="_blank"
-                  rel="noreferrer"
-                  className={styles.sampleLink}
-                >
-                  View sample <ArrowUpRight aria-hidden />
-                </Button>
-              </div>
+                <div className={styles.liveFrameWrap}>
+                  {/* The sandbox keeps the design's links, pop-ups and downloads inside the frame. */}
+                  <iframe
+                    ref={livePreview}
+                    title={design.title + " live invitation preview"}
+                    src={design.guest + editorPreviewQuery}
+                    className={styles.liveFrame}
+                    sandbox="allow-scripts allow-same-origin allow-forms"
+                  />
+                </div>
+                <p className={styles.livePreviewNote}>
+                  Sample details show until you add yours. Scroll the preview to move through the
+                  invitation.
+                </p>
+              </section>
             </aside>
           </div>
         )}

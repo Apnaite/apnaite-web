@@ -2,13 +2,92 @@
 
 import { ArrowDown, MapPin, MessageCircle } from "lucide-react";
 import Image from "next/image";
-import { useId, useRef } from "react";
+import { useId, useRef, type Ref } from "react";
 
 import { scheduleTime } from "../bloom/calendar";
 import type { CardDesign } from "./content";
 import { coverDate, type CardDetails } from "./details";
 import { CardCover } from "./cover";
 import styles from "./paper.module.css";
+
+/** The card's second page: when, where, the hosts' note and how to reply. */
+export function CardDetailSheet({
+  design,
+  details,
+  id,
+  ref,
+  headingAs: Heading = "h2",
+}: {
+  design: CardDesign;
+  details: CardDetails;
+  id?: string;
+  ref?: Ref<HTMLElement>;
+  headingAs?: "h2" | "p";
+}) {
+  const headingId = useId();
+  const location = details.venue + ", " + details.address;
+  const maps = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(location);
+  const reply = encodeURIComponent(
+    "Hi! I’m replying to your invitation for " +
+      details.title +
+      " on " +
+      coverDate(details.date) +
+      ".",
+  );
+
+  return (
+    <section
+      id={id}
+      ref={ref}
+      tabIndex={-1}
+      aria-labelledby={headingId}
+      className={styles.sheet + " " + styles.detailSheet}
+      data-design={design.id}
+    >
+      <div className={styles.detailTrim}>
+        <Image src={design.artwork} alt="" fill sizes="(max-width: 45rem) 92vw, 30rem" />
+      </div>
+      <div className={styles.detailCopy}>
+        <Heading id={headingId} className={styles.detailsTitle}>
+          Event details
+        </Heading>
+        <dl className={styles.facts}>
+          <div>
+            <dt>When</dt>
+            <dd>
+              <time dateTime={details.date + "T" + details.time + ":00+05:30"}>
+                <span>{coverDate(details.date)}</span>
+                <span>{scheduleTime(details.date, details.time)} IST</span>
+              </time>
+            </dd>
+          </div>
+          <div>
+            <dt>Where</dt>
+            <dd>
+              <span>{details.venue}</span>
+              <span className={styles.address}>{details.address}</span>
+            </dd>
+          </div>
+        </dl>
+        {details.note && <p className={styles.note}>{details.note}</p>}
+        <div className={styles.detailActions}>
+          <a href={maps} target="_blank" rel="noreferrer">
+            <MapPin size={15} aria-hidden /> Directions
+          </a>
+          {details.whatsapp && (
+            <a
+              href={"https://wa.me/" + details.whatsapp + "?text=" + reply}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <MessageCircle size={15} aria-hidden /> RSVP on WhatsApp
+            </a>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export function CardSheets({
   design,
@@ -21,16 +100,6 @@ export function CardSheets({
 }) {
   const detailsRef = useRef<HTMLElement>(null);
   const detailsId = useId();
-  const headingId = useId();
-  const location = details.venue + ", " + details.address;
-  const maps = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(location);
-  const reply = encodeURIComponent(
-    "Hi! I’m replying to your invitation for " +
-      details.title +
-      " on " +
-      coverDate(details.date) +
-      ".",
-  );
 
   function showDetails() {
     const section = detailsRef.current;
@@ -55,57 +124,7 @@ export function CardSheets({
             View event details <ArrowDown size={16} aria-hidden />
           </button>
         </div>
-
-        <section
-          id={detailsId}
-          ref={detailsRef}
-          tabIndex={-1}
-          aria-labelledby={headingId}
-          className={styles.sheet + " " + styles.detailSheet}
-          data-design={design.id}
-        >
-          <div className={styles.detailTrim}>
-            <Image src={design.artwork} alt="" fill sizes="(max-width: 45rem) 92vw, 30rem" />
-          </div>
-          <div className={styles.detailCopy}>
-            <h2 id={headingId} className={styles.detailsTitle}>
-              Event details
-            </h2>
-            <dl className={styles.facts}>
-              <div>
-                <dt>When</dt>
-                <dd>
-                  <time dateTime={details.date + "T" + details.time + ":00+05:30"}>
-                    <span>{coverDate(details.date)}</span>
-                    <span>{scheduleTime(details.date, details.time)} IST</span>
-                  </time>
-                </dd>
-              </div>
-              <div>
-                <dt>Where</dt>
-                <dd>
-                  <span>{details.venue}</span>
-                  <span className={styles.address}>{details.address}</span>
-                </dd>
-              </div>
-            </dl>
-            {details.note && <p className={styles.note}>{details.note}</p>}
-            <div className={styles.detailActions}>
-              <a href={maps} target="_blank" rel="noreferrer">
-                <MapPin size={15} aria-hidden /> Directions
-              </a>
-              {details.whatsapp && (
-                <a
-                  href={"https://wa.me/" + details.whatsapp + "?text=" + reply}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <MessageCircle size={15} aria-hidden /> RSVP on WhatsApp
-                </a>
-              )}
-            </div>
-          </div>
-        </section>
+        <CardDetailSheet design={design} details={details} id={detailsId} ref={detailsRef} />
       </div>
     </div>
   );

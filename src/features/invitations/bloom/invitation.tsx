@@ -37,7 +37,11 @@ function Gallery({ album }: { album?: string }) {
   }
 
   return (
-    <section className={`${styles.chapter} ${styles.chapterDark}`} aria-labelledby="bloom-gallery">
+    <section
+      className={`${styles.chapter} ${styles.chapterDark}`}
+      aria-labelledby="bloom-gallery"
+      data-editor-section="extras"
+    >
       <p className={styles.eyebrow}>An illustrated keepsake</p>
       <h2 className={styles.chapterHeading} id="bloom-gallery">
         From first light
@@ -305,6 +309,7 @@ function BloomInvitation({
         className={styles.stage}
         data-open={isOpen}
         aria-label="Wedding invitation"
+        data-editor-section="cover"
       >
         <div className={styles.scenery} aria-hidden>
           <Image src={`${bloomDesign.images}/garden.webp`} alt="" fill preload sizes="100vw" />
@@ -377,6 +382,7 @@ function BloomInvitation({
           ref={schedule}
           tabIndex={-1}
           aria-labelledby="bloom-schedule"
+          data-editor-section="functions"
         >
           <p className={styles.eyebrow}>Wedding programme · India time</p>
           <h2 className={styles.chapterHeading} id="bloom-schedule">
@@ -408,7 +414,11 @@ function BloomInvitation({
         </section>
 
         <Gallery album={invitation.galleryUrl} />
-        <section className={styles.chapter} aria-labelledby="bloom-venue">
+        <section
+          className={styles.chapter}
+          aria-labelledby="bloom-venue"
+          data-editor-section="venue"
+        >
           <p className={styles.eyebrow}>Getting there</p>
           <h2 className={styles.chapterHeading} id="bloom-venue">
             Meet us in the garden.
@@ -439,6 +449,7 @@ function BloomInvitation({
         <section
           className={`${styles.chapter} ${styles.chapterTint}`}
           aria-labelledby="bloom-reply"
+          data-editor-section="extras"
         >
           <p className={styles.eyebrow}>RSVP &amp; wishes</p>
           <h2 className={styles.chapterHeading} id="bloom-reply">

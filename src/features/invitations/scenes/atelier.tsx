@@ -50,6 +50,86 @@ function Bell() {
   );
 }
 
+function Kite({ a, b }: { a: string; b: string }) {
+  return (
+    <svg viewBox="-50 -75 100 200">
+      <path
+        d="M0 63q15 18 0 36t0 36"
+        fill="none"
+        stroke={b}
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+      <path fill={a} d="M-9 76 9 86V74L-9 84ZM-9 112l18 10v-12l-18 10Z" />
+      <path fill={a} d="M0-70 43-8 0 63-43-8Z" />
+      <path fill={b} d="M0-70 43-8 0 63Z" />
+      <path
+        d="M0-70V63M-43-8Q0-34 43-8"
+        fill="none"
+        stroke="#fff8e6"
+        strokeOpacity=".7"
+        strokeWidth="1.4"
+      />
+    </svg>
+  );
+}
+/** Kites that climb from the rooftops: x and y of where each settles, width, tilt, two colours. */
+const kiteFlock = [
+  [20, 27, 10, -14, "#e64980", "#c2255c"],
+  [46, 9, 7.5, 9, "#22b8cf", "#0c8599"],
+  [92, 42, 9, 18, "#ffd43b", "#f59f00"],
+  [9, 67, 8, -10, "#9775fa", "#6741d9"],
+  [91, 79, 7, 14, "#69db7c", "#2f9e44"],
+  [11, 109, 9, 12, "#ffa94d", "#f76707"],
+  [89, 113, 8, -16, "#e64980", "#c2255c"],
+  [34, 134, 6, -8, "#ffd43b", "#f59f00"],
+  [65, 137, 6, 10, "#22b8cf", "#0c8599"],
+] as const;
+
+function petal(inner: number, outer: number, width: number) {
+  const reach = outer - inner;
+  return (
+    `M0 ${-inner}C${width} ${-inner - reach * 0.3} ${width * 0.9} ${-outer + reach * 0.28} 0 ${-outer}` +
+    `C${-width * 0.9} ${-outer + reach * 0.28} ${-width} ${-inner - reach * 0.3} 0 ${-inner}Z`
+  );
+}
+/** The rangoli's rings, the innermost first: petals, inner and outer radius, width, turn, colour. */
+const rangoliRings = [
+  [8, 22, 50, 13, 0, "#f59f00"],
+  [12, 40, 76, 14, 15, "#e64980"],
+  [16, 66, 102, 14, 0, "#0b7285"],
+] as const;
+
+function Lantern() {
+  return (
+    <svg viewBox="-55 -60 110 115">
+      <path fill="url(#lantern-paper)" d="M-30 44H30L46-8Q50-52 0-54Q-50-52-46-8Z" />
+      <path
+        d="M-16 44-24-20Q-24-50 0-54M16 44 24-20Q24-50 0-54"
+        fill="none"
+        stroke="#b6451c"
+        strokeOpacity=".35"
+        strokeWidth="1.5"
+      />
+      <ellipse cy="44" rx="30" ry="5" fill="#7a2c10" />
+      <ellipse cy="38" rx="14" ry="12" fill="#fff6cf" fillOpacity=".9" />
+    </svg>
+  );
+}
+/** Lanterns that keep rising: x, width, seconds to cross the sky, sideways drift, head start. */
+const lanternFlock = [
+  [8, 6.5, 19, 5, 0],
+  [18, 4, 24, -4, 7],
+  [27, 3, 27, 6, 15],
+  [91, 6, 21, -6, 3],
+  [82, 4.4, 25, 4, 11],
+  [73, 3, 28, -5, 19],
+  [42, 2.6, 30, 3, 9],
+  [58, 2.4, 31, -3, 22],
+  [4, 4.8, 22, 7, 13],
+  [96, 5, 23, -8, 17],
+] as const;
+
 function Motif({ motion, initials }: { motion: Motion; initials: string }) {
   switch (motion) {
     case "scroll":
@@ -174,6 +254,91 @@ function Motif({ motion, initials }: { motion: Motion; initials: string }) {
       );
     case "moon":
       return <div className={s.moon} />;
+    case "kites":
+      return (
+        <>
+          {kiteFlock.map(([x, y, width, tilt, a, b], i) => (
+            <div
+              className={s.kite}
+              key={i}
+              style={
+                {
+                  "--x": x + "cqw",
+                  "--y": y + "cqw",
+                  "--w": width + "cqw",
+                  "--tilt": tilt + "deg",
+                  "--delay": 0.35 + ((i * 5) % 9) * 0.16 + "s",
+                } as CSSProperties
+              }
+            >
+              <Kite a={a} b={b} />
+            </div>
+          ))}
+          <div className={s.heroKite}>
+            <Kite a="#f0568a" b="#c2255c" />
+            <span>{initials}</span>
+          </div>
+        </>
+      );
+    case "rangoli":
+      return (
+        <div className={s.rangoli}>
+          <svg viewBox="-110 -110 220 220">
+            <g className={s.turn}>
+              <circle className={s.guide} r="106" />
+              {rangoliRings.map(([count, inner, outer, width, turn, colour], ring) => (
+                <g key={ring} style={{ "--i": ring, "--fill": colour } as CSSProperties}>
+                  {Array.from({ length: count }, (_, i) => (
+                    <path
+                      key={i}
+                      pathLength={1}
+                      transform={"rotate(" + ((i * 360) / count + turn) + ")"}
+                      d={petal(inner, outer, width)}
+                    />
+                  ))}
+                </g>
+              ))}
+              <circle className={s.heart} r="22" />
+            </g>
+          </svg>
+          <span>{initials}</span>
+        </div>
+      );
+    case "lanterns":
+      return (
+        <>
+          <svg width="0" height="0">
+            <defs>
+              <linearGradient id="lantern-paper" x2="0" y2="1">
+                <stop stopColor="#e2622b" />
+                <stop offset=".55" stopColor="#f79a3e" />
+                <stop offset="1" stopColor="#ffe49a" />
+              </linearGradient>
+            </defs>
+          </svg>
+          {lanternFlock.map(([x, width, time, drift, start], i) => (
+            <div
+              className={s.lantern}
+              key={i}
+              style={
+                {
+                  "--x": x + "cqw",
+                  "--w": width + "cqw",
+                  "--time": time + "s",
+                  "--dx": drift + "cqw",
+                  "--delay": -start + "s",
+                } as CSSProperties
+              }
+            >
+              <Lantern />
+            </div>
+          ))}
+          <div className={s.heroLantern}>
+            <Lantern />
+            <span>{initials}</span>
+          </div>
+        </>
+      );
   }
 }
 

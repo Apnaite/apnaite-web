@@ -81,7 +81,12 @@ function LampOpening({ invitation, isSample }: { invitation: BloomInvitation; is
   }
 
   return (
-    <section className={styles.opening} aria-label="Wedding invitation" data-lit={lit}>
+    <section
+      className={styles.opening}
+      aria-label="Wedding invitation"
+      data-lit={lit}
+      data-editor-section="cover"
+    >
       <Image
         className={styles.scene}
         src={art + (lit ? "/opening-last.webp" : "/closed.webp")}

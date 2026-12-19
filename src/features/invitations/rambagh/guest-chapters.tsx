@@ -140,6 +140,7 @@ export function RambaghWishes({ invite, baseArt, isSample }: GuestChapterProps) 
     <section
       className={`${styles.paper} ${styles.wishes}`}
       id="rambagh-wishes"
+      data-editor-section="extras"
       aria-labelledby="rambagh-wishes-heading"
     >
       <CornerArt baseArt={baseArt} file="scroll-art.webp" position="topLeft" />
@@ -431,6 +432,7 @@ export function RambaghVenue({ invite, baseArt, isSample }: GuestChapterProps) {
       <section
         className={`${styles.paper} ${styles.rsvp}`}
         id="rambagh-rsvp"
+        data-editor-section="extras"
         aria-labelledby="rambagh-rsvp-heading"
       >
         <CornerArt baseArt={baseArt} file="scroll-art.webp" position="bottomLeft" />
@@ -473,6 +475,7 @@ export function RambaghVenue({ invite, baseArt, isSample }: GuestChapterProps) {
       <section
         className={`${styles.paper} ${styles.venue}`}
         id="rambagh-venue"
+        data-editor-section="venue"
         aria-labelledby="rambagh-venue-heading"
       >
         <CornerArt baseArt={baseArt} file="canopy-art.webp" position="venueCanopy" />

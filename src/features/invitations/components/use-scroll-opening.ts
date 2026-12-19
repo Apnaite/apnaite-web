@@ -1,5 +1,7 @@
 import { useEffect, useState, type RefObject } from "react";
 
+import { useIsEditorPreview } from "./editor-preview";
+
 // Wheel events closer together than this belong to one gesture (a trackpad flick and its momentum).
 const gestureGapMs = 250;
 
@@ -10,8 +12,10 @@ const gestureGapMs = 250;
  */
 export function useScrollOpening(holdMs: number, afterCover?: RefObject<HTMLElement | null>) {
   const [opened, setOpened] = useState(false);
+  // The editor's preview has no guest to scroll: it opens by itself.
+  const preview = useIsEditorPreview();
   useEffect(() => {
-    if (!holdMs) return;
+    if (!holdMs || preview) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (reduced.matches || window.scrollY > 0) {
       const frame = requestAnimationFrame(() => setOpened(true));
@@ -110,6 +114,6 @@ export function useScrollOpening(holdMs: number, afterCover?: RefObject<HTMLElem
     window.addEventListener("keydown", key);
     window.addEventListener("scroll", scroll);
     return cleanup;
-  }, [holdMs, afterCover]);
-  return holdMs > 0 && !opened;
+  }, [holdMs, afterCover, preview]);
+  return holdMs > 0 && !opened && !preview;
 }

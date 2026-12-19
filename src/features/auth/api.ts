@@ -1,6 +1,11 @@
 export type AuthUser = {
   id: string;
-  phone: string;
+  /**
+   * ANONYMOUS: an account made silently on the visitor's first save. It has no phone and lives
+   * in this browser only, until they sign in and it becomes REGISTERED.
+   */
+  type: "ANONYMOUS" | "REGISTERED";
+  phone: string | null;
   name: string | null;
   createdAt: string;
 };
@@ -86,6 +91,11 @@ export function verifyOtp(phone: string, code: string) {
     "POST",
     { phone, code },
   );
+}
+
+/** The account this browser already has, or a new anonymous one. */
+export function startAnonymous() {
+  return authJson<UserResponse & { created: boolean }>("/anonymous", "POST");
 }
 
 export function getProfile() {

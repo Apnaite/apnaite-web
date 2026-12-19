@@ -20,18 +20,24 @@ const settings: { id: string; title: string; designs: string[] }[] = [
       "rambagh-palace",
       "rang-rez",
       "palace-express",
+      "patang-sky",
     ],
   },
   {
     id: "tradition",
     title: "Temples & tradition",
     designs: [
+      "lakshmi-ashirwad",
+      "kedar-yatra",
+      "vrindavan-jhula",
+      "khatu-shyam",
       "ram-mandir",
       "kesar-baraat",
       "devalaya-temple",
       "malabar-gold",
       "shubh-vivah",
       "champaa-temple",
+      "rangoli-aangan",
     ],
   },
   {
@@ -44,6 +50,7 @@ const settings: { id: string; title: string; designs: string[] }[] = [
       "chand-bagh",
       "vinyl-vows",
       "fort-of-stars",
+      "akash-deep",
     ],
   },
   {

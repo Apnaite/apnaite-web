@@ -96,6 +96,11 @@
 .scene {
   opacity: 0;
 }
+.scene picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
 .scene[data-design="ram-mandir"] img {
   object-position: center top;
   --banner-origin: center top;

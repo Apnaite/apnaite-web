@@ -75,7 +75,9 @@ function GoogleMark() {
 
 export function LoginForm({ returnTo }: { returnTo: string }) {
   const router = useRouter();
-  const { user, signInWithCode, updateName } = useAuth();
+  const { user: account, signInWithCode, updateName } = useAuth();
+  // An anonymous account is not a login: signing in turns it into this host's account.
+  const user = account?.type === "REGISTERED" ? account : null;
   const [phoneInput, setPhoneInput] = useState("");
   const [code, setCode] = useState("");
   const [name, setName] = useState("");

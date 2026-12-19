@@ -1,0 +1,307 @@
+.altar,
+.pilgrimage,
+.garden {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Follow the gold from the couple back to the palm, then reveal the full painting. */
+.altar {
+  background: radial-gradient(ellipse at 30% 40%, #a53f20, #520d10 52%, #2f040c);
+}
+.lakshmi {
+  position: absolute;
+  left: calc(27% - 40cqh);
+  width: 80cqh;
+  height: 100cqh;
+  background: var(--art) center / contain no-repeat;
+  mask-image: linear-gradient(90deg, transparent, black 16% 84%, transparent);
+  transform-origin: 50% 100%;
+  --center: 23cqw;
+  animation: blessing 6s both;
+}
+@keyframes blessing {
+  0%,
+  7% {
+    transform: translateX(var(--center)) scale(2.15);
+    animation-timing-function: cubic-bezier(0.48, 0, 0.15, 1);
+  }
+  56%,
+  74% {
+    transform: translateX(var(--center)) scale(1);
+    animation-timing-function: ease-in-out;
+  }
+  to {
+    transform: none;
+  }
+}
+.halo {
+  position: absolute;
+  left: 49.5%;
+  top: 16.5%;
+  translate: -50% -50%;
+  width: 46%;
+  aspect-ratio: 1;
+  background: repeating-conic-gradient(#ffd88399 0deg, transparent 1.6deg 6deg);
+  mask-image: radial-gradient(closest-side, transparent 43%, black 68%, transparent);
+  mix-blend-mode: screen;
+  animation: spin 36s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.offering {
+  position: absolute;
+  inset: 53% 0 27% 31%;
+}
+.offering i {
+  position: absolute;
+  width: 2.25%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffd141 30%, #b66800 48%, #fff7b4 64%);
+  box-shadow:
+    0 0 0.8cqh #fff494,
+    0 0 1.5cqh gold;
+  opacity: 0;
+  animation: coins linear 4;
+}
+@keyframes coins {
+  from {
+    left: 0;
+    top: 0;
+  }
+  14%,
+  74% {
+    opacity: 1;
+  }
+  50% {
+    top: 29%;
+  }
+  to {
+    left: var(--drift);
+    top: 95%;
+    transform: rotate(130deg) rotateY(520deg);
+  }
+}
+@container (aspect-ratio <= 1/1) {
+  .lakshmi {
+    --center: 0px;
+    left: calc(50% - 40cqh);
+    transform-origin: 50% 0;
+    transform: scale(0.61);
+    animation-name: blessingPortrait;
+  }
+}
+@keyframes blessingPortrait {
+  0%,
+  7% {
+    transform: translateY(-85%) scale(1.85);
+    animation-timing-function: cubic-bezier(0.48, 0, 0.15, 1);
+  }
+  56%,
+  74% {
+    transform: translateY(0) scale(1);
+    animation-timing-function: ease-in-out;
+  }
+  to {
+    transform: scale(0.61);
+  }
+}
+
+/* Move the vanishing point to the lit doorway before crossing the threshold. */
+.pilgrimage {
+  background: radial-gradient(ellipse at 75% 30%, #27466a, #06111f 70%);
+}
+.temple {
+  position: absolute;
+  width: max(100cqw, 150cqh);
+  aspect-ratio: 3 / 2;
+  left: 50%;
+  top: 50%;
+  translate: -50.25% -61.8%;
+  transform-origin: 50.25% 61.8%;
+  background: var(--art) center / cover;
+  opacity: 0;
+  animation: ascend 3.75s both;
+}
+@keyframes ascend {
+  from {
+    opacity: 1;
+    transform: translateY(11.8%) scale(1);
+    animation-timing-function: cubic-bezier(0.43, 0, 0.8, 0.52);
+  }
+  55% {
+    transform: translateY(4%) scale(1.85);
+    animation-timing-function: cubic-bezier(0.54, 0.08, 0.7, 1);
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(5.7);
+  }
+}
+.threshold {
+  position: absolute;
+  inset: 48% 41% 24%;
+  background: radial-gradient(closest-side, #fff1b9, #ff9d3794 48%, transparent);
+  mix-blend-mode: screen;
+  animation: doorway 3.55s both;
+}
+@keyframes doorway {
+  0%,
+  56% {
+    opacity: 0.12;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 1;
+  }
+}
+.radiance {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse, #fff3d8, #ffb26780 60%, transparent);
+  opacity: 0;
+  animation: light 1.22s 2.71s ease-in-out;
+}
+@keyframes light {
+  49% {
+    opacity: 0.84;
+  }
+}
+.sanctum {
+  position: absolute;
+  width: 150cqh;
+  height: 100cqh;
+  left: calc(73% - 75cqh);
+  --center: -23cqw;
+  background: url("/images/invitation-templates/scenes/kedar-yatra-sanctum.webp") center / cover;
+  mask-image: linear-gradient(90deg, transparent, black 24% 90%, transparent);
+  transform-origin: center top;
+  animation: abhishek 6.3s both;
+}
+@keyframes abhishek {
+  0%,
+  45% {
+    transform: translateX(var(--center)) scale(0.85);
+  }
+  67%,
+  80% {
+    transform: translateX(var(--center)) scale(1);
+    animation-timing-function: ease-in-out;
+  }
+  to {
+    transform: var(--rest, none);
+  }
+}
+.water {
+  position: absolute;
+  inset: 9% 49.9% 76% 49.92%;
+  background: linear-gradient(transparent, white, transparent) center / 100% 35%;
+  animation: pour 0.65s linear infinite;
+}
+@keyframes pour {
+  to {
+    background-position: center 212%;
+  }
+}
+.sanctum i {
+  position: absolute;
+  left: 25.25%;
+  top: 75.5%;
+  translate: -50% -50%;
+  width: 12%;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, #ffedb7, #ffae3869 34%, transparent);
+  animation: flicker 0.47s ease-in-out infinite alternate;
+}
+.sanctum i + i {
+  left: 74.5%;
+  animation-delay: -0.3s;
+}
+@keyframes flicker {
+  40% {
+    opacity: 0.63;
+  }
+  to {
+    transform: scale(0.72);
+  }
+}
+@container (aspect-ratio <= 1/1) {
+  .sanctum {
+    --center: 0px;
+    --rest: scale(0.82);
+    left: calc(50% - 75cqh);
+    transform: var(--rest);
+  }
+}
+
+/* A fixed pivot above the canopy keeps the ropes taut as the jhula swings. */
+.garden {
+  background: #ffe8ca;
+}
+.river {
+  position: absolute;
+  inset: 0;
+  background: var(--art) center top / cover;
+  animation: morning 5.6s ease-out both;
+}
+@keyframes morning {
+  from {
+    transform: scale(1.22);
+  }
+  to {
+    transform: none;
+  }
+}
+.canopy {
+  position: absolute;
+  width: min(78cqw, 49cqh);
+  left: 50%;
+  top: -2cqh;
+  translate: -50% 0;
+  aspect-ratio: 4 / 5;
+  transform-origin: 50% 0;
+  animation: settle 5.5s both;
+}
+@keyframes settle {
+  0%,
+  5% {
+    transform: scale(0.65);
+    opacity: 0;
+  }
+  39% {
+    opacity: 1;
+  }
+  58% {
+    transform: scale(1.32);
+    animation-timing-function: ease-in-out;
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.swing {
+  position: absolute;
+  inset: 0;
+  background: url("/images/invitation-templates/scenes/vrindavan-jhula-swing.webp") center / contain
+    no-repeat;
+  transform-origin: 50% -8%;
+  animation: sway 3.8s ease-in-out infinite;
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}

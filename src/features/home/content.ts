@@ -26,7 +26,8 @@ export const weddingHouseScene: ArrivalScene = {
     "Design your invitation, send it to your people, and plan every function in one place.",
   arrival: {
     title: "Make it yours.",
-    description: "Add your names, wedding date, venue and functions. Preview what your guests will see.",
+    description:
+      "Add your names, wedding date, venue and functions. Preview what your guests will see.",
     createInvitation: "Create invitation",
   },
   prompts: { end: "Explore invitation designs" },
@@ -132,6 +133,7 @@ export const invitationShowcase = {
     "sheesh-mahal",
     "ram-mandir",
     "mor-bagh",
+    "khatu-shyam",
     "lotus-dawn",
     "mogra-tide",
     "shikara-lake",

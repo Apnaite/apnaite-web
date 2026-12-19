@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { RecordDesignView } from "@/features/dashboard/record-view";
 import { bloomDesign } from "@/features/invitations/bloom/content";
 import { BloomInvitationPage } from "@/features/invitations/bloom/invitation";
 
@@ -26,5 +27,10 @@ export const metadata: Metadata = {
 };
 
 export default function BloomGuestPage() {
-  return <BloomInvitationPage />;
+  return (
+    <>
+      <RecordDesignView design={bloomDesign.id} />
+      <BloomInvitationPage />
+    </>
+  );
 }

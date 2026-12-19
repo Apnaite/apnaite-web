@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { RecordDesignView } from "@/features/dashboard/record-view";
 import { rambaghDesign } from "@/features/invitations/rambagh/content";
 import { RambaghInvitation } from "@/features/invitations/rambagh/invitation";
 
@@ -21,5 +22,10 @@ export const metadata: Metadata = {
 };
 
 export default function RambaghPage() {
-  return <RambaghInvitation />;
+  return (
+    <>
+      <RecordDesignView design={rambaghDesign.id} />
+      <RambaghInvitation />
+    </>
+  );
 }

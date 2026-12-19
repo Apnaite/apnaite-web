@@ -1,8 +1,6 @@
 import type { CSSProperties } from "react";
-import type { EntrancePlace } from "./content";
+import type { JourneyPlace as Journey } from "./content";
 import s from "./venue-journey.module.css";
-
-type Journey = Exclude<EntrancePlace, "ayodhya" | "temple" | "haveli">;
 
 function Jasmine() {
   return (
