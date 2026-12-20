@@ -46,7 +46,10 @@ export function bloomToEvent(invitation: BloomInvitation): EventContent {
       location: event.location ? { name: event.location, address: null, mapUrl: null } : null,
       schedule: event.subSchedule ? [{ title: event.subSchedule }] : [],
     })),
-    customization: invitation.galleryUrl ? { galleryUrl: invitation.galleryUrl } : {},
+    customization: {
+      ...(invitation.galleryUrl && { galleryUrl: invitation.galleryUrl }),
+      ...(invitation.music && { music: invitation.music }),
+    },
   };
 }
 
@@ -65,6 +68,7 @@ export function eventToBloom(content: EventContent, sample: BloomInvitation) {
     mapUrl: content.venue.mapUrl ?? "",
     hostPhone: contactPhone(content),
     galleryUrl: content.customization.galleryUrl ?? "",
+    music: content.customization.music,
     family: family && {
       hosts: family.hosts,
       blessings: family.blessings,

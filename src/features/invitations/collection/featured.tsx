@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { invitationTemplates } from "../gallery/content";
 import { cardDesigns } from "../two-page/content";
 import { CardCover } from "../two-page/cover";
-import type { Item } from "./content";
+import { videoItems, type Item } from "./content";
 import styles from "./collection.module.css";
 
 const animatedSlides: Item[] = [
@@ -20,6 +20,7 @@ const animatedSlides: Item[] = [
   .flatMap((id) => invitationTemplates.filter((template) => template.id === id))
   .map((design) => ({ kind: "animated", design }));
 const paperSlides: Item[] = cardDesigns.map((design) => ({ kind: "paper", design }));
+const slides = { animated: animatedSlides, video: videoItems, paper: paperSlides };
 const firstAnimated = Math.max(
   0,
   animatedSlides.findIndex(({ design }) => design.id === "ram-mandir"),
@@ -28,16 +29,16 @@ const interval = 3500;
 const artwork = (id: string) => "/images/invitation-templates/scenes/" + id;
 
 export function Featured({
-  paper,
+  format,
   previewing,
   actions,
 }: {
-  paper: boolean;
+  format: Item["kind"];
   previewing: boolean;
   actions: (item: Item) => ReactNode;
 }) {
-  const featured = paper ? paperSlides : animatedSlides;
-  const initial = paper ? 0 : firstAnimated;
+  const featured = slides[format];
+  const initial = format === "animated" ? firstAnimated : 0;
   const banner = useRef<HTMLElement>(null);
   const touch = useRef<{ x: number; y: number; started: number } | null>(null);
   const [{ index, previous }, setSlide] = useState({ index: initial, previous: -1 });
@@ -99,7 +100,8 @@ export function Featured({
       ref={banner}
       className={styles.feature}
       style={{ "--slide-duration": interval + "ms" } as CSSProperties}
-      data-paper={paper || undefined}
+      data-paper={format === "paper" || undefined}
+      data-video={format === "video" || undefined}
       data-running={running}
       aria-label="Featured invitations"
       onFocus={(e) => setFocused(e.target.matches(":focus-visible"))}
@@ -162,6 +164,14 @@ export function Featured({
                 <CardCover design={design} details={design.sample} titleAs="span" thumbnail />
               </div>
             </>
+          ) : kind === "video" ? (
+            <Image
+              src={design.poster}
+              alt=""
+              fill
+              sizes="(max-width:740px) 100vw, 62vw"
+              className={styles.backdrop}
+            />
           ) : (
             <picture>
               <source media="(max-width: 680px)" srcSet={artwork(design.id) + "-mobile.webp"} />
@@ -181,7 +191,9 @@ export function Featured({
         {[index, previous].map((i) =>
           i < 0 ? null : (
             <div key={featured[i].design.id} className={styles.headline} aria-hidden={i !== index}>
-              <p className={styles.eyebrow}>Featured invitation</p>
+              <p className={styles.eyebrow}>
+                {format === "video" ? "Featured video" : "Featured invitation"}
+              </p>
               <h2>{featured[i].design.title}</h2>
             </div>
           ),
@@ -204,7 +216,7 @@ export function Featured({
               </span>
             ) : (
               <Image
-                src={artwork(design.id) + ".webp"}
+                src={kind === "video" ? design.poster : artwork(design.id) + ".webp"}
                 alt=""
                 fill
                 sizes="(max-width:740px) 12vw, 90px"

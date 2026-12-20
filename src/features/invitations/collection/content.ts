@@ -1,10 +1,30 @@
+import { art, duration, films, timeline } from "@/features/films/story";
 import { invitationTemplates, type InvitationTemplate } from "../gallery/content";
 import { cardDesigns, type CardDesign } from "../two-page/content";
 
-export type Item =
-  { kind: "animated"; design: InvitationTemplate } | { kind: "paper"; design: CardDesign };
+export const videoItems = films.map((film) => {
+  const seconds = Math.round(duration(timeline(film, film.sample)));
+  return {
+    kind: "video" as const,
+    design: {
+      id: "film:" + film.slug,
+      title: film.name,
+      description: film.description,
+      style: "Wedding film",
+      editor: "/invitations/videos?film=" + encodeURIComponent(film.slug),
+      poster: art(film, 1),
+      video: "/films/" + film.slug + ".mp4",
+      duration: Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0"),
+    },
+  };
+});
 
-export type Format = "all" | "animated" | "paper";
+export type Item =
+  | (typeof videoItems)[number]
+  | { kind: "animated"; design: InvitationTemplate }
+  | { kind: "paper"; design: CardDesign };
+
+export type Format = "all" | Item["kind"];
 
 export type Lane = { id: string; title: string; items: Item[] };
 
@@ -94,6 +114,7 @@ function buildLanes(): Lane[] {
     title: "Two-page cards",
     items: cardDesigns.map((design) => ({ kind: "paper", design })),
   });
+  lanes.unshift({ id: "video", title: "Video invitations", items: videoItems });
   return lanes.filter(({ items }) => items.length > 0);
 }
 

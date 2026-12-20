@@ -4,12 +4,13 @@ import { InvitationCollection } from "@/features/invitations/collection/collecti
 export const metadata: Metadata = {
   title: "Every invitation",
   description:
-    "Explore animated invitations and two-page cards, preview a design and make it your own.",
+    "Explore video invitations, animated invitations and two-page cards, preview a design and make it your own.",
 };
 
 export default async function AllInvitationsPage({ searchParams }: PageProps<"/invitations/all">) {
   const { format } = await searchParams;
-  const initialFormat = format === "animated" || format === "paper" ? format : "all";
+  const initialFormat =
+    format === "video" || format === "animated" || format === "paper" ? format : "all";
   return (
     <main id="main">
       <InvitationCollection key={initialFormat} initialFormat={initialFormat} />

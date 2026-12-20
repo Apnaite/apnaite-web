@@ -394,6 +394,13 @@
   text-align: right;
   padding-right: 0.75rem;
 }
+.musicSlot {
+  position: absolute;
+  left: 0.75rem;
+}
+.dialog .musicSlot button[aria-label] {
+  color: var(--ink);
+}
 .dialog button[aria-label] {
   width: 44px;
   min-height: 44px;

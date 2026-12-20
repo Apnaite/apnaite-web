@@ -34,7 +34,7 @@
   position: absolute;
   inset: 0 0 auto;
   z-index: 2;
-  justify-content: space-between;
+  gap: clamp(10px, 2vw, 26px);
   color: var(--collection-page);
   background: linear-gradient(
     color-mix(in srgb, var(--collection-shade) 60%, transparent),
@@ -57,6 +57,21 @@
 .logo svg {
   width: 30px;
   height: 30px;
+}
+.videos {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-inline-start: auto;
+  padding: 0 17px;
+  min-height: 42px;
+  border-radius: 50px;
+  background: var(--collection-lime);
+  color: var(--collection-ink);
+  font-weight: 800;
+}
+.videos:hover {
+  background: var(--collection-page);
 }
 .saved {
   font-weight: 750;
@@ -324,6 +339,7 @@
   gap: 2px;
 }
 .formats button {
+  position: relative;
   height: 40px;
   padding: 0 21px;
   border-radius: 40px;
@@ -337,6 +353,22 @@
 .formats button[aria-pressed="true"] {
   color: var(--collection-page);
   background: var(--collection-ink);
+}
+.newBadge {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--collection-lime);
+  color: var(--collection-ink);
+  font-size: 9px;
+  line-height: 1.2;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
 }
 .search {
   padding: 0 15px;
@@ -388,8 +420,9 @@
   background: var(--tint);
 }
 .track {
+  --tile-gap: 18px;
   display: flex;
-  gap: 18px;
+  gap: var(--tile-gap);
   overflow: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
@@ -460,6 +493,34 @@
 }
 .poster {
   aspect-ratio: 9/16;
+}
+@media (min-width: 741px) {
+  .tile[data-kind="video"] {
+    flex-basis: max(200px, (100% - 3 * var(--tile-gap)) / 4);
+  }
+}
+.tile[data-kind="video"] .mat {
+  aspect-ratio: 4/5;
+}
+.tile[data-kind="video"] .poster {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.tile[data-kind="video"] img {
+  object-position: center 18%;
+}
+.duration {
+  position: absolute;
+  bottom: 13px;
+  left: 13px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  color: var(--collection-page);
+  background: color-mix(in srgb, var(--collection-shade) 78%, transparent);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 .poster video {
   position: absolute;
@@ -577,6 +638,11 @@
     width: 25px;
     height: 25px;
   }
+  .videos {
+    min-height: 38px;
+    padding-inline: 12px;
+    gap: 5px;
+  }
   .saved svg {
     width: 18px;
   }
@@ -623,12 +689,16 @@
     margin-bottom: 17px;
     position: relative;
     gap: 2px;
-    padding: 10px 0;
+    padding: 13px 0 10px;
   }
   .formats button {
     height: 35px;
-    padding: 0 12px;
+    padding: 0 clamp(5px, 6vw - 14px, 12px);
     font-size: 12px;
+  }
+  .newBadge {
+    font-size: 8px;
+    padding: 2px 5px;
   }
   .search {
     width: 36px;
@@ -648,7 +718,7 @@
   }
   .search:is(:focus-within, :has(input:not(:placeholder-shown))) {
     position: absolute;
-    inset: 10px 0 auto;
+    inset: 13px 0 auto;
     width: 100%;
     background: var(--collection-page);
     padding: 0 12px;
@@ -674,7 +744,7 @@
     width: 32px;
   }
   .track {
-    gap: 12px;
+    --tile-gap: 12px;
   }
   .tile {
     flex-basis: 43%;
@@ -696,6 +766,12 @@
   .play {
     top: auto;
     bottom: 7px;
+  }
+  .duration {
+    bottom: 7px;
+    left: 7px;
+    padding: 3px 7px;
+    font-size: 11px;
   }
   .tile .heart svg,
   .play svg {
@@ -731,6 +807,12 @@
   .collection {
     --gutter: 14px;
   }
+  .videos {
+    padding-inline: 8px;
+  }
+  .header .saved {
+    gap: 5px;
+  }
   .actions {
     gap: 5px;
   }
@@ -739,7 +821,7 @@
     padding: 0 10px;
   }
   .formats button {
-    padding: 0 9px;
+    font-size: 11px;
   }
   .strip {
     gap: 5px;
@@ -753,6 +835,19 @@
     animation: none;
     transition: none;
     scroll-behavior: auto;
+  }
+}
+
+.feature[data-video] img {
+  object-position: center 26%;
+}
+.feature[data-video] .thumb {
+  max-width: 68px;
+}
+@media (min-width: 741px) {
+  .feature[data-video] .scene {
+    left: 38%;
+    mask-image: linear-gradient(to right, transparent, black 38%);
   }
 }
 

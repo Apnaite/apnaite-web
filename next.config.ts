@@ -1,6 +1,33 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ["@napi-rs/canvas", "@ffmpeg-installer/ffmpeg"],
+  // Keep gallery previews and superseded source clips out of the server renderer.
+  outputFileTracingExcludes: {
+    "/invitations/videos/export": [
+      "./public/videos/**",
+      "./public/images/**",
+      "./public/films/noor-bagh.mp4",
+      "./public/films/jasmine-tide.mp4",
+      "./public/films/siya-ram-mithila.mp4",
+      "./public/films/siya-ram-mithila-[0-9]*.mp4",
+      "./public/films/siya-ram-*.webp",
+    ],
+  },
+  outputFileTracingIncludes: {
+    "/invitations/videos/export": [
+      // The installer resolves the native executable dynamically at runtime.
+      `./node_modules/@ffmpeg-installer/${process.platform}-${process.arch}/*`,
+      "./public/films/noor-bagh-*.webp",
+      "./public/films/jasmine-tide-*.webp",
+      "./public/films/*.m4a",
+      "./public/films/siya-ram.mp4",
+      "./public/films/siya-ram-[0-9]*.mp4",
+      "./public/films/siya-ram-mithila-master.mp4",
+      "./public/fonts/rambagh-palace/*.woff2",
+      "./public/fonts/sheesh-mahal/*.woff2",
+    ],
+  },
   async rewrites() {
     const origin = new URL(process.env.APNAITE_API_ORIGIN ?? "http://127.0.0.1:3001").origin;
 

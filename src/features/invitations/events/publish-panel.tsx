@@ -2,9 +2,9 @@
 
 import { Check, KeyRound, Link2, MessageCircle, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 
-import { Button, Field, Input } from "@/components/ui";
+import { Button, Field, Input, Label, Textarea } from "@/components/ui";
 import { routes } from "@/config/routes";
 import { useAuth } from "@/features/auth/auth-provider";
 
@@ -15,7 +15,7 @@ type Props = {
   publishing: Publishing;
   /** The invitation as it is in the preview. */
   content: EventContent;
-  /** WhatsApp message before the link, for example "You’re invited to the wedding of Ira & Dhruv!" */
+  /** Default WhatsApp text. The guest link is appended only when ready to share. */
   shareMessage: string;
   isLocal: boolean;
   onDeleted?: () => void;
@@ -66,6 +66,9 @@ function CopyField({ label, value, hint }: { label: string; value: string; hint?
 export function PublishPanel({ publishing, content, shareMessage, isLocal, onDeleted }: Props) {
   const { saved, busy, error, deleted, isSaved, save, remove } = publishing;
   const { user } = useAuth();
+  const messageId = useId();
+  const { messageDraft, setMessageDraft } = publishing;
+  const body = messageDraft?.text ?? shareMessage;
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const upToDate = isSaved(content);
   const origin = typeof window === "undefined" ? "" : window.location.origin;
@@ -83,6 +86,46 @@ export function PublishPanel({ publishing, content, shareMessage, isLocal, onDel
     </p>
   );
 
+  const messageEditor = (
+    <div className="grid min-w-0 gap-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-x-2">
+        <Label htmlFor={messageId} className="text-sm">
+          WhatsApp message
+        </Label>
+        <Button
+          type="button"
+          variant="link"
+          size="sm"
+          disabled={!messageDraft}
+          onClick={() => setMessageDraft(undefined)}
+        >
+          Restore default
+        </Button>
+      </div>
+      <Textarea
+        id={messageId}
+        aria-describedby={messageId + "-hint"}
+        className="resize-y text-base leading-relaxed sm:text-sm"
+        rows={shareMessage.length > 200 ? 11 : 4}
+        value={body}
+        onChange={(event) => {
+          const text = event.currentTarget.value;
+          setMessageDraft(text === shareMessage ? undefined : { text, source: shareMessage });
+        }}
+      />
+      <p id={messageId + "-hint"} className="text-xs text-muted-foreground">
+        {body.trim()
+          ? "The guest link is added automatically."
+          : "Only the guest link will be shared."}
+      </p>
+      {messageDraft && messageDraft.source !== shareMessage && (
+        <p role="status" className="rounded-sm bg-surface-subtle p-2 text-sm">
+          Invitation details changed. Check your message or restore the updated default.
+        </p>
+      )}
+    </div>
+  );
+
   if (!saved || !upToDate) {
     return (
       <div className="grid gap-3">
@@ -93,6 +136,7 @@ export function PublishPanel({ publishing, content, shareMessage, isLocal, onDel
               ? "The invitation was deleted. Its link no longer opens."
               : "Create a link for your guests. You can still change the details after sharing."}
         </p>
+        {messageEditor}
         <Button type="button" fullWidth disabled={busy !== null} onClick={() => save(content)}>
           {busy === "saving" ? "Saving…" : saved ? "Save changes" : "Create guest link"}
         </Button>
@@ -102,6 +146,9 @@ export function PublishPanel({ publishing, content, shareMessage, isLocal, onDel
   }
 
   const guestUrl = origin + routes.guestInvitation(saved.linkToken);
+  const message = body.includes(guestUrl)
+    ? body
+    : [body.trimEnd(), guestUrl].filter(Boolean).join("\n\n");
   const manageUrl = origin + routes.manageInvitation(saved.eventId, saved.manageToken);
   const inAccount = user && (
     <p>
@@ -125,8 +172,9 @@ export function PublishPanel({ publishing, content, shareMessage, isLocal, onDel
           This link opens on this computer only. Share from the hosted site to reach guests.
         </p>
       )}
+      {messageEditor}
       <Button
-        href={"https://wa.me/?text=" + encodeURIComponent(shareMessage + "\n" + guestUrl)}
+        href={"https://wa.me/?text=" + encodeURIComponent(message)}
         prefetch={false}
         target="_blank"
         rel="noreferrer"

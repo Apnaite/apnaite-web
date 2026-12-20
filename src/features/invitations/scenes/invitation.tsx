@@ -5,11 +5,12 @@ import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { weddingCalendar, weddingDateLabel, scheduleDay, scheduleTime } from "../bloom/calendar";
 import type { BloomInvitation } from "../bloom/content";
+import { InvitationMusic } from "../components/invitation-music";
 import { useInvitationDetails } from "../components/use-invitation-details";
 import { useScrollOpening } from "../components/use-scroll-opening";
 import { Entrance } from "./entrance";
 import { AtelierOpening } from "./atelier";
-import { journeyPlaces, openingHint, type Scene } from "./content";
+import { journeyPlaces, openingHint, widePictureOnly, type Scene } from "./content";
 import s from "./scene.module.css";
 
 function Opening({ scene, names }: { scene: Scene; names: string[] }) {
@@ -60,6 +61,7 @@ function Opening({ scene, names }: { scene: Scene; names: string[] }) {
 
 export function SceneInvitation({ scene, saved }: { scene: Scene; saved?: BloomInvitation }) {
   const { invitation, isSample, pending, unsupported } = useInvitationDetails(scene.sample, saved);
+  const [musicSlot, setMusicSlot] = useState<HTMLSpanElement | null>(null);
   const [play, setPlay] = useState(0);
   // The letter starts 350 ms later than the doors. Hold until the last panel clears.
   const holdMs = scene.id === "lotus-dawn" ? 2650 : 2300;
@@ -89,7 +91,9 @@ export function SceneInvitation({ scene, saved }: { scene: Scene; saved?: BloomI
     "--art": "url(" + artRoot + ".webp)",
   };
   if (scene.entry) {
-    theme["--hall-phone"] = "url(" + artRoot + "-mobile.webp)";
+    // A design without a phone-size picture shows its wide one on phones too.
+    const phoneArt = widePictureOnly.includes(scene.entry.place) ? "" : "-mobile";
+    theme["--hall-phone"] = "url(" + artRoot + phoneArt + ".webp)";
     if (scene.entry.place === "temple" || scene.entry.place === "haveli") {
       theme["--gate"] = "url(" + artRoot + "-gate.webp)";
       theme["--gate-phone"] = "url(" + artRoot + "-gate-mobile.webp)";
@@ -169,6 +173,12 @@ export function SceneInvitation({ scene, saved }: { scene: Scene; saved?: BloomI
       data-font={scene.art?.font}
       style={theme}
     >
+      <InvitationMusic
+        design={scene.id}
+        choice={invitation.music}
+        sample={isSample}
+        musicSlot={musicSlot}
+      />
       {isSample && (
         <header className={s.bar}>
           <Link href="/invitations#animated-invitations">All designs</Link>
@@ -179,6 +189,7 @@ export function SceneInvitation({ scene, saved }: { scene: Scene; saved?: BloomI
         <Entrance
           key={play}
           place={scene.entry.place}
+          musicSlot={setMusicSlot}
           invitation={invitation}
           waiting={waiting}
           replay={() => setPlay((v) => v + 1)}
@@ -226,6 +237,7 @@ export function SceneInvitation({ scene, saved }: { scene: Scene; saved?: BloomI
             </div>
             <button
               type="button"
+              data-open-invitation
               className={s.down}
               onClick={() => document.getElementById("celebrations")?.scrollIntoView()}
             >

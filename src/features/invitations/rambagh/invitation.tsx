@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
 import type { BloomInvitation } from "../bloom/content";
+import { InvitationMusic } from "../components/invitation-music";
 import { useInvitationDetails } from "../components/use-invitation-details";
 
 import { RambaghCelebrations, RambaghGallery } from "./celebrations";
@@ -50,6 +51,7 @@ export function RambaghInvitation({ saved }: { saved?: BloomInvitation } = {}) {
 
   return (
     <main className={styles.invitation}>
+      <InvitationMusic design={rambaghDesign.id} choice={invite.music} sample={isSample} />
       {isSample && (
         <header className={styles.sampleHeader}>
           <Link href="/" className={styles.sampleBrand}>

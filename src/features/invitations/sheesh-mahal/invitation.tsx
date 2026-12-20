@@ -8,6 +8,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { routes } from "@/config/routes";
 
 import type { BloomInvitation } from "../bloom/content";
+import { InvitationMusic } from "../components/invitation-music";
 import { useInvitationDetails } from "../components/use-invitation-details";
 import { useScrollOpening } from "../components/use-scroll-opening";
 import { SheeshMahalChapters } from "./chapters";
@@ -210,6 +211,11 @@ export function SheeshMahalInvitation({ saved }: { saved?: BloomInvitation } = {
   return (
     <main key={payload ?? "sample"} className={styles.page}>
       <div className={styles.invitation}>
+        <InvitationMusic
+          design={sheeshMahalDesign.id}
+          choice={invitation.music}
+          sample={isSample}
+        />
         {isSample && (
           <header className={styles.toolbar}>
             <Link href={routes.invitations}>All designs</Link>

@@ -1,0 +1,62 @@
+import { createReadStream } from "node:fs";
+import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Readable } from "node:stream";
+import { after } from "next/server";
+import { films, validate } from "@/features/films/story";
+import { render } from "@/features/films/render";
+
+export const runtime = "nodejs";
+export const maxDuration = 120;
+let busy = false;
+export async function POST(request: Request) {
+  const type = request.headers.get("content-type") ?? "";
+  const multipart = type.startsWith("multipart/form-data");
+  if (!multipart && !type.startsWith("application/json"))
+    return new Response(null, { status: 415 });
+  const size = Number(request.headers.get("content-length"));
+  if (!size || size > (multipart ? 3500000 : 8192)) return new Response(null, { status: 413 });
+  const form = multipart ? await request.formData().catch(() => null) : null;
+  const sound = form?.get("sound");
+  let body;
+  try {
+    body = JSON.parse(String(multipart ? form?.get("details") : await request.text()));
+  } catch {
+    return new Response(null, { status: 400 });
+  }
+  if (multipart && (!(sound instanceof File) || sound.size > 3392000 || sound.size === 0))
+    return new Response(null, { status: 400 });
+  const film = films.find((f) => f.slug === body?.slug);
+  if (!film || validate(film, body.draft)) return new Response(null, { status: 400 });
+  if (busy) return new Response(null, { status: 429 });
+  busy = true;
+  try {
+    const dir = await mkdtemp(join(tmpdir(), "apnaite-film-"));
+    // Keep the MP4 available until the response finishes or the viewer disconnects.
+    after(() => rm(dir, { force: true, recursive: true }));
+    const file = join(dir, film.slug + ".mp4");
+    const audio = sound instanceof File ? join(dir, "audio.pcm") : undefined;
+    if (audio && sound instanceof File)
+      await writeFile(audio, new Uint8Array(await sound.arrayBuffer()));
+    await render(
+      film,
+      body.draft,
+      file,
+      AbortSignal.any([request.signal, AbortSignal.timeout(110000)]),
+      audio,
+    );
+    const stream = createReadStream(/* turbopackIgnore: true */ file, { signal: request.signal });
+    return new Response(Readable.toWeb(stream) as ReadableStream<Uint8Array>, {
+      headers: {
+        "Content-Type": "video/mp4",
+        "Cache-Control": "private, no-store",
+        "Content-Disposition": 'attachment; filename="' + film.slug + '.mp4"',
+      },
+    });
+  } catch {
+    return new Response(null, { status: 500 });
+  } finally {
+    busy = false;
+  }
+}

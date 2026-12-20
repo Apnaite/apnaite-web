@@ -14,6 +14,8 @@ export type ArrivalScene = {
   gate?: { left: string; right: string };
   heading: { lead: string; highlight: string };
   description: string;
+  /** Label of the button under the description. It opens the list of designs. */
+  createInvitation?: string;
   /** Card that fades in once the camera has arrived. */
   arrival: { label?: string; title: string; description: string; createInvitation?: string };
   /** Label of the scroll button for each phase of the animation. */

@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { bloomDesign, type BloomInvitation } from "../bloom/content";
+import { InvitationMusic } from "../components/invitation-music";
 import { useInvitationDetails } from "../components/use-invitation-details";
 import { RosewaterCelebrations, RosewaterGallery } from "./celebrations";
 import { rosewaterDesign, rosewaterSample } from "./content";
@@ -50,6 +51,7 @@ export function RosewaterInvitation({ saved }: { saved?: BloomInvitation } = {})
 
   return (
     <main className={styles.invitation}>
+      <InvitationMusic design={rosewaterDesign.id} choice={invite.music} sample={isSample} />
       {isSample && (
         <header className={styles.header}>
           <Link className={styles.brand} href="/">

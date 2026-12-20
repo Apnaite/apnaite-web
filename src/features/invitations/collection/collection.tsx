@@ -1,18 +1,34 @@
 "use client";
 
-import { ArrowUpRight, ChevronLeft, ChevronRight, Eye, Heart, Play, Search, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Clapperboard,
+  Eye,
+  Heart,
+  Play,
+  Search,
+  X,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Logo } from "@/components/brand/logo";
+import { InvitationMusic } from "../components/invitation-music";
 import { CardCover } from "../two-page/cover";
 import { lanes, type Format, type Item } from "./content";
 import { Featured } from "./featured";
 import styles from "./collection.module.css";
 
 const storageKey = "apnaite:shortlist:v1";
-const filters = { all: "All designs", animated: "Animated", paper: "Two-page" } as const;
+const filters = {
+  all: "All designs",
+  video: "Videos",
+  animated: "Animated",
+  paper: "Two-page",
+} as const;
 
 function HeartButton({
   item,
@@ -39,7 +55,8 @@ function HeartButton({
 function UseDesign({ item }: { item: Item }) {
   return (
     <Link prefetch={false} className={styles.use} href={item.design.editor}>
-      Use this design <ArrowUpRight size={17} aria-hidden />
+      {item.kind === "video" ? "Use this video" : "Use this design"}{" "}
+      <ArrowUpRight size={17} aria-hidden />
     </Link>
   );
 }
@@ -62,19 +79,21 @@ function Preview({ item, heart, onClose }: { item: Item; heart: ReactNode; onClo
       }}
     >
       <div className={styles.panel}>
+        {item.kind === "animated" && <InvitationMusic design={item.design.id} inDialog />}
         <button type="button" aria-label="Close preview" className={styles.close} onClick={onClose}>
           <X size={20} />
         </button>
         <div className={styles.large}>
-          {item.kind === "animated" ? (
+          {item.kind !== "paper" ? (
             <video
               src={item.design.video}
               poster={item.design.poster}
               autoPlay
               playsInline
               loop
-              muted
-              aria-label={item.design.title + " walkthrough"}
+              muted={item.kind === "animated"}
+              controls={item.kind === "video"}
+              aria-label={item.design.title + " preview"}
             />
           ) : (
             <CardCover design={item.design} details={item.design.sample} titleAs="span" />
@@ -82,16 +101,24 @@ function Preview({ item, heart, onClose }: { item: Item; heart: ReactNode; onClo
         </div>
         <div className={styles.details}>
           <p className={styles.eyebrow}>
-            {item.kind === "animated" ? "Animated invitation" : "Two-page card"}
+            {item.kind === "video"
+              ? "Video invitation"
+              : item.kind === "animated"
+                ? "Animated invitation"
+                : "Two-page card"}
           </p>
           <h2 id="preview-title">{item.design.title}</h2>
           <div className={styles.actions}>
             <UseDesign item={item} />
             {heart}
           </div>
-          <Link className={styles.guest} href={item.design.guest}>
-            Open invitation <ArrowUpRight size={16} aria-hidden />
-          </Link>
+          {item.kind === "video" ? (
+            <p>{item.design.description}</p>
+          ) : (
+            <Link className={styles.guest} href={item.design.guest}>
+              Open invitation <ArrowUpRight size={16} aria-hidden />
+            </Link>
+          )}
         </div>
       </div>
     </dialog>
@@ -128,18 +155,28 @@ function Tile({
         onPointerLeave={() => setHover(false)}
       >
         <span className={styles.mat}>
-          {item.kind === "animated" ? (
+          {item.kind !== "paper" ? (
             <span className={styles.poster}>
-              <Image src={item.design.poster} fill alt="" sizes="(max-width:740px) 38vw, 240px" />
-              {live && (
+              <Image
+                src={item.design.poster}
+                fill
+                alt=""
+                sizes={
+                  item.kind === "video"
+                    ? "(max-width:740px) 44vw, 23vw"
+                    : "(max-width:740px) 38vw, 240px"
+                }
+              />
+              {live && item.kind === "animated" && (
                 <video src={item.design.video} autoPlay muted playsInline loop aria-hidden />
               )}
             </span>
           ) : (
             <CardCover design={item.design} details={item.design.sample} titleAs="span" thumbnail />
           )}
+          {item.kind === "video" && <span className={styles.duration}>{item.design.duration}</span>}
           <span className={styles.play}>
-            {item.kind === "animated" ? (
+            {item.kind !== "paper" ? (
               <Play size={17} fill="currentColor" aria-hidden />
             ) : (
               <Eye size={19} aria-hidden />
@@ -267,6 +304,7 @@ export function InvitationCollection({ initialFormat }: { initialFormat: Format 
     }))
     .filter((lane) => lane.items.length);
   const showHero = !shortlist && !q;
+  const featuredFormat = format === "all" ? "animated" : format;
 
   function reset(onlySaved = false) {
     setShortlist(onlySaved);
@@ -279,6 +317,10 @@ export function InvitationCollection({ initialFormat }: { initialFormat: Format 
     <div className={styles.collection} data-filtered={!showHero}>
       <header className={styles.header}>
         <Logo size="md" className={styles.logo} />
+        <Link href="/invitations/videos" className={styles.videos}>
+          <Clapperboard size={17} aria-hidden />
+          Videos
+        </Link>
         <button
           className={styles.saved}
           type="button"
@@ -292,8 +334,8 @@ export function InvitationCollection({ initialFormat }: { initialFormat: Format 
       <h1 className="sr-only">Invitation collection</h1>
       {showHero && (
         <Featured
-          key={format === "paper" ? "paper" : "animated"}
-          paper={format === "paper"}
+          key={featuredFormat}
+          format={featuredFormat}
           previewing={!!preview}
           actions={(item) => {
             return (
@@ -324,6 +366,11 @@ export function InvitationCollection({ initialFormat }: { initialFormat: Format 
                 onClick={() => setFormat(f)}
               >
                 {filters[f]}
+                {f === "video" && (
+                  <span className={styles.newBadge} aria-hidden>
+                    New
+                  </span>
+                )}
               </button>
             ))}
           </div>

@@ -33,6 +33,8 @@ export function usePublishing(
   const [busy, setBusy] = useState<"saving" | "deleting" | null>(null);
   const [error, setError] = useState<string>();
   const [deleted, setDeleted] = useState(false);
+  // Keep the host's wording across preview remounts, separate from the public invitation.
+  const [messageDraft, setMessageDraft] = useState<{ source: string; text: string }>();
   const working = useRef(false);
   const { ensureAccount } = useAuth();
 
@@ -88,9 +90,10 @@ export function usePublishing(
       if (!saved) return;
       await deleteEvent(saved.eventId, saved.manageToken);
       setSaved(null);
+      setMessageDraft(undefined);
       setDeleted(true);
     });
   }
 
-  return { saved, busy, error, deleted, isSaved, save, remove };
+  return { saved, busy, error, deleted, isSaved, save, remove, messageDraft, setMessageDraft };
 }

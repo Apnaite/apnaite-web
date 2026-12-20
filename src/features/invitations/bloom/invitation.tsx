@@ -13,6 +13,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
 
+import { InvitationMusic } from "../components/invitation-music";
 import { useInvitationDetails } from "../components/use-invitation-details";
 import { useInvitationReveal } from "../components/use-invitation-reveal";
 
@@ -292,6 +293,7 @@ function BloomInvitation({
 
   return (
     <main className={styles.invitation}>
+      <InvitationMusic design={bloomDesign.id} choice={invitation.music} sample={isSample} />
       {isSample && (
         <div className={styles.utility}>
           <Link href="/" className={styles.wordmark}>
