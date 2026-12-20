@@ -11,6 +11,7 @@ export const routes = {
   animatedInvitations: "/invitations#animated-invitations",
   /** Every design on one page, hung on strings of lights. */
   allInvitations: "/invitations/all",
+  templateReel: (id: string) => "/invitations/all?preview=" + encodeURIComponent(id),
   /** A design's sample, or a saved invitation by its link token. */
   guestInvitation: (designOrLinkToken: string) => "/i/" + designOrLinkToken,
   /**

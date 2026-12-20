@@ -119,9 +119,18 @@
   transform: scale(1.08);
   background: var(--accent);
 }
+.likes {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  left: 16px;
+}
 .duration {
-  position: absolute;
   right: 16px;
+}
+.duration,
+.likes {
+  position: absolute;
   top: 16px;
   font-size: 12px;
   font-weight: 700;

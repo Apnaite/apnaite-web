@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Container } from "@/components/layout";
 
-type Item = { title: string; text: string };
+type Item = { title: string; text: React.ReactNode };
 export function InfoPage({
   eyebrow,
   title,

@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   Check,
   Download,
+  Heart,
   Pencil,
   Maximize,
   Minimize,
@@ -34,6 +35,8 @@ import {
   type FilmTrack,
   type EventInfo,
 } from "./story";
+import { LikeCount, likeDescription } from "@/features/invitations/collection/like-count";
+import { useTemplateLikes } from "@/features/invitations/collection/use-template-likes";
 import { useShortlist } from "@/features/invitations/collection/use-shortlist";
 import { TemplateReel } from "@/features/invitations/collection/template-reel";
 import { videoItems } from "./previews";
@@ -69,6 +72,8 @@ export function Gallery({ templates }: { templates: CatalogueTemplate[] }) {
                 templateId: template.id,
                 title: template.title,
                 audioTracks: template.audioTracks,
+                likeCount: template.likeCount,
+                starterLikes: template.starterLikes,
               },
             ]
           : [];
@@ -76,6 +81,7 @@ export function Gallery({ templates }: { templates: CatalogueTemplate[] }) {
     [templates],
   );
   const shortlist = useShortlist(available);
+  const likes = useTemplateLikes();
   return (
     <div className={s.page}>
       <Header />
@@ -86,7 +92,7 @@ export function Gallery({ templates }: { templates: CatalogueTemplate[] }) {
         <p>Watch a film, add your details and share it as an MP4.</p>
       </div>
       <section aria-label="Wedding films" className={s.gallery}>
-        {available.map(({ templateId, title, design }, index) => (
+        {available.map(({ templateId, title, design, likeCount, starterLikes }, index) => (
           <article key={templateId} className={s.card}>
             <button
               type="button"
@@ -96,6 +102,17 @@ export function Gallery({ templates }: { templates: CatalogueTemplate[] }) {
               aria-label={"Play " + title}
               onClick={() => setPreview(index)}
             >
+              <span
+                className={s.likes}
+                title={likeDescription(likes.count(templateId, likeCount), starterLikes)}
+              >
+                <Heart
+                  size={14}
+                  aria-hidden
+                  fill={likes.liked.includes(templateId) ? "currentColor" : "none"}
+                />
+                <LikeCount total={likes.count(templateId, likeCount)} />
+              </span>
               <span className={s.duration}>{design.duration}</span>
               <span className={s.play}>
                 <Play size={22} fill="currentColor" />
@@ -113,6 +130,7 @@ export function Gallery({ templates }: { templates: CatalogueTemplate[] }) {
       {preview !== undefined && (
         <TemplateReel
           shortlist={shortlist}
+          likes={likes}
           items={available}
           start={preview}
           onClose={() => setPreview(undefined)}
@@ -933,16 +951,6 @@ export function Studio({
                   draft={draft}
                   song={song?.file}
                 />
-                <small>
-                  <a
-                    href="/music/credits.txt"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline"
-                  >
-                    Music credits
-                  </a>
-                </small>
               </>
             ) : (
               <>

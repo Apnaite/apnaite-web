@@ -3,6 +3,7 @@
 import { ArrowRight, ArrowUpRight, Play, Square } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { routes } from "@/config/routes";
 import { useCallback, useEffect, type CSSProperties, useRef, useState } from "react";
 
 import type { CardDesign } from "../two-page/content";
@@ -65,15 +66,16 @@ export function TemplateGrid({
     (!collection || settled) && animated && desktop && !reducedMotion && !browsing && !stopped;
   const advanceDelay = animated ? (current.previewHoldMs ?? AUTO_ADVANCE_MS) : 0;
 
+  const cardCount = cards.length;
   const move = useCallback(
     (delta: number) => {
-      setCenter((index) => wrap(index + delta, cards.length));
+      setCenter((index) => wrap(index + delta, cardCount));
       setFinished(null);
       setHovered(null);
       setManual(null);
       setMessage("");
     },
-    [cards.length],
+    [cardCount],
   );
 
   useEffect(() => {
@@ -350,7 +352,8 @@ export function TemplateGrid({
               <div className={styles.artwork}>
                 <Link
                   className={styles.previewLink}
-                  href={design.guest}
+                  href={routes.templateReel(design.id)}
+                  prefetch={false}
                   aria-label={`Open ${design.title} invitation`}
                   tabIndex={tabIndex}
                   draggable={false}
@@ -418,7 +421,15 @@ export function TemplateGrid({
               </div>
               {!collection && (
                 <div className={styles.caption}>
-                  <h3>{design.title}</h3>
+                  <h3>
+                    <Link
+                      href={routes.templateReel(design.id)}
+                      prefetch={false}
+                      tabIndex={tabIndex}
+                    >
+                      {design.title}
+                    </Link>
+                  </h3>
                   <Link
                     href={design.editor}
                     className={styles.create}
@@ -435,7 +446,11 @@ export function TemplateGrid({
       </ul>
       {collection ? (
         <div className={styles.featured}>
-          <h3>{featuredDesign.title}</h3>
+          <h3>
+            <Link href={routes.templateReel(featuredDesign.id)} prefetch={false}>
+              {featuredDesign.title}
+            </Link>
+          </h3>
           <div className={styles.actions}>
             <Link
               className={styles.create}

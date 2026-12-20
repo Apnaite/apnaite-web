@@ -1,0 +1,441 @@
+@font-face {
+  font-family: "Guest Book";
+  src: url("/fonts/rambagh-palace/cormorant-garamond.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Guest Book";
+  src: url("/fonts/rambagh-palace/cormorant-garamond-italic.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Guest Signature";
+  src: url("/fonts/sheesh-mahal/corinthia.woff2") format("woff2");
+  font-display: swap;
+}
+
+.band {
+  --type: "Guest Book", var(--font-serif);
+  --gold: #e7c988;
+  --paper: #fbf4df;
+  --flowers: url("/images/invitation-templates/rambagh-palace/scroll-art.webp");
+  --ink: #39291e;
+  --wine: #8b352a;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: clamp(24px, 2.6vw, 36px);
+  padding: clamp(48px, 5vw, 76px) 0 clamp(32px, 4vw, 60px);
+  background:
+    repeating-linear-gradient(45deg, #04363418 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-45deg, #53736210 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at center, #2b5d52 2%, #123f3a 63%, #092f30 100%);
+  color: #fff3d9;
+  overflow: clip;
+}
+
+.heading span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+}
+.heading span::before,
+.heading span::after {
+  content: "";
+  height: 1px;
+  width: 24px;
+  background: currentColor;
+  opacity: 0.6;
+}
+.heading h2 {
+  margin-top: 8px;
+  font: 500 clamp(2.65rem, 5vw, 4.4rem)/1 var(--type);
+  letter-spacing: -0.04em;
+}
+.heading em {
+  color: var(--gold);
+}
+
+.book {
+  position: relative;
+  isolation: isolate;
+  width: min(85vw, 52rem);
+  container-type: inline-size;
+  border-radius: 9px;
+  padding: 6px 9px 10px;
+  background: linear-gradient(
+    90deg,
+    #90602f,
+    #b48d49 0.5%,
+    #704324 1.4%,
+    #774827 48%,
+    #472818 50%,
+    #825532 52%,
+    #704324 99%,
+    #61381e
+  );
+  box-shadow:
+    0 2px 3px #102019bb,
+    0 11px 14px -6px #011713a6,
+    0 23px 29px -12px #01171380;
+}
+.pages {
+  display: grid;
+  isolation: isolate;
+  color: var(--ink);
+  --edges: 0 1px #a9966e, 0 2px #e7d6b6, 0 3px #a9966e, 0 4px #dfccac, 0 5px #776445;
+}
+/* All spreads set the print size, including the longest review. */
+.spread {
+  position: relative;
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 49cqw;
+  visibility: hidden;
+}
+.spread[data-page="current"] {
+  visibility: visible;
+}
+.left,
+.right {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--edges);
+}
+.left {
+  --turn: 90deg;
+  border-radius: 4px 10px 0 5px;
+  background: var(--paper) var(--flowers) center / 100% 100% no-repeat;
+  transform-origin: right center;
+}
+.right {
+  border-radius: 10px 4px 5px 0;
+  padding: 4.1cqw 4.7cqw 3.6cqw;
+  gap: 2.2cqw;
+  background: linear-gradient(135deg, #fffaeb, var(--paper));
+  transform-origin: left center;
+}
+.left::after,
+.right::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.left::after {
+  background: linear-gradient(
+    90deg,
+    #ab8a5730,
+    transparent 5%,
+    transparent 81%,
+    #9874421a 91%,
+    #56321657 99%,
+    #47321e94
+  );
+}
+.right::after {
+  background: linear-gradient(
+    90deg,
+    #50320f60,
+    #76522f27 4%,
+    transparent 19%,
+    transparent 90%,
+    #79563116
+  );
+}
+.right::before {
+  content: "";
+  position: absolute;
+  inset: 1.95cqw;
+  border: 1px solid #c1a36769;
+}
+.print {
+  width: 60%;
+  padding: 1.1cqw 1.1cqw 0;
+  background: #fffdf7;
+  box-shadow: 0 0.65cqw 1.65cqw #3820063b;
+  transform: rotate(-5deg);
+}
+.print::before {
+  content: "";
+  position: absolute;
+  left: 27%;
+  right: 27%;
+  top: -3%;
+  height: 10%;
+  background: #debb74a8;
+  z-index: 1;
+  transform: rotate(4deg);
+}
+.photo {
+  position: relative;
+  aspect-ratio: 0.94;
+}
+.print span {
+  display: block;
+  padding: 1.55cqw 0;
+  color: #58452b;
+  font-size: clamp(11px, 1.95cqw, 15px);
+  font-weight: 650;
+}
+.stars {
+  color: #aa6f27;
+  display: flex;
+  gap: 0.55cqw;
+}
+.stars svg {
+  width: clamp(14px, 2.2cqw, 18px);
+  height: auto;
+}
+.right blockquote {
+  font: 600 clamp(1.2rem, 3.7cqw, 1.95rem)/1.16 var(--type);
+  text-wrap: balance;
+  letter-spacing: -0.02em;
+}
+.right em,
+.signature {
+  color: var(--wine);
+}
+.signature {
+  font:
+    400 clamp(2.4rem, 7.5cqw, 4rem)/1 "Guest Signature",
+    cursive;
+  transform: rotate(-4deg);
+}
+
+.timer {
+  position: absolute;
+  inset: -5px;
+  width: calc(100% + 10px);
+  height: calc(100% + 10px);
+  overflow: visible;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px #f3d58a44;
+  pointer-events: none;
+}
+.timer rect {
+  fill: none;
+  stroke: #ffe29b;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  filter: drop-shadow(0 0 3px #ffcc604d);
+  animation: trace 6s linear forwards;
+}
+@keyframes trace {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.toggle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border-radius: inherit;
+  cursor: pointer;
+  touch-action: pan-y pinch-zoom;
+}
+.toggle:focus-visible {
+  outline-offset: 9px;
+}
+.ribbon {
+  display: flex;
+  position: absolute;
+  right: 54%;
+  top: 5px;
+  width: clamp(25px, 4.3cqw, 36px);
+  aspect-ratio: 1 / 2.5;
+  justify-content: center;
+  align-items: center;
+  padding-bottom: 1.35em;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 79%, 0 100%);
+  background: linear-gradient(
+    90deg,
+    #80302d,
+    #a3403e 9%,
+    #e4b160 11%,
+    #a3433b 16%,
+    #963934 84%,
+    #deae60 89%,
+    #772e2c 93%
+  );
+  color: #ffefc1;
+}
+.ribbon svg {
+  width: 51%;
+  height: auto;
+}
+.controls,
+.numbers {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #f4daa8;
+}
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.controls button:hover,
+.controls button:focus-visible {
+  background: #fff4d414;
+}
+.numbers {
+  font: italic 500 1.3rem/1 var(--type);
+  font-variant-numeric: tabular-nums;
+}
+.numbers span {
+  height: 1px;
+  width: 30px;
+  background: #f4daa880;
+}
+
+@media (min-width: 621px) and (prefers-reduced-motion: no-preference) {
+  /* Turn the old page to the spine, then unfold the new reverse side. */
+  .spread[data-page="leaving"] {
+    animation: hold 720ms;
+  }
+  [data-direction="1"] [data-page="leaving"] .right,
+  [data-direction="-1"] [data-page="leaving"] .left {
+    z-index: 2;
+    animation: fold 360ms ease-in forwards;
+  }
+  [data-turned="true"][data-direction="1"] [data-page="current"] .left,
+  [data-turned="true"][data-direction="-1"] [data-page="current"] .right {
+    z-index: 2;
+    animation: unfold 360ms ease-out 360ms backwards;
+  }
+  .spread[data-page="current"] > * {
+    z-index: 1;
+  }
+}
+@keyframes hold {
+  from,
+  to {
+    visibility: visible;
+  }
+}
+@keyframes fold {
+  to {
+    transform: perspective(1500px) rotateY(var(--turn, -90deg));
+    filter: brightness(0.78);
+  }
+}
+/* Distinct names restart both faces when the reader reverses direction. */
+@keyframes unfold {
+  from {
+    transform: perspective(1500px) rotateY(var(--turn, -90deg));
+    filter: brightness(0.78);
+  }
+}
+
+@media (max-width: 620px) {
+  .book {
+    width: min(86vw, 23rem);
+    padding: 7px 8px 11px 11px;
+  }
+  .spread {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    min-height: 390px;
+    border-radius: 3px;
+    background:
+      linear-gradient(#fbf4df00, #fbf4df19 20%, #fbf4dfc0 50%, #fbf4dfe8 80%, #fbf4df7a),
+      var(--flowers) center / 100% 100%,
+      var(--paper);
+    box-shadow: var(--edges);
+    transform-origin: left center;
+  }
+  .spread::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #6e3a1c54, transparent 6%);
+    pointer-events: none;
+  }
+  .left,
+  .right {
+    box-shadow: none;
+    background: none;
+  }
+  .left::after,
+  .right::before,
+  .right::after {
+    display: none;
+  }
+  .left {
+    padding: 22px 0 5px;
+  }
+  .ribbon {
+    right: 8%;
+    top: 6px;
+    width: 25px;
+  }
+  .print {
+    width: 52%;
+    max-width: 162px;
+    padding: 5px 5px 0;
+    transform: rotate(-3deg);
+  }
+  .photo {
+    aspect-ratio: 1.55;
+  }
+  .print span {
+    font-size: 11px;
+    padding: 5px 0;
+  }
+  .right {
+    padding: 16px 7cqw 24px;
+    gap: 14px;
+  }
+  .stars {
+    gap: 3px;
+  }
+  .right blockquote {
+    font-size: clamp(1.25rem, 7cqw, 1.5rem);
+  }
+  .signature {
+    font-size: clamp(2.4rem, 13.5cqw, 3rem);
+  }
+}
+@media (max-width: 620px) and (prefers-reduced-motion: no-preference) {
+  .spread[data-page="leaving"] {
+    z-index: 2;
+    animation: lift 580ms ease-in-out;
+  }
+  [data-direction="-1"] .spread[data-page="leaving"] {
+    transform-origin: right center;
+    --turn: 88deg;
+  }
+}
+@keyframes lift {
+  from {
+    visibility: visible;
+    transform: perspective(1300px) rotateY(0);
+  }
+  to {
+    visibility: visible;
+    transform: perspective(1300px) rotateY(var(--turn, -88deg));
+    opacity: 0;
+  }
+}

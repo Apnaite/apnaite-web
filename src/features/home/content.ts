@@ -166,6 +166,48 @@ export const invitationOccasions = {
 
 export type InvitationOccasionId = (typeof invitationOccasions.options)[number]["id"];
 
+// Replace this sample set with approved customer reviews before presenting it as feedback.
+export const hostStories = {
+  label: "Sample reviews",
+  title: "The guest",
+  highlight: "book",
+  items: [
+    {
+      names: "Ananya & Kabir",
+      place: "Jaipur",
+      occasion: "Wedding",
+      quote: [
+        "Papa played the palace entrance ",
+        "three times",
+        " before he remembered to send the invite to our family group.",
+      ],
+      artwork: "/images/invitation-templates/rosewater-folio/portrait-one.webp",
+    },
+    {
+      names: "Meera Shah",
+      place: "Ahmedabad",
+      occasion: "Mehendi",
+      quote: [
+        "My cousins got the mehendi details and the rest of our guests saw just the wedding. I only had to make ",
+        "one invitation",
+        ".",
+      ],
+      artwork: "/images/showcase/mehendi.webp",
+    },
+    {
+      names: "Ishaan & Tara",
+      place: "Pune",
+      occasion: "Housewarming",
+      quote: [
+        "Mum wanted a traditional card for ",
+        "our first home",
+        ". The little temple doors opening on her phone won her over.",
+      ],
+      artwork: "/images/occasions/family-gathering.webp",
+    },
+  ],
+} as const;
+
 /* ------------------------------------------------------------------ FAQ */
 
 export const faq = {

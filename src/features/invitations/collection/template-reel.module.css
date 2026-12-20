@@ -308,6 +308,17 @@
   height: 31px;
   filter: drop-shadow(0 1px 3px rgb(0 0 0 / 65%));
 }
+.like [data-like-count] {
+  background: rgb(6 21 22 / 60%);
+  border-radius: 20px;
+  padding: 2px 6px;
+  font-size: 12px;
+  text-shadow: none;
+}
+.frame[data-kind="paper"] .rail {
+  border-radius: 28px;
+  background: linear-gradient(rgb(6 21 22 / 25%), rgb(6 21 22 / 18%));
+}
 .like[aria-pressed="true"] svg {
   color: #ff365c;
 }
@@ -457,20 +468,4 @@
   to {
     opacity: 0;
   }
-}
-
-.credit {
-  position: absolute;
-  z-index: 2;
-  top: calc(var(--top) + 9px);
-  left: 65px;
-  max-width: calc(100% - 132px);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  background: var(--glass);
-  backdrop-filter: blur(12px);
-  font-size: 11px;
-  padding: 6px 10px;
-  border-radius: 16px;
 }

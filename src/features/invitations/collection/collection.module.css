@@ -75,7 +75,7 @@
 .logo + .saved {
   margin-inline-start: auto;
 }
-.heart:disabled {
+.bookmark:disabled {
   opacity: 0.6;
 }
 .notice {
@@ -272,7 +272,7 @@
   opacity: 0.73;
   transition: 0.3s;
 }
-.thumb[aria-pressed="true"],
+.thumb[aria-current="true"],
 .thumb:hover {
   opacity: 1;
   transform: translateY(-4px);
@@ -307,7 +307,7 @@
   }
 }
 .play,
-.heart,
+.bookmark,
 .shelfTitle button {
   width: 38px;
   aspect-ratio: 1;
@@ -317,7 +317,7 @@
   color: var(--collection-ink);
   transition: transform 0.25s;
 }
-.feature .heart[aria-pressed="false"] {
+.feature .bookmark[aria-pressed="false"] {
   background: color-mix(in srgb, var(--collection-shade) 30%, transparent);
   color: var(--collection-page);
   border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
@@ -326,7 +326,7 @@
 .header :focus-visible {
   outline-color: var(--collection-lime);
 }
-.heart[aria-pressed="true"] {
+.bookmark[aria-pressed="true"] {
   color: var(--danger);
 }
 .use,
@@ -344,11 +344,11 @@
 .preview {
   background: var(--collection-page);
 }
-.actions .heart {
+.actions .bookmark {
   width: 48px;
 }
 .actions :is(button, a):hover,
-.tile .heart:hover {
+.tile .bookmark:hover {
   transform: translateY(-2px);
 }
 .gallery {
@@ -551,7 +551,7 @@
   width: 100%;
   height: 100%;
 }
-.tile .heart,
+.tile .bookmark,
 .play {
   position: absolute;
   top: 13px;
@@ -651,7 +651,7 @@
     height: 40px;
     gap: 6px;
   }
-  .actions .heart {
+  .actions .bookmark {
     width: 40px;
   }
   .filters {
@@ -726,7 +726,7 @@
   .caption svg {
     width: 13px;
   }
-  .tile .heart,
+  .tile .bookmark,
   .play {
     width: 31px;
     right: 7px;
@@ -742,7 +742,7 @@
     padding: 3px 7px;
     font-size: 11px;
   }
-  .tile .heart svg,
+  .tile .bookmark svg,
   .play svg {
     width: 16px;
   }
@@ -889,5 +889,75 @@
   }
   .feature[data-paper] .copy {
     gap: 11px;
+  }
+}
+
+.collection .reaction {
+  display: inline-flex;
+  gap: 5px;
+  min-height: 34px;
+  padding-inline: 11px;
+  color: white;
+  background: color-mix(in srgb, var(--collection-shade) 74%, transparent);
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: 99px;
+  backdrop-filter: blur(10px);
+  font: 700 13px/1 var(--font-sans);
+  letter-spacing: 0;
+  transition: transform 0.2s;
+}
+.reaction[aria-pressed="true"] svg {
+  color: #ff6681;
+}
+.reaction:hover {
+  transform: translateY(-2px);
+}
+.tile .reaction {
+  position: absolute;
+  top: 13px;
+  left: 13px;
+  min-height: 38px;
+}
+.featurePreview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.feature .copy {
+  pointer-events: none;
+}
+.feature .copy :is(button, a) {
+  pointer-events: auto;
+}
+.feature .reaction {
+  background: color-mix(in srgb, var(--collection-shade) 36%, transparent);
+}
+.likeNote {
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  margin: 0 0 16px;
+}
+@media (max-width: 740px) {
+  .collection .reaction {
+    font-size: 12px;
+    min-height: 31px;
+    padding-inline: 8px;
+  }
+  .tile .reaction {
+    top: 7px;
+    left: 7px;
+  }
+  .tile .reaction svg {
+    width: 14px;
+  }
+  .feature .eyebrow {
+    gap: 8px;
+    font-size: 10px;
+    letter-spacing: 0.13em;
+  }
+  .feature .eyebrow::before {
+    width: 23px;
   }
 }

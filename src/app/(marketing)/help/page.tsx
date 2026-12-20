@@ -25,6 +25,19 @@ export default function HelpPage() {
           text: "Hosts can sign in with their phone number and verification code. If a code does not arrive, check the number and try again. Your invitations are available from your account when signed in.",
         },
         {
+          title: "Music in invitations",
+          text: (
+            <>
+              Tu, Aaj Se and Shayar (Reimagined) by Abhishek Chaudhary, Naraina by Kevin MacLeod and
+              Bombay Summer by Shane Ivers are used under Creative Commons Attribution 4.0. See the{" "}
+              <a className="underline" href="/music/credits.txt">
+                recording sources, licences and edits
+              </a>
+              .
+            </>
+          ),
+        },
+        {
           title: "Need more help?",
           text: "For questions about an event or invitation, please contact its host. Apnaite support contact details will be added here when available.",
         },
