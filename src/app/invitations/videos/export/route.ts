@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import { after } from "next/server";
+import { getCatalogue } from "@/features/templates/server";
 import { films, validate } from "@/features/films/story";
 import { render } from "@/features/films/render";
 
@@ -29,6 +30,15 @@ export async function POST(request: Request) {
     return new Response(null, { status: 400 });
   const film = films.find((f) => f.slug === body?.slug);
   if (!film || validate(film, body.draft)) return new Response(null, { status: 400 });
+  const templates = await getCatalogue();
+  if (!templates) return new Response(null, { status: 503 });
+  if (
+    !templates.some(
+      (row) => row.format === "VIDEO" && row.id === body.templateId && row.slug === film.slug,
+    )
+  ) {
+    return new Response(null, { status: 404 });
+  }
   if (busy) return new Response(null, { status: 429 });
   busy = true;
   try {

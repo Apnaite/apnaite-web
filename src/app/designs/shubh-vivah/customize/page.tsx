@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-import { BloomEditor } from "@/features/invitations/bloom/editor";
-import { shubhVivahDesign, shubhVivahSample } from "@/features/invitations/shubh-vivah/content";
+import { CustomizeDesign } from "@/features/templates/customize";
+import { shubhVivahDesign } from "@/features/invitations/shubh-vivah/content";
 
 export const metadata: Metadata = {
   title: `Customize ${shubhVivahDesign.title}`,
@@ -11,11 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function CustomizeShubhVivahPage() {
-  return (
-    <BloomEditor
-      design={shubhVivahDesign}
-      sample={shubhVivahSample}
-      previewInstruction="Tap the envelope or scroll inside to enter the wedding courtyard."
-    />
-  );
+  return <CustomizeDesign slug="shubh-vivah" />;
 }

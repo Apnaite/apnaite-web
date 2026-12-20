@@ -1,13 +1,11 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
-import { invitationTemplates } from "../gallery/content";
-import { cardDesigns } from "../two-page/content";
 import { CardCover } from "../two-page/cover";
-import { videoItems, type Item } from "./content";
+import type { Format, Item } from "./content";
 import styles from "./collection.module.css";
 
-const animatedSlides: Item[] = [
+const animatedArt = [
   "shikara-lake",
   "gulmohar-house",
   "ram-mandir",
@@ -16,29 +14,36 @@ const animatedSlides: Item[] = [
   "fort-of-stars",
   "palace-express",
   "cedar-snow",
-]
-  .flatMap((id) => invitationTemplates.filter((template) => template.id === id))
-  .map((design) => ({ kind: "animated", design }));
-const paperSlides: Item[] = cardDesigns.map((design) => ({ kind: "paper", design }));
-const slides = { animated: animatedSlides, video: videoItems, paper: paperSlides };
-const firstAnimated = Math.max(
-  0,
-  animatedSlides.findIndex(({ design }) => design.id === "ram-mandir"),
-);
+];
+
+export function featuredItems(items: Item[], format: Format) {
+  const kind = format === "all" ? "animated" : format;
+  const matching = items.filter((item) => item.kind === kind);
+  if (kind !== "animated") return matching;
+  // Only these designs have landscape artwork for the banner.
+  const featured = animatedArt.flatMap((id) => matching.filter((item) => item.design.id === id));
+  if (featured.length || format !== "all") return featured;
+  const fallback = items.find((item) => item.kind !== "animated");
+  return items.filter((item) => item.kind === fallback?.kind);
+}
+
 const interval = 3500;
 const artwork = (id: string) => "/images/invitation-templates/scenes/" + id;
 
 export function Featured({
-  format,
+  featured,
   previewing,
   actions,
 }: {
-  format: Item["kind"];
+  featured: Item[];
   previewing: boolean;
   actions: (item: Item) => ReactNode;
 }) {
-  const featured = slides[format];
-  const initial = format === "animated" ? firstAnimated : 0;
+  const format = featured[0].kind;
+  const initial = Math.max(
+    0,
+    featured.findIndex(({ design }) => design.id === "ram-mandir"),
+  );
   const banner = useRef<HTMLElement>(null);
   const touch = useRef<{ x: number; y: number; started: number } | null>(null);
   const [{ index, previous }, setSlide] = useState({ index: initial, previous: -1 });
@@ -81,7 +86,14 @@ export function Featured({
     };
   }, []);
 
-  const running = visible && !reducedMotion && !previewing && !focused && !hovered && !holding;
+  const running =
+    featured.length > 1 &&
+    visible &&
+    !reducedMotion &&
+    !previewing &&
+    !focused &&
+    !hovered &&
+    !holding;
   useEffect(() => {
     // Resume the slide clock with the paused CSS zoom.
     if (playback.current.index !== index) playback.current = { index, remaining: interval };
@@ -194,18 +206,18 @@ export function Featured({
               <p className={styles.eyebrow}>
                 {format === "video" ? "Featured video" : "Featured invitation"}
               </p>
-              <h2>{featured[i].design.title}</h2>
+              <h2>{featured[i].title}</h2>
             </div>
           ),
         )}
         {actions(item)}
       </div>
       <div className={styles.strip}>
-        {featured.map(({ design, kind }, i) => (
+        {featured.map(({ design, kind, title }, i) => (
           <button
             key={design.id}
             type="button"
-            aria-label={"Feature " + design.title}
+            aria-label={"Feature " + title}
             aria-pressed={i === index}
             onClick={() => setIndex(i)}
             className={styles.thumb}

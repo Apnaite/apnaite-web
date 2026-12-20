@@ -17,13 +17,21 @@ import { signInEnabled } from "@/config/features";
 import { routes } from "@/config/routes";
 import { useAuth } from "@/features/auth/auth-provider";
 import { signInHref } from "@/features/auth/return-to";
+import { art, films } from "@/features/films/story";
 import { cn } from "@/lib/utils";
 import { InvitationApiError, myInvitations } from "@/features/invitations/events/api";
 import { findDesign, previewImage } from "@/features/invitations/events/designs";
 import { InvitationRow, Panel } from "@/features/invitations/events/my-invitations";
 import type { MyInvitation } from "@/features/invitations/events/types";
 
-import { deleteDraft, listDrafts, listViewed, type DraftSummary, type ViewedDesign } from "./api";
+import {
+  deleteDraft,
+  listDrafts,
+  listViewed,
+  type DraftSummary,
+  type TemplateRef,
+  type ViewedDesign,
+} from "./api";
 
 type Loaded = { invitations: MyInvitation[]; drafts: DraftSummary[]; viewed: ViewedDesign[] };
 type State =
@@ -213,8 +221,26 @@ function Group({
   );
 }
 
+/** A UUID identifies a saved draft. Only the template slug belongs in editor and sample URLs. */
+function dashboardDesign({ templateSlug: slug, templateTitle: title }: TemplateRef) {
+  const film = films.find((item) => item.slug === slug);
+  if (film) {
+    const editor = "/invitations/videos?film=" + encodeURIComponent(film.slug);
+    return { title, image: art(film, 1), editor, sample: editor };
+  }
+  const entry = findDesign(slug);
+  return (
+    entry && {
+      title,
+      image: previewImage(entry),
+      editor: routes.customizeInvitation(slug),
+      sample: entry.design.guest,
+    }
+  );
+}
+
 function DraftRow({ draft, onDelete }: { draft: DraftSummary; onDelete: () => Promise<void> }) {
-  const entry = findDesign(draft.templateId);
+  const entry = dashboardDesign(draft);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -233,18 +259,14 @@ function DraftRow({ draft, onDelete }: { draft: DraftSummary; onDelete: () => Pr
   return (
     <li className="grid grid-cols-[4.5rem_1fr] gap-4 rounded-lg border border-dashed border-border-strong bg-surface p-3 sm:grid-cols-[6rem_1fr] sm:p-4">
       <div className="relative aspect-[3/4] overflow-hidden rounded-md bg-surface-subtle">
-        {entry && (
-          <Image src={previewImage(entry)} alt="" fill sizes="96px" className="object-cover" />
-        )}
+        {entry && <Image src={entry.image} alt="" fill sizes="96px" className="object-cover" />}
       </div>
       <div className="grid min-w-0 content-start gap-2">
         <Heading as="h3" size="sm" className="min-w-0 truncate text-primary">
           {draft.title ?? "Untitled draft"}
         </Heading>
         <Text size="sm" tone="muted">
-          {[entry?.design.title ?? "Design unavailable", "Edited " + ago(draft.updatedAt)].join(
-            " · ",
-          )}
+          {[entry?.title ?? "Design unavailable", "Edited " + ago(draft.updatedAt)].join(" · ")}
         </Text>
         <div className="flex flex-wrap items-center gap-2 pt-1">
           {confirming ? (
@@ -272,7 +294,7 @@ function DraftRow({ draft, onDelete }: { draft: DraftSummary; onDelete: () => Pr
           ) : (
             <>
               {entry && (
-                <Button href={routes.customizeInvitation(draft.templateId)} size="sm">
+                <Button href={entry.editor} size="sm">
                   <PenLine aria-hidden /> Continue
                 </Button>
               )}
@@ -293,36 +315,31 @@ function DraftRow({ draft, onDelete }: { draft: DraftSummary; onDelete: () => Pr
 }
 
 function ViewedCard({ view }: { view: ViewedDesign }) {
-  const entry = findDesign(view.templateId);
+  const entry = dashboardDesign(view);
   if (!entry) return null;
 
   return (
     <li className="grid content-start gap-2">
       <Link
-        href={entry.design.guest}
+        href={entry.sample}
         prefetch={false}
         className="relative block aspect-[3/4] overflow-hidden rounded-lg border border-border bg-surface-subtle"
       >
         <Image
-          src={previewImage(entry)}
-          alt={entry.design.title + " sample"}
+          src={entry.image}
+          alt={entry.title + " sample"}
           fill
           sizes="(min-width: 640px) 180px, 45vw"
           className="object-cover transition-transform duration-300 hover:scale-[1.03]"
         />
       </Link>
       <div className="min-w-0">
-        <p className="truncate text-sm font-bold text-foreground">{entry.design.title}</p>
+        <p className="truncate text-sm font-bold text-foreground">{entry.title}</p>
         <Text size="sm" tone="muted">
           Seen {ago(view.viewedAt)}
         </Text>
       </div>
-      <Button
-        href={routes.customizeInvitation(view.templateId)}
-        size="sm"
-        variant="outline"
-        className="justify-self-start"
-      >
+      <Button href={entry.editor} size="sm" variant="outline" className="justify-self-start">
         Use this design <ArrowUpRight aria-hidden />
       </Button>
     </li>
@@ -413,7 +430,7 @@ export function Dashboard() {
   }
 
   const { invitations, drafts } = state;
-  const viewed = state.viewed.filter(({ templateId }) => findDesign(templateId));
+  const viewed = state.viewed.filter(dashboardDesign);
 
   async function removeDraft(templateId: string) {
     await deleteDraft(templateId);
@@ -444,7 +461,7 @@ export function Dashboard() {
     <Group
       id="dashboard-drafts"
       title={overview ? "Continue where you left off" : "Drafts"}
-      note="Details you started filling in. Guests can’t see these until you create a guest link."
+      note="Continue editing a design or reopen a film to export it again."
       action={seeAll("drafts", drafts.length, overviewRows)}
     >
       {drafts.length > 0 ? (

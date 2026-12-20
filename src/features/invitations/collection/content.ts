@@ -1,13 +1,14 @@
 import { art, duration, films, timeline } from "@/features/films/story";
+import type { CatalogueTemplate } from "@/features/templates/catalogue";
 import { invitationTemplates, type InvitationTemplate } from "../gallery/content";
 import { cardDesigns, type CardDesign } from "../two-page/content";
 
-export const videoItems = films.map((film) => {
+const videoItems = films.map((film) => {
   const seconds = Math.round(duration(timeline(film, film.sample)));
   return {
     kind: "video" as const,
     design: {
-      id: "film:" + film.slug,
+      id: film.slug,
       title: film.name,
       description: film.description,
       style: "Wedding film",
@@ -19,10 +20,13 @@ export const videoItems = films.map((film) => {
   };
 });
 
-export type Item =
+type LocalItem =
   | (typeof videoItems)[number]
   | { kind: "animated"; design: InvitationTemplate }
   | { kind: "paper"; design: CardDesign };
+
+/** UUID for account data, slug for the local renderer and its assets. */
+export type Item = LocalItem & { templateId: string; title: string };
 
 export type Format = "all" | Item["kind"];
 
@@ -92,7 +96,15 @@ const settings: { id: string; title: string; designs: string[] }[] = [
   },
 ];
 
-function buildLanes(): Lane[] {
+export function buildLanes(templates: CatalogueTemplate[]): Lane[] {
+  const catalogue = new Map(templates.map((template) => [template.slug, template]));
+  function enabled(item: LocalItem): Item[] {
+    const template = catalogue.get(item.design.id);
+    const format = { video: "VIDEO", animated: "ANIMATED", paper: "TWO_PAGE" }[item.kind];
+    if (!template || template.format !== format) return [];
+    return [{ ...item, templateId: template.id, title: template.title }];
+  }
+
   const animated = new Map(invitationTemplates.map((design) => [design.id as string, design]));
   const lanes: Lane[] = settings.map(({ designs, ...lane }) => ({
     ...lane,
@@ -100,22 +112,20 @@ function buildLanes(): Lane[] {
       const design = animated.get(id);
       if (!design) return [];
       animated.delete(id);
-      return [{ kind: "animated" as const, design }];
+      return enabled({ kind: "animated", design });
     }),
   }));
   // New designs appear here until they are given a setting above.
   lanes.push({
     id: "different",
     title: "Something different",
-    items: [...animated.values()].map((design) => ({ kind: "animated", design })),
+    items: [...animated.values()].flatMap((design) => enabled({ kind: "animated", design })),
   });
   lanes.push({
     id: "paper",
     title: "Two-page cards",
-    items: cardDesigns.map((design) => ({ kind: "paper", design })),
+    items: cardDesigns.flatMap((design) => enabled({ kind: "paper", design })),
   });
-  lanes.unshift({ id: "video", title: "Video invitations", items: videoItems });
+  lanes.unshift({ id: "video", title: "Video invitations", items: videoItems.flatMap(enabled) });
   return lanes.filter(({ items }) => items.length > 0);
 }
-
-export const lanes = buildLanes();

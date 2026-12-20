@@ -64,6 +64,7 @@ export type CreatedEvent = {
 export type ManagedEvent = EventContent & {
   id: string;
   templateId: string;
+  templateSlug: string;
   status: string;
   revision: number;
   linkToken: string | null;
@@ -79,12 +80,13 @@ export type MyInvitation = {
   date: string | null;
   role: "OWNER" | "EDITOR" | "GUEST_MANAGER" | "VIEWER";
   templateId: string | null;
+  templateSlug: string | null;
   linkToken: string | null;
   createdAt: string;
 };
 
 export type InvitationView = EventContent & {
-  template: { id: string; format: string; version: number };
+  template: { id: string; slug: string; format: string; version: number };
   link: { kind: string };
   /** Set for personal links. */
   viewer: InvitationViewer | null;

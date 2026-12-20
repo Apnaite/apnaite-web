@@ -21,8 +21,16 @@ export default function PrivacyPage() {
           text: "Anyone with an invitation link may be able to view the information available through that link. Hosts and guests should take care when forwarding links. Management links and access keys should be kept private.",
         },
         {
-          title: "Device storage and service providers",
-          text: "The site may use cookies for sign-in and browser storage for features such as saved designs. Service providers may process information to operate the website, authentication and delivery services.",
+          title: "Saved designs and drafts",
+          text: "We save shortlisted designs, recent views and invitation drafts, including video edits, on our servers. A cookie connects this browser to your account even before you sign in. Anyone using this browser may be able to see your drafts.",
+        },
+        {
+          title: "Video exports",
+          text: "When you create an MP4, we process your details and any music you select from your device. We delete the temporary export and uploaded audio after the request finishes. Download the file to keep a copy.",
+        },
+        {
+          title: "Device and network information",
+          text: "We record IP addresses and browser information when you create an account or start a session. We use them to manage access and limit abuse. Our service providers may process this information to operate the website and its sign-in features.",
         },
         {
           title: "Your information and choices",

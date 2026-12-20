@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 
+import { enabledDesigns, type CatalogueTemplate } from "@/features/templates/catalogue";
 import { Section } from "@/components/layout";
 import { Heading, Highlight } from "@/components/ui";
 import { routes } from "@/config/routes";
@@ -12,11 +13,12 @@ import { invitationShowcase, sections } from "../../content";
 
 import styles from "./entrance.module.css";
 
-const featured = invitationShowcase.featured.flatMap((id) =>
-  invitationTemplates.filter((design) => design.id === id),
-);
-
-export function InvitationShowcase() {
+export function InvitationShowcase({ templates }: { templates: CatalogueTemplate[] }) {
+  const enabled = enabledDesigns(invitationTemplates, templates, "ANIMATED");
+  const curated = invitationShowcase.featured.flatMap((id) =>
+    enabled.filter((design) => design.id === id),
+  );
+  const featured = curated.length ? curated : enabled;
   useEffect(() => {
     if (window.location.hash !== `#${sections.invitations}`) return;
 
@@ -26,6 +28,8 @@ export function InvitationShowcase() {
     });
     return () => cancelAnimationFrame(frame);
   }, []);
+
+  if (!featured.length) return null;
 
   return (
     <Section

@@ -147,7 +147,8 @@ export const cardDesigns = cards.map((card) => ({
   editor: routes.customizeInvitation(card.id),
 }));
 
-export type CardDesign = (typeof cardDesigns)[number];
+// The artwork is selected locally, while the display title can change in the catalogue.
+export type CardDesign = Omit<(typeof cardDesigns)[number], "title"> & { title: string };
 
 export function findCardDesign(id: string) {
   return cardDesigns.find((card) => card.id === id);

@@ -15,6 +15,17 @@ npm run dev
 
 Open http://localhost:3000
 
+## Catalogue and saved invitations
+
+The website reads the active catalogue from the API on each request. Apply the sibling backend's
+migrations before starting the updated web app. The template UUID identifies saved records. Its
+slug selects the matching renderer, artwork and source clips in this checkout. Adding a new
+renderer requires a matching database row. Set the template status to `ACTIVE` once both are ready.
+
+Shortlists and draft details are account records, including for people using an anonymous session.
+Video edits live in the same drafts as cards. The server renders an MP4 on demand and deletes its
+temporary files after the response. Hosts must reselect music uploaded from their device.
+
 ## Local sign-in
 
 Start the NestJS API with `npm run dev` in the sibling `../backend` checkout. Its README

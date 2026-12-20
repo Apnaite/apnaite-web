@@ -126,10 +126,12 @@ function readDraft(details: unknown): CardDetails | null {
 type Review = { details: CardDetails; url: string; isLocal: boolean };
 
 export function CardEditor({
+  templateId,
   design,
   existing,
   onDeleted,
 }: {
+  templateId: string;
   design: CardDesign;
   /** A saved invitation opened from its edit link. */
   existing?: { published: Published; details: CardDetails; functionId: string };
@@ -139,7 +141,7 @@ export function CardEditor({
   // The card's one function keeps this id from the first save, so guest access stays attached.
   const [functionId] = useState(() => existing?.functionId ?? newId());
   const publishing = usePublishing(
-    design.id,
+    templateId,
     existing && {
       published: existing.published,
       content: cardToEvent(existing.details, design, functionId),
@@ -150,7 +152,7 @@ export function CardEditor({
   const [error, setError] = useState<InputError>();
   // Until the invitation has its guest link, a signed-in host's details are kept as a draft.
   const draftStore = useDraft({
-    templateId: design.id,
+    templateId,
     enabled: !existing && !publishing.saved,
     value: draft,
     title: draft.title.trim(),
@@ -262,7 +264,7 @@ export function CardEditor({
         !review && sheetStyles.root,
       )}
     >
-      {!existing && <RecordDesignView design={design.id} />}
+      {!existing && <RecordDesignView design={templateId} />}
       <header className={cn(!review && sheetStyles.top)}>
         <Button href={routes.twoPageInvitations} variant="link" className="min-h-10">
           <ArrowLeft aria-hidden /> All designs
