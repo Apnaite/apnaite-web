@@ -1,5 +1,6 @@
 "use client";
 
+import { TemplateMusic } from "@/features/invitations/components/music-context";
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
@@ -200,7 +201,7 @@ export function ManageInvitation({ eventId }: { eventId: string }) {
       <TabBar tab={tab} onChange={setTab} signedIn={session === "signed-in"} />
       {/* The editor keeps its live preview clear of the tab bar above it. */}
       <div hidden={tab !== "invitation"} className="[--editor-top:3.25rem]">
-        {editor}
+        <TemplateMusic value={event.audioTracks}>{editor}</TemplateMusic>
       </div>
       {tab === "guests" && (
         <GuestsPanel eventId={event.id} manageToken={key ?? ""} title={event.title} />

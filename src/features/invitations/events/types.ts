@@ -1,3 +1,4 @@
+import type { AudioTrack } from "@/features/templates/catalogue";
 import type { MusicChoice } from "../components/music";
 
 /** Shapes of the invitations API (backend/src/events). Dates are YYYY-MM-DD, times HH:mm. */
@@ -62,6 +63,7 @@ export type CreatedEvent = {
 };
 
 export type ManagedEvent = EventContent & {
+  audioTracks?: AudioTrack[];
   id: string;
   templateId: string;
   templateSlug: string;
@@ -86,6 +88,7 @@ export type MyInvitation = {
 };
 
 export type InvitationView = EventContent & {
+  audioTracks?: AudioTrack[];
   template: { id: string; slug: string; format: string; version: number };
   link: { kind: string };
   /** Set for personal links. */

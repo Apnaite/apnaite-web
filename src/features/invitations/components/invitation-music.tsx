@@ -7,7 +7,9 @@ import styles from "./invitation-music.module.css";
 
 import { useIsEditorPreview, useParentMusic } from "./editor-preview";
 import { startOnInvitationScroll } from "./start-music";
-import { defaultTrack, tracks, type MusicChoice, type Track } from "./music";
+import { hasMusicCredits, type AudioTrack } from "@/features/templates/catalogue";
+import type { MusicChoice } from "./music";
+import { useTemplateMusic } from "./music-context";
 
 type Props = {
   design: string;
@@ -21,11 +23,12 @@ export function InvitationMusic({ design, choice, sample, inDialog, musicSlot }:
   // The live editor already has an audition button beside the track picker.
   const editing = useIsEditorPreview();
   const parentMusic = useParentMusic();
-  if (editing || parentMusic || choice === "none") return null;
-  const track = choice ?? defaultTrack(design);
+  const { tracks, recommended } = useTemplateMusic(design);
+  const track = tracks.find((item) => item.slug === (choice ?? recommended));
+  if (editing || parentMusic || !track) return null;
   return (
     <div className={inDialog ? styles.preview : styles.floating} data-sample={sample || undefined}>
-      <TrackPlayer key={track} track={track} onScroll={!inDialog} musicSlot={musicSlot} />
+      <TrackPlayer key={track.slug} track={track} onScroll={!inDialog} musicSlot={musicSlot} />
     </div>
   );
 }
@@ -36,7 +39,7 @@ export function TrackPlayer({
   onScroll,
   musicSlot,
 }: {
-  track: Track;
+  track: AudioTrack;
   previewRef?: Ref<() => void>;
   onScroll?: boolean;
   musicSlot?: HTMLSpanElement | null;
@@ -45,7 +48,7 @@ export function TrackPlayer({
   const [playing, setPlaying] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const [failed, setFailed] = useState(false);
-  const label = (playing ? "Pause" : "Play") + " music · " + tracks[track].split(" · ")[0];
+  const label = (playing ? "Pause" : "Play") + " music · " + track.title;
 
   useEffect(() => {
     const player = audio.current!;
@@ -108,7 +111,7 @@ export function TrackPlayer({
     <>
       <audio
         ref={audio}
-        src={`/music/${track}.mp3`}
+        src={track.url}
         loop
         preload="none"
         onPlay={() => {
@@ -119,6 +122,17 @@ export function TrackPlayer({
         onError={() => setPlaying(false)}
       />
       {control}
+      {hasMusicCredits(track) && (
+        <a
+          className={styles.credits}
+          href="/music/credits.txt"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Music credits"
+        >
+          Credits
+        </a>
+      )}
       {/* A modal makes the rest of the document inert. Both controls share this one player. */}
       {musicSlot && createPortal(control, musicSlot)}
       {blocked && !failed && (

@@ -2,7 +2,7 @@ import { connection } from "next/server";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 
-import type { CatalogueTemplate } from "./catalogue";
+import { isAudioUrl, type CatalogueTemplate } from "./catalogue";
 
 const origin = new URL(process.env.APNAITE_API_ORIGIN ?? "http://127.0.0.1:3001").origin;
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
@@ -24,12 +24,32 @@ export const getCatalogue = cache(async (): Promise<CatalogueTemplate[] | null> 
           !row ||
           !uuid.test(row.id) ||
           typeof row.slug !== "string" ||
-          typeof row.title !== "string",
+          typeof row.title !== "string" ||
+          (row.audioTracks !== undefined &&
+            (!Array.isArray(row.audioTracks) ||
+              row.audioTracks.some(
+                (track) =>
+                  !track ||
+                  !uuid.test(track.id) ||
+                  !isAudioUrl(track.url) ||
+                  typeof track.title !== "string" ||
+                  typeof track.slug !== "string" ||
+                  !Number.isInteger(track.durationSeconds) ||
+                  track.durationSeconds <= 0 ||
+                  typeof track.isDefault !== "boolean" ||
+                  typeof track.isVisible !== "boolean",
+              ))),
       )
     ) {
       throw new Error("Invalid template catalogue");
     }
-    return rows.map(({ id, slug, title, format }) => ({ id, slug, title, format }));
+    return rows.map(({ id, slug, title, format, audioTracks }) => ({
+      id,
+      slug,
+      title,
+      format,
+      audioTracks,
+    }));
   } catch (error) {
     console.error("Unable to load the invitation catalogue", error);
     return null;

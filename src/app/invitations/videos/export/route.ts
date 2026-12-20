@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { Readable } from "node:stream";
 import { after } from "next/server";
 import { getCatalogue } from "@/features/templates/server";
-import { films, validate } from "@/features/films/story";
+import { films, filmTracks, validate } from "@/features/films/story";
 import { render } from "@/features/films/render";
 
 export const runtime = "nodejs";
@@ -32,12 +32,15 @@ export async function POST(request: Request) {
   if (!film || validate(film, body.draft)) return new Response(null, { status: 400 });
   const templates = await getCatalogue();
   if (!templates) return new Response(null, { status: 503 });
-  if (
-    !templates.some(
-      (row) => row.format === "VIDEO" && row.id === body.templateId && row.slug === film.slug,
-    )
-  ) {
-    return new Response(null, { status: 404 });
+  const template = templates.find(
+    (row) => row.format === "VIDEO" && row.id === body.templateId && row.slug === film.slug,
+  );
+  if (!template) return new Response(null, { status: 404 });
+  // Resolve the slug again against this film's current assignment. Never accept a file URL
+  // from the client, even if the editor was opened before the catalogue changed.
+  const track = filmTracks(film, template.audioTracks).find((t) => t.slug === body.draft.music);
+  if (body.draft.music !== "silent" && !track) {
+    return new Response(null, { status: 400 });
   }
   if (busy) return new Response(null, { status: 429 });
   busy = true;
@@ -53,6 +56,7 @@ export async function POST(request: Request) {
       film,
       body.draft,
       file,
+      track,
       AbortSignal.any([request.signal, AbortSignal.timeout(110000)]),
       audio,
     );

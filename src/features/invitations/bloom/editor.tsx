@@ -24,6 +24,7 @@ import {
 } from "../components/editor-sheet";
 import { readMusic } from "../components/music";
 import type { MusicChoice } from "../components/music";
+import { useTemplateMusic } from "../components/music-context";
 import { MusicPicker } from "../components/music-picker";
 import { bloomToEvent } from "../events/adapters";
 import { newId } from "../events/ids";
@@ -285,8 +286,9 @@ export function BloomEditor({
   existing?: { published: Published; invitation: BloomInvitation };
   onDeleted?: () => void;
 }) {
+  const { recommended, resolve } = useTemplateMusic(design.id);
   const [draft, setDraft] = useState<Draft>(() =>
-    existing ? draftFrom(existing.invitation) : emptyDraft(sample),
+    existing ? draftFrom(existing.invitation) : { ...emptyDraft(sample), music: recommended },
   );
   const publishing = usePublishing(
     templateId,
@@ -307,7 +309,7 @@ export function BloomEditor({
     read: (details) => readDraft(details, sample),
     onRestore(saved) {
       nextEventKey.current = saved.events.length;
-      setDraft(saved);
+      setDraft({ ...saved, music: resolve(saved.music) });
     },
   });
   const formRef = useRef<HTMLFormElement>(null);
@@ -597,7 +599,7 @@ export function BloomEditor({
 
   function startOver() {
     publishing.setMessageDraft(undefined);
-    const fresh = emptyDraft(sample);
+    const fresh = { ...emptyDraft(sample), music: recommended };
     nextEventKey.current = 1;
     markEdited();
     void draftStore.discard(fresh);

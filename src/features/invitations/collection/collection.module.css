@@ -14,7 +14,6 @@
 .actions,
 .use,
 .header,
-.guest,
 .filters,
 .formats,
 .search,
@@ -224,7 +223,8 @@
   height: 1px;
   background: currentColor;
 }
-.collection h2,
+.feature h2,
+.shelfTitle h2,
 .caption {
   font: 500 32px/1.08 var(--font-serif);
   letter-spacing: -0.045em;
@@ -308,7 +308,6 @@
 }
 .play,
 .heart,
-.close,
 .shelfTitle button {
   width: 38px;
   aspect-ratio: 1;
@@ -433,9 +432,7 @@
 .shelfTitle h2 {
   margin-right: auto;
 }
-.shelfTitle button,
-.details .heart,
-.close {
+.shelfTitle button {
   border: 1px solid var(--line);
   width: 36px;
 }
@@ -582,60 +579,6 @@
 }
 .caption svg {
   opacity: 0.6;
-}
-:global(body):has(.dialog[open]) {
-  overflow: hidden;
-}
-.dialog {
-  background: var(--collection-page);
-  color: var(--collection-ink);
-  margin: auto;
-  width: min(800px, 94vw);
-  max-height: 95dvh;
-  border-radius: 22px;
-}
-.dialog::backdrop {
-  background: color-mix(in srgb, var(--collection-shade) 74%, transparent);
-  backdrop-filter: blur(9px);
-}
-.panel {
-  position: relative;
-  display: flex;
-  align-items: center;
-  padding: 28px;
-  gap: 36px;
-}
-.close {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  z-index: 1;
-}
-.large {
-  width: min(41svh, 41%);
-  border-radius: 12px;
-  overflow: hidden;
-  flex: none;
-  box-shadow: 0 8px 24px var(--line);
-}
-.large video {
-  width: 100%;
-  aspect-ratio: 9/16;
-}
-.details {
-  display: grid;
-  gap: 22px;
-  justify-items: start;
-}
-.details .eyebrow {
-  color: var(--warning);
-}
-.details h2 {
-  font-size: clamp(36px, 4.4vw, 58px);
-}
-.guest {
-  border-bottom: 1px solid;
-  padding: 5px 0;
 }
 @media (max-width: 1100px) {
   .feature {
@@ -805,28 +748,6 @@
   }
   .poster {
     width: 73%;
-  }
-  .dialog {
-    max-width: 430px;
-  }
-  .panel {
-    padding: 16px;
-    flex-direction: column;
-    gap: 15px;
-  }
-  .large {
-    width: min(32dvh, 76%);
-  }
-  .details {
-    gap: 10px;
-    justify-items: center;
-    text-align: center;
-  }
-  .details .eyebrow {
-    display: none;
-  }
-  .details h2 {
-    font-size: 29px;
   }
 }
 @media (max-width: 365px) {

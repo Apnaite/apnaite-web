@@ -118,6 +118,7 @@ export function CardSheets({
           <button
             type="button"
             className={styles.turnPage}
+            data-open-invitation
             aria-controls={detailsId}
             onClick={showDetails}
           >

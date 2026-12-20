@@ -15,9 +15,8 @@ import {
   Play,
   RotateCcw,
   Share2,
-  X,
 } from "lucide-react";
-import { useState, useRef, useEffect, useLayoutEffect } from "react";
+import { useMemo, useState, useRef, useEffect, useLayoutEffect } from "react";
 import { Logo } from "@/components/brand/logo";
 import { routes } from "@/config/routes";
 import { RecordDesignView } from "@/features/dashboard/record-view";
@@ -25,23 +24,23 @@ import { useDraft } from "@/features/dashboard/use-draft";
 import type { CatalogueTemplate } from "@/features/templates/catalogue";
 import {
   art,
-  films,
   fonts,
   timeline,
   duration,
-  scores,
   validate,
   venue,
   type Draft,
   type Film,
-  type Music,
+  type FilmTrack,
   type EventInfo,
 } from "./story";
+import { useShortlist } from "@/features/invitations/collection/use-shortlist";
+import { TemplateReel } from "@/features/invitations/collection/template-reel";
+import { videoItems } from "./previews";
 import { draw } from "./draw";
 import s from "./studio.module.css";
 
 const path = "/invitations/videos";
-const watch = (f: Film) => path + "?film=" + f.slug;
 const stamp = (value: number) => "0:" + String(Math.floor(value)).padStart(2, "0");
 
 function Header({ editing = false }) {
@@ -56,75 +55,27 @@ function Header({ editing = false }) {
   );
 }
 
-function Poster({ film: f, templateId }: { film: Film; templateId: string }) {
-  const dialog = useRef<HTMLDialogElement>(null),
-    video = useRef<HTMLVideoElement>(null);
-  const [viewed, setViewed] = useState(false);
-  return (
-    <article className={s.card}>
-      {viewed && <RecordDesignView design={templateId} />}
-      <button
-        className={s.poster}
-        data-clip={!!f.clips && !f.portraitClips}
-        style={{ backgroundImage: "url(" + art(f, 1) + ")" }}
-        aria-label={"Play " + f.name}
-        onClick={() => {
-          dialog.current?.showModal();
-          void video.current?.play().catch(() => {});
-        }}
-      >
-        <span className={s.duration}>{stamp(duration(timeline(f, f.sample)))}</span>
-        <span className={s.play}>
-          <Play size={22} fill="currentColor" />
-        </span>
-        <span className={s.description}>{f.description}</span>
-        <span className={s.title}>{f.name}</span>
-      </button>
-      <Link className={s.action} href={watch(f)}>
-        Use this video <ArrowUpRight size={17} />
-      </Link>
-      <dialog
-        className={s.dialog}
-        ref={dialog}
-        aria-label={f.name}
-        onClose={() => video.current?.pause()}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) dialog.current?.close();
-        }}
-      >
-        <div>
-          <button
-            aria-label="Close sample"
-            className={s.close}
-            onClick={() => dialog.current?.close()}
-          >
-            <X size={19} />
-          </button>
-          <video
-            ref={video}
-            onPlay={() => setViewed(true)}
-            controls
-            playsInline
-            loop
-            preload="none"
-            poster={art(f, 1)}
-            src={"/films/" + f.slug + ".mp4"}
-          />
-          <Link className={s.action} href={watch(f)} onClick={() => dialog.current?.close()}>
-            Use this video <ArrowRight size={17} />
-          </Link>
-        </div>
-      </dialog>
-    </article>
-  );
-}
-
 export function Gallery({ templates }: { templates: CatalogueTemplate[] }) {
-  const available = templates.flatMap((template) => {
-    if (template.format !== "VIDEO") return [];
-    const film = films.find((item) => item.slug === template.slug);
-    return film ? [{ id: template.id, film: { ...film, name: template.title || film.name } }] : [];
-  });
+  const [preview, setPreview] = useState<number>();
+  const available = useMemo(
+    () =>
+      templates.flatMap((template) => {
+        if (template.format !== "VIDEO") return [];
+        const video = videoItems.find((item) => item.design.id === template.slug);
+        return video
+          ? [
+              {
+                ...video,
+                templateId: template.id,
+                title: template.title,
+                audioTracks: template.audioTracks,
+              },
+            ]
+          : [];
+      }),
+    [templates],
+  );
+  const shortlist = useShortlist(available);
   return (
     <div className={s.page}>
       <Header />
@@ -135,11 +86,38 @@ export function Gallery({ templates }: { templates: CatalogueTemplate[] }) {
         <p>Watch a film, add your details and share it as an MP4.</p>
       </div>
       <section aria-label="Wedding films" className={s.gallery}>
-        {available.map(({ id, film }) => (
-          <Poster key={id} film={film} templateId={id} />
+        {available.map(({ templateId, title, design }, index) => (
+          <article key={templateId} className={s.card}>
+            <button
+              type="button"
+              className={s.poster}
+              data-clip={design.squareClip}
+              style={{ backgroundImage: "url(" + design.poster + ")" }}
+              aria-label={"Play " + title}
+              onClick={() => setPreview(index)}
+            >
+              <span className={s.duration}>{design.duration}</span>
+              <span className={s.play}>
+                <Play size={22} fill="currentColor" />
+              </span>
+              <span className={s.description}>{design.description}</span>
+              <span className={s.title}>{title}</span>
+            </button>
+            <Link className={s.action} href={design.editor}>
+              Use this video <ArrowUpRight size={17} />
+            </Link>
+          </article>
         ))}
         {!available.length && <p>No video invitations are available right now.</p>}
       </section>
+      {preview !== undefined && (
+        <TemplateReel
+          shortlist={shortlist}
+          items={available}
+          start={preview}
+          onClose={() => setPreview(undefined)}
+        />
+      )}
     </div>
   );
 }
@@ -183,7 +161,8 @@ function Player({
   images,
   loadError,
   update,
-  song,
+  track,
+  audition,
   select,
 }: {
   film: Film;
@@ -194,7 +173,8 @@ function Player({
   loadError: string;
   select: (i: number) => void;
   update: (patch: Partial<Draft>) => void;
-  song?: string;
+  track?: string;
+  audition: boolean;
 }) {
   const box = useRef<HTMLElement>(null);
   const [expanded, setExpanded] = useState(false);
@@ -226,7 +206,7 @@ function Player({
       setExpanded(true);
     }
   }
-  const key = [index, review, draft.omitted.join(","), draft.music, song].join("/");
+  const key = [index, review, draft.omitted.join(",")].join("/");
   return (
     <section className={s.player} ref={box} data-full={expanded} aria-label="Live video preview">
       <Playback
@@ -237,7 +217,8 @@ function Player({
         review={review}
         images={images}
         update={update}
-        song={song}
+        track={track}
+        audition={audition}
         muted={muted}
         toggleMute={() => setMuted(!muted)}
         expanded={expanded}
@@ -277,7 +258,8 @@ function Playback({
   toggleMute,
   expanded,
   expand,
-  song,
+  track,
+  audition,
 }: {
   film: Film;
   draft: Draft;
@@ -289,14 +271,16 @@ function Playback({
   toggleMute: () => void;
   expanded: boolean;
   expand: () => void;
-  song?: string;
+  track?: string;
+  audition: boolean;
 }) {
   const sequence = timeline(film, draft);
   const scene = sequence.find((s) => s.index === index)!;
   const len = review ? duration(sequence) : scene.seconds;
   const offset = review ? 0 : scene.start;
-  const [position, setPosition] = useState(Math.min(2.1, len / 2));
-  const [playing, setPlaying] = useState(false);
+  const startPlaying = audition && !!track;
+  const [position, setPosition] = useState(startPlaying ? 0 : Math.min(2.1, len / 2));
+  const [playing, setPlaying] = useState(startPlaying);
   const [editing, setEditing] = useState<TargetField | null>(null);
   const [error, setError] = useState("");
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -312,13 +296,7 @@ function Playback({
       ? film.shots.findIndex((shot) => shot.kind === "event" && !shot.optional)
       : i;
   const info = draft.events[eventIndex];
-  const track =
-    song ??
-    (draft.music === "silent"
-      ? undefined
-      : draft.music === "judijodi"
-        ? "/films/siya-ram.mp4"
-        : "/films/" + draft.music + ".m4a");
+  const syncToScore = film.portraitClips && review && track === "/music/judijodi.m4a";
   const [loaded, setLoaded] = useState<number | string | null>(null);
   // A single source keeps the decoder warm between consecutive scenes.
   const videoId = film.portraitClips ? "master" : film.clips?.[i];
@@ -326,7 +304,7 @@ function Playback({
   // Seek into the frame, away from the preceding shot's final timestamp.
   const videoTime =
     sourceStart + (film.portraitClips ? (Math.floor(local * 24 + 1e-7) + 0.5) / 24 : local);
-  const [hasPlayed, setHasPlayed] = useState(false);
+  const [hasPlayed, setHasPlayed] = useState(startPlaying);
   const jump = (time: number) => {
     const t = Math.min(len - 1 / 24, Math.max(0, time));
     elapsed.current = t;
@@ -389,15 +367,22 @@ function Playback({
       clip.current?.pause();
       return;
     }
-    const start = performance.now(),
-      base = elapsed.current;
+    if (track && sound.paused) {
+      void sound.play().catch((error) => {
+        if (error.name !== "AbortError") {
+          setPlaying(false);
+          setError("Audio could not play. Press play to retry.");
+        }
+      });
+    }
+    const base = elapsed.current;
+    let start: number | undefined;
     let frame = 0;
     const tick = (now: number) => {
+      start ??= now;
       // Keep cuts on the music even when the browser buffers during review.
       const clock =
-        film.portraitClips && review && !song && draft.music === "judijodi" && !sound.paused
-          ? sound.currentTime
-          : base + Math.max(0, now - start) / 1000;
+        syncToScore && !sound.paused ? sound.currentTime : base + Math.max(0, now - start) / 1000;
       const t = Math.min(len, clock);
       sound.volume = Math.max(0, Math.min(1, (len - t) / 1.15));
       if (t >= len) {
@@ -418,7 +403,7 @@ function Playback({
       cancelAnimationFrame(frame);
       sound.pause();
     };
-  }, [len, playing, film.portraitClips, review, song, draft.music]);
+  }, [len, playing, film.portraitClips, syncToScore, track]);
   const stops: [TargetField, number, number?, number?][] =
     active.kind === "names"
       ? [
@@ -536,7 +521,7 @@ function Playback({
           </form>
         )}
       </div>
-      <audio loop={!!song} ref={audio} muted={muted} preload="metadata" src={track} />
+      <audio loop={!syncToScore} ref={audio} muted={muted} preload="metadata" src={track} />
       <div className={s.controls}>
         <button
           disabled={!images.length}
@@ -634,6 +619,12 @@ function Export({
         setError("Another film is rendering. Try again shortly.");
         return;
       }
+      if (response.status === 400 && !song) {
+        setError(
+          "Check your film details and soundtrack. Refresh to see the latest music choices.",
+        );
+        return;
+      }
       if (!response.ok) throw Error();
       const file = new File([await response.blob()], film.slug + ".mp4", {
         type: "video/mp4",
@@ -683,7 +674,7 @@ function Export({
 }
 
 /** Incomplete fields are valid while editing. Only persist fields the editor actually owns. */
-function readFilmDraft(film: Film, value: unknown): Draft | null {
+function readFilmDraft(film: Film, tracks: FilmTrack[], value: unknown): Draft | null {
   if (!value || typeof value !== "object") return null;
   const { first, second, welcome, closing, parents, music, omitted, events } =
     value as Partial<Draft>;
@@ -694,7 +685,6 @@ function readFilmDraft(film: Film, value: unknown): Draft | null {
     typeof closing !== "string" ||
     (parents !== undefined && typeof parents !== "string") ||
     typeof music !== "string" ||
-    !Object.hasOwn(scores, music) ||
     !Array.isArray(omitted) ||
     omitted.some((i) => !Number.isInteger(i) || !film.shots[i]?.optional) ||
     !events ||
@@ -716,10 +706,21 @@ function readFilmDraft(film: Film, value: unknown): Draft | null {
     const { date, time, venue, same } = info;
     details[i] = { date, time, venue, same };
   }
-  return { first, second, welcome, parents, closing, music, omitted, events: details };
+  // Retired tracks should not make a host lose the rest of their saved film.
+  const selected =
+    music === "silent" || tracks.some((t) => t.slug === music) ? music : film.sample.music;
+  return { first, second, welcome, parents, closing, music: selected, omitted, events: details };
 }
 
-export function Studio({ film, templateId }: { film: Film; templateId: string }) {
+export function Studio({
+  film,
+  templateId,
+  tracks,
+}: {
+  film: Film;
+  templateId: string;
+  tracks: FilmTrack[];
+}) {
   const [images, setImages] = useState<HTMLImageElement[]>([]);
   const [loadError, setLoadError] = useState("");
   useEffect(() => {
@@ -736,9 +737,15 @@ export function Studio({ film, templateId }: { film: Film; templateId: string })
     };
   }, [film]);
   const [draft, setDraft] = useState<Draft>(film.sample);
-  const [index, setIndex] = useState(1);
+  const [index, setScene] = useState(1);
+  const [audition, setAudition] = useState(false);
+  function setIndex(next: number) {
+    setScene(next);
+    setAudition(false);
+  }
   const [revision, setRevision] = useState(0);
   const [song, setSong] = useState<{ url: string; file: File }>();
+  const track = song?.url ?? tracks.find((t) => t.slug === draft.music)?.url;
   useEffect(
     () => () => {
       if (song) URL.revokeObjectURL(song.url);
@@ -753,7 +760,7 @@ export function Studio({ film, templateId }: { film: Film; templateId: string })
     enabled: true,
     value: draft,
     title: [draft.first.trim(), draft.second.trim()].filter(Boolean).join(" & ") || film.name,
-    read: (details) => readFilmDraft(film, details),
+    read: (details) => readFilmDraft(film, tracks, details),
     onRestore: setDraft,
     onSaved() {
       if (!imported.current) return;
@@ -780,7 +787,7 @@ export function Studio({ film, templateId }: { film: Film; templateId: string })
       try {
         const raw = localStorage.getItem(key);
         if (raw) {
-          const previous = readFilmDraft(film, JSON.parse(raw));
+          const previous = readFilmDraft(film, tracks, JSON.parse(raw));
           if (previous && JSON.stringify(previous) !== JSON.stringify(film.sample))
             setLegacy({ raw, draft: previous });
         }
@@ -789,7 +796,7 @@ export function Studio({ film, templateId }: { film: Film; templateId: string })
       }
     });
     return () => cancelAnimationFrame(restore);
-  }, [key, film, draft, store.status, store.hasDraft]);
+  }, [key, film, tracks, draft, store.status, store.hasDraft]);
   function update(patch: Partial<Draft>) {
     setLegacy(undefined);
     setDraft((current) => ({ ...current, ...patch }));
@@ -882,17 +889,18 @@ export function Studio({ film, templateId }: { film: Film; templateId: string })
                     value={song ? "custom" : draft.music}
                     onChange={(e) => {
                       setSong(undefined);
-                      update({ music: e.target.value as Music });
+                      setAudition(true);
+                      update({ music: e.target.value });
                     }}
                   >
                     {song && <option value="custom">{song.file.name}</option>}
-                    {Object.entries(scores)
-                      .filter(([v]) => v !== "judijodi" || film.clips)
-                      .map(([val, name]) => (
-                        <option key={val} value={val}>
-                          {name}
-                        </option>
-                      ))}
+                    {tracks.map(({ slug, title, isDefault }) => (
+                      <option key={slug} value={slug}>
+                        {title}
+                        {isDefault ? " · Default" : ""}
+                      </option>
+                    ))}
+                    <option value="silent">No music</option>
                   </select>
                 </label>
                 <p>
@@ -912,6 +920,8 @@ export function Studio({ film, templateId }: { film: Film; templateId: string })
                         return;
                       }
                       setSong({ url: URL.createObjectURL(file), file });
+                      setAudition(true);
+                      e.target.value = "";
                     }}
                   />
                 </label>
@@ -923,6 +933,16 @@ export function Studio({ film, templateId }: { film: Film; templateId: string })
                   draft={draft}
                   song={song?.file}
                 />
+                <small>
+                  <a
+                    href="/music/credits.txt"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline"
+                  >
+                    Music credits
+                  </a>
+                </small>
               </>
             ) : (
               <>
@@ -1058,11 +1078,13 @@ export function Studio({ film, templateId }: { film: Film; templateId: string })
           </div>
         </div>
         <Player
+          key={track ?? "silent"}
           images={images}
           select={setIndex}
           loadError={loadError}
           update={update}
-          song={song?.url}
+          track={track}
+          audition={audition}
           film={film}
           draft={playerDraft}
           index={review ? 0 : index}

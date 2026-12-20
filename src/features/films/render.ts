@@ -4,7 +4,8 @@ import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { art, fonts, timeline, duration, type Film, type Draft } from "./story";
+import { isAudioUrl, hasMusicCredits } from "@/features/templates/catalogue";
+import { art, fonts, timeline, duration, type Film, type FilmTrack, type Draft } from "./story";
 import { draw } from "./draw";
 
 const ffmpeg = process.env.FFMPEG_PATH || ffmpegInstaller.path;
@@ -69,9 +70,11 @@ export async function render(
   f: Film,
   d: Draft,
   file: string,
+  track: FilmTrack | undefined,
   signal?: AbortSignal,
   customAudio?: string,
 ) {
+  if (track && !isAudioUrl(track.url)) throw Error("Invalid soundtrack");
   if (!ready) {
     for (const [family, path] of Object.entries(fonts)) {
       if (!GlobalFonts.registerFromPath(join(root, "fonts", path + ".woff2"), family))
@@ -120,25 +123,35 @@ export async function render(
       }
     }
   }
-  const music =
-    d.music === "silent" && !customAudio
-      ? []
-      : [
-          ...(customAudio ? ["-f", "s16le", "-ar", "32000", "-ac", "1"] : []),
-          "-i",
-          customAudio ??
-            join(root, "films", d.music === "judijodi" ? "siya-ram.mp4" : d.music + ".m4a"),
-          "-map",
-          "0:v:0",
-          "-map",
-          "1:a:0",
-          "-af",
-          "apad,afade=t=out:st=" + (len - 1.15) + ":d=1.15",
-          "-c:a",
-          "aac",
-          "-b:a",
-          "144k",
-        ];
+  const audio = customAudio ?? (track && join(root, track.url));
+  const music = !audio
+    ? []
+    : [
+        ...(customAudio ? ["-f", "s16le", "-ar", "32000", "-ac", "1"] : ["-stream_loop", "-1"]),
+        "-i",
+        audio,
+        "-map",
+        "0:v:0",
+        "-map",
+        "1:a:0",
+        // Preserve the artist, licence, source and edit notes from the ID3 tags.
+        ...(!customAudio && track && hasMusicCredits(track)
+          ? [
+              "-map_metadata",
+              "1",
+              "-metadata",
+              "title=",
+              "-metadata",
+              "description=Music trimmed and faded for the invitation.",
+            ]
+          : []),
+        "-af",
+        "apad,afade=t=out:st=" + (len - 1.15) + ":d=1.15",
+        "-c:a",
+        "aac",
+        "-b:a",
+        "144k",
+      ];
   const encoder = spawn(
     /* turbopackIgnore: true */ ffmpeg,
     [

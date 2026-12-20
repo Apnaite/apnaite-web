@@ -1,24 +1,7 @@
-import { art, duration, films, timeline } from "@/features/films/story";
+import { videoItems } from "@/features/films/previews";
 import type { CatalogueTemplate } from "@/features/templates/catalogue";
 import { invitationTemplates, type InvitationTemplate } from "../gallery/content";
 import { cardDesigns, type CardDesign } from "../two-page/content";
-
-const videoItems = films.map((film) => {
-  const seconds = Math.round(duration(timeline(film, film.sample)));
-  return {
-    kind: "video" as const,
-    design: {
-      id: film.slug,
-      title: film.name,
-      description: film.description,
-      style: "Wedding film",
-      editor: "/invitations/videos?film=" + encodeURIComponent(film.slug),
-      poster: art(film, 1),
-      video: "/films/" + film.slug + ".mp4",
-      duration: Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0"),
-    },
-  };
-});
 
 type LocalItem =
   | (typeof videoItems)[number]
@@ -26,7 +9,11 @@ type LocalItem =
   | { kind: "paper"; design: CardDesign };
 
 /** UUID for account data, slug for the local renderer and its assets. */
-export type Item = LocalItem & { templateId: string; title: string };
+export type Item = LocalItem & {
+  audioTracks?: CatalogueTemplate["audioTracks"];
+  templateId: string;
+  title: string;
+};
 
 export type Format = "all" | Item["kind"];
 
@@ -102,7 +89,14 @@ export function buildLanes(templates: CatalogueTemplate[]): Lane[] {
     const template = catalogue.get(item.design.id);
     const format = { video: "VIDEO", animated: "ANIMATED", paper: "TWO_PAGE" }[item.kind];
     if (!template || template.format !== format) return [];
-    return [{ ...item, templateId: template.id, title: template.title }];
+    return [
+      {
+        ...item,
+        audioTracks: template.audioTracks,
+        templateId: template.id,
+        title: template.title,
+      },
+    ];
   }
 
   const animated = new Map(invitationTemplates.map((design) => [design.id as string, design]));

@@ -106,7 +106,7 @@ export function cardToEvent(
     functions: [
       { id: functionId, name: design.occasion, date: details.date, startTime: details.time },
     ],
-    customization: {},
+    customization: details.music ? { music: details.music } : {},
   };
 }
 
@@ -120,5 +120,6 @@ export function eventToCard(content: EventContent) {
     address: content.venue.address ?? "",
     note: content.story?.note ?? "",
     whatsapp: contactPhone(content),
+    music: content.customization.music,
   });
 }
