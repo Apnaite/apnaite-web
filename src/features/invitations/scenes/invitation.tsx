@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { weddingCalendar, weddingDateLabel, scheduleDay, scheduleTime } from "../bloom/calendar";
 import type { BloomInvitation } from "../bloom/content";
+import { InvitationMusic } from "../components/invitation-music";
 import { useInvitationDetails } from "../components/use-invitation-details";
 import { useScrollOpening } from "../components/use-scroll-opening";
 import { Entrance } from "./entrance";
@@ -60,6 +61,7 @@ function Opening({ scene, names }: { scene: Scene; names: string[] }) {
 
 export function SceneInvitation({ scene, saved }: { scene: Scene; saved?: BloomInvitation }) {
   const { invitation, isSample, pending, unsupported } = useInvitationDetails(scene.sample, saved);
+  const [musicSlot, setMusicSlot] = useState<HTMLSpanElement | null>(null);
   const [play, setPlay] = useState(0);
   // The letter starts 350 ms later than the doors. Hold until the last panel clears.
   const holdMs = scene.id === "lotus-dawn" ? 2650 : 2300;
@@ -171,6 +173,12 @@ export function SceneInvitation({ scene, saved }: { scene: Scene; saved?: BloomI
       data-font={scene.art?.font}
       style={theme}
     >
+      <InvitationMusic
+        design={scene.id}
+        choice={invitation.music}
+        sample={isSample}
+        musicSlot={musicSlot}
+      />
       {isSample && (
         <header className={s.bar}>
           <Link href="/invitations#animated-invitations">All designs</Link>
@@ -181,6 +189,7 @@ export function SceneInvitation({ scene, saved }: { scene: Scene; saved?: BloomI
         <Entrance
           key={play}
           place={scene.entry.place}
+          musicSlot={setMusicSlot}
           invitation={invitation}
           waiting={waiting}
           replay={() => setPlay((v) => v + 1)}
@@ -228,6 +237,7 @@ export function SceneInvitation({ scene, saved }: { scene: Scene; saved?: BloomI
             </div>
             <button
               type="button"
+              data-open-invitation
               className={s.down}
               onClick={() => document.getElementById("celebrations")?.scrollIntoView()}
             >

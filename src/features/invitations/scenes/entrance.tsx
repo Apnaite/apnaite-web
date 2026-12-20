@@ -22,12 +22,14 @@ export function Entrance({
   invitation,
   waiting,
   replay,
+  musicSlot,
   children,
 }: {
   place: EntrancePlace;
   invitation: BloomInvitation;
   waiting: boolean;
   replay: () => void;
+  musicSlot: (slot: HTMLSpanElement | null) => void;
   children: ReactNode;
 }) {
   const modal = useRef<HTMLDialogElement>(null);
@@ -87,7 +89,7 @@ export function Entrance({
           </div>
         )}
         {waiting && (
-          <button className={s.enter} onClick={replay}>
+          <button data-open-invitation className={s.enter} onClick={replay}>
             Scroll to enter <ArrowDown size={16} />
           </button>
         )}
@@ -117,6 +119,7 @@ export function Entrance({
       </section>
       <dialog ref={modal} className={s.dialog} aria-label="Wedding details">
         <form method="dialog">
+          <span ref={musicSlot} className={s.musicSlot} />
           <button aria-label="Close details">
             <X size={18} />
           </button>

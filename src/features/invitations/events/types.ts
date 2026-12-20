@@ -1,3 +1,5 @@
+import type { MusicChoice } from "../components/music";
+
 /** Shapes of the invitations API (backend/src/events). Dates are YYYY-MM-DD, times HH:mm. */
 
 export type PersonRole =
@@ -49,7 +51,7 @@ export type EventContent = {
   people: Person[];
   venue: Venue;
   functions: EventFunction[];
-  customization: { galleryUrl?: string };
+  customization: { galleryUrl?: string; music?: MusicChoice };
 };
 
 export type CreatedEvent = {

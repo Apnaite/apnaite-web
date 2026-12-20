@@ -43,6 +43,15 @@ export function useIsEditorPreview() {
   return useSyncExternalStore(subscribe, readPreview, () => false);
 }
 
+function parentControlsMusic() {
+  return window.frameElement?.hasAttribute("data-invitation-frame") ?? false;
+}
+
+// The review frame shows the actual guest design. Its parent owns the single music player.
+export function useParentMusic() {
+  return useSyncExternalStore(subscribe, parentControlsMusic, () => false);
+}
+
 function sectionsOf(element: HTMLElement) {
   return (element.dataset.editorSection ?? "").split(/\s+/).filter(Boolean) as EditorSection[];
 }

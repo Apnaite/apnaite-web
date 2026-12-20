@@ -1,3 +1,5 @@
+import { readMusic, type MusicChoice } from "../components/music";
+
 export const bloomDesign = {
   id: "bloom-and-brass",
   title: "Bloom & Brass",
@@ -26,6 +28,7 @@ export interface BloomInvitation {
   mapUrl: string;
   hostPhone: string;
   galleryUrl?: string;
+  music?: MusicChoice;
   family?: { hosts: string; blessings: [string, string]; fullNames?: [string, string] };
   events: BloomEvent[];
 }
@@ -197,6 +200,7 @@ export function validateBloomInvitation(value: unknown): BloomInvitation | null 
     mapUrl,
     hostPhone,
     galleryUrl,
+    music: readMusic(input.music),
     family,
     events,
   };

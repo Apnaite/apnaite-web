@@ -22,17 +22,21 @@ import {
   sheetStyles,
   useSheetAboveKeyboard,
 } from "../components/editor-sheet";
+import { readMusic } from "../components/music";
+import type { MusicChoice } from "../components/music";
+import { MusicPicker } from "../components/music-picker";
 import { bloomToEvent } from "../events/adapters";
 import { newId } from "../events/ids";
 import { PublishPanel } from "../events/publish-panel";
 import { usePublishing, type Published } from "../events/use-publishing";
 import { createInvitationUrl } from "../share-link";
 import { bloomDesign, bloomSample, validateBloomInvitation, type BloomInvitation } from "./content";
+import { weddingMessage } from "./wedding-message";
 import styles from "./editor.module.css";
 
 type DraftEvent = BloomInvitation["events"][number] & { key: number };
 type Draft = Omit<BloomInvitation, "events"> & { events: DraftEvent[] };
-type Review = { url: string; details: BloomInvitation; isLocal: boolean };
+type Review = { url: string; frameUrl: string; details: BloomInvitation; isLocal: boolean };
 type InputError = { field: string; message: string };
 
 const maxEvents = 6;
@@ -48,7 +52,10 @@ const stepInfo: Record<EditorSection, { label: string; hint: string }> = {
   family: { label: "Family", hint: "Optional. Who is inviting, and the elders’ blessings." },
   functions: { label: "Celebrations", hint: "Each function with its date and start time." },
   venue: { label: "Venue", hint: "Where it happens and how guests get there." },
-  extras: { label: "RSVP & photos", hint: "Optional. Where guests reply, and your photo album." },
+  extras: {
+    label: "RSVP & photos",
+    hint: "Choose music, add a reply number or link your photo album.",
+  },
 };
 
 function isDate(value: string) {
@@ -149,6 +156,7 @@ function readDraft(details: unknown, sample: BloomInvitation): Draft | null {
     mapUrl: text(saved.mapUrl),
     hostPhone: text(saved.hostPhone),
     galleryUrl: text(saved.galleryUrl),
+    music: readMusic(saved.music),
     family: sample.family
       ? {
           hosts: text(family.hosts),
@@ -249,6 +257,7 @@ function previewInvitation(draft: Draft, sample: BloomInvitation) {
     address: draft.address.trim() || (venue ? "Venue address" : sample.address),
     mapUrl: isShareableUrl(mapUrl, true) ? mapUrl : "",
     galleryUrl: isShareableUrl(galleryUrl) ? galleryUrl : "",
+    music: draft.music,
     hostPhone: isPhone(phone) ? phone : "",
     family: draft.family,
     events: draft.events.map((item, index) => ({
@@ -332,9 +341,10 @@ export function BloomEditor({
 
   useSheetAboveKeyboard();
 
+  const reviewing = !!review;
   useEffect(() => {
-    if (review) reviewTitle.current?.focus();
-  }, [review]);
+    if (reviewing) reviewTitle.current?.focus();
+  }, [reviewing]);
 
   // On a phone the sheet covers the lower part of the invitation. The preview is told how much
   // still shows, so the part "in view" is one the host can see.
@@ -542,6 +552,7 @@ export function BloomEditor({
       if (revision.current !== submitted) return;
       setReview({
         url,
+        frameUrl: url,
         details,
         isLocal: /^(localhost|127(?:\.\d{1,3}){3}|0\.0\.0\.0|\[::1\])$/.test(hostname),
       });
@@ -555,12 +566,35 @@ export function BloomEditor({
     }
   }
 
+  async function changeReviewMusic(music?: MusicChoice) {
+    if (!review || preparing || publishing.busy) return;
+    const details = { ...review.details, music };
+    setError(undefined);
+    setPreparing(true);
+    try {
+      const url = await createInvitationUrl(
+        window.location.origin,
+        design.guest,
+        details,
+        validateBloomInvitation,
+      );
+      amend("music", music);
+      // Keep the embedded animation in place. Only the separate guest URL needs rebuilding.
+      setReview({ ...review, details, url });
+    } catch {
+      setError({ field: "music", message: "Couldn't update the music. Please try again." });
+    } finally {
+      setPreparing(false);
+    }
+  }
+
   function editDetails() {
     setReview(null);
     editorTitle.current?.focus();
   }
 
   function startOver() {
+    publishing.setMessageDraft(undefined);
     const fresh = emptyDraft(sample);
     nextEventKey.current = 1;
     markEdited();
@@ -614,9 +648,20 @@ export function BloomEditor({
                   Open full preview <ArrowUpRight aria-hidden />
                 </Button>
               </div>
+              <div className={styles.reviewMusic}>
+                <MusicPicker
+                  design={design.id}
+                  choice={review.details.music}
+                  onChange={changeReviewMusic}
+                  disabled={preparing || publishing.busy !== null}
+                  review
+                />
+                {error?.field === "music" && <p role="alert">{error.message}</p>}
+              </div>
               <iframe
+                data-invitation-frame
                 title={design.title + " guest preview"}
-                src={review.url}
+                src={review.frameUrl}
                 className={styles.guestFrame}
                 referrerPolicy="no-referrer"
               />
@@ -625,16 +670,18 @@ export function BloomEditor({
             <aside className={styles.sidebar} aria-label="Share your invitation">
               <section className={styles.sharing}>
                 <h2>Share your invitation</h2>
-                <PublishPanel
-                  publishing={publishing}
-                  content={bloomToEvent(review.details)}
-                  shareMessage={
-                    "You’re invited to the wedding of " + review.details.names.join(" & ") + "!"
-                  }
-                  isLocal={review.isLocal}
-                  onDeleted={onDeleted}
-                />
-                <Button type="button" variant="link" onClick={editDetails}>
+                {preparing ? (
+                  <p role="status">Updating music…</p>
+                ) : (
+                  <PublishPanel
+                    publishing={publishing}
+                    content={bloomToEvent(review.details)}
+                    shareMessage={weddingMessage(review.details)}
+                    isLocal={review.isLocal}
+                    onDeleted={onDeleted}
+                  />
+                )}
+                <Button type="button" variant="link" disabled={preparing} onClick={editDetails}>
                   <ArrowLeft aria-hidden /> Edit details
                 </Button>
               </section>
@@ -712,6 +759,13 @@ export function BloomEditor({
                       onInput={(event) => changeDate(event.currentTarget.value)}
                     />
                   </Field>
+                  {step === "cover" && (
+                    <MusicPicker
+                      design={design.id}
+                      choice={draft.music}
+                      onChange={(music) => amend("music", music)}
+                    />
+                  )}
                 </fieldset>
 
                 <fieldset className={cn(styles.panel, off("cover", "venue"))}>
@@ -882,6 +936,15 @@ export function BloomEditor({
                   )}
                 </fieldset>
 
+                {step === "extras" && (
+                  <div className={styles.panel}>
+                    <MusicPicker
+                      design={design.id}
+                      choice={draft.music}
+                      onChange={(music) => amend("music", music)}
+                    />
+                  </div>
+                )}
                 <details data-step="extras" className={cn(styles.optionalPanel, off("extras"))}>
                   <summary>RSVP contact and photos</summary>
                   <div className={styles.disclosureFields}>

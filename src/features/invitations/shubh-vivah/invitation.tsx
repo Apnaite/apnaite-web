@@ -6,6 +6,7 @@ import Link from "next/link";
 import { routes } from "@/config/routes";
 
 import type { BloomInvitation } from "../bloom/content";
+import { InvitationMusic } from "../components/invitation-music";
 import { useInvitationDetails } from "../components/use-invitation-details";
 import { getStationeryUrl, shubhVivahDesign, shubhVivahSample } from "./content";
 
@@ -47,6 +48,7 @@ export function ShubhVivahInvitation({ saved }: { saved?: BloomInvitation } = {}
 
   return (
     <main className="flex h-dvh flex-col bg-[#fffbf1] text-[#343b28]">
+      <InvitationMusic design={shubhVivahDesign.id} choice={invitation.music} sample={isSample} />
       {isSample && (
         <header className="flex shrink-0 items-center justify-between gap-4 border-b border-[#d8c49c] px-4 text-xs font-bold sm:px-8 sm:text-sm">
           <Link href={routes.invitations} className="inline-flex min-h-11 items-center">
@@ -65,6 +67,7 @@ export function ShubhVivahInvitation({ saved }: { saved?: BloomInvitation } = {}
         // editor's preview the payload never changes, so the address stands in for it.
         key={payload === "preview" ? stationeryUrl : (payload ?? "sample")}
         title={invitation.names.join(" & ") + " wedding invitation"}
+        data-invitation-frame
         src={stationeryUrl}
         className="min-h-0 w-full flex-1 border-0"
         referrerPolicy="no-referrer"

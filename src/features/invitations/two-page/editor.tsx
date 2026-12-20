@@ -16,6 +16,7 @@ import {
   sheetStyles,
   useSheetAboveKeyboard,
 } from "../components/editor-sheet";
+import { weddingMessage } from "../bloom/wedding-message";
 import { cardToEvent } from "../events/adapters";
 import { newId } from "../events/ids";
 import { PublishPanel } from "../events/publish-panel";
@@ -232,6 +233,7 @@ export function CardEditor({
   }
 
   function startOver() {
+    publishing.setMessageDraft(undefined);
     void draftStore.discard(emptyDraft);
     setDraft(emptyDraft);
     setError(undefined);
@@ -305,7 +307,11 @@ export function CardEditor({
               <PublishPanel
                 publishing={publishing}
                 content={cardToEvent(review.details, design, functionId)}
-                shareMessage={"You’re invited!\n" + review.details.title}
+                shareMessage={
+                  design.occasion === "Wedding"
+                    ? weddingMessage(review.details)
+                    : "You’re invited!\n" + review.details.title
+                }
                 isLocal={review.isLocal}
                 onDeleted={onDeleted}
               />
