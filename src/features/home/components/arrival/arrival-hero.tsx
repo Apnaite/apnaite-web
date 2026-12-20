@@ -135,6 +135,18 @@ export function ArrivalHero({ scene, header }: ArrivalHeroProps) {
           <Text size="lg" weight="medium" className="text-foreground">
             {scene.description}
           </Text>
+          {scene.createInvitation && (
+            <Button
+              href={routes.allInvitations}
+              variant="accent"
+              size="lg"
+              shape="pill"
+              data-copy-action
+              className={cn(styles.copyAction, "px-7 font-extrabold md:h-14 md:px-9 md:text-base")}
+            >
+              {scene.createInvitation}
+            </Button>
+          )}
         </div>
 
         <div

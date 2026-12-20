@@ -69,6 +69,7 @@ export function useArrivalProgress(
     const fan = hasGate ? document.getElementById(sections.invitations) : null;
     const panel = fan?.querySelector<HTMLElement>("[data-fan-stage]");
     const cards = panel?.querySelector<HTMLElement>("[data-fan-cards]");
+    const copyAction = stage.querySelector<HTMLElement>("[data-copy-action]");
     const tracks = Object.entries(hasGate ? gateTimeline : baseTimeline);
     const openedAt = hasGate ? 0.37 : 0.24;
     const staticLayout = window.matchMedia(STATIC_QUERY);
@@ -116,6 +117,7 @@ export function useArrivalProgress(
 
     const showStatic = () => {
       resetFan();
+      if (copyAction) copyAction.inert = false;
       wrapper.removeAttribute("data-motion");
       wrapper.removeAttribute("data-ready");
       setPhase("arrived");
@@ -131,10 +133,10 @@ export function useArrivalProgress(
       wrapper.style.setProperty("--travel", progress.toFixed(5));
       for (const [property, [start, end]] of tracks) {
         const eased = ease(progress, start, end);
-        wrapper.style.setProperty(
-          property,
-          (reversed.has(property) ? 1 - eased : eased).toFixed(5),
-        );
+        const value = reversed.has(property) ? 1 - eased : eased;
+        wrapper.style.setProperty(property, value.toFixed(5));
+        // The copy's button can't be pressed once the copy has all but faded out.
+        if (copyAction && property === "--heading") copyAction.inert = value < 0.15;
       }
       setPhase(progress < openedAt ? "opening" : progress < 0.87 ? "travelling" : "arrived");
       if (last === undefined) wrapper.setAttribute("data-ready", "");
@@ -224,6 +226,7 @@ export function useArrivalProgress(
 
     return () => {
       resetFan();
+      if (copyAction) copyAction.inert = false;
       cancelAnimationFrame(frame);
       window.clearTimeout(wheelReset);
       window.removeEventListener("scroll", onScroll);

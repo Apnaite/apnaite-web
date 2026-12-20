@@ -98,6 +98,11 @@
   text-wrap: balance;
 }
 
+.copyAction {
+  margin-top: 28px;
+  box-shadow: 0 10px 30px rgb(8 26 26 / 0.45);
+}
+
 .arrivalCard {
   display: none;
   position: absolute;
@@ -476,6 +481,9 @@
   .copy p {
     margin-top: 16px;
     max-width: 29ch;
+  }
+  .copyAction {
+    margin-top: 22px;
   }
   .photo {
     object-position: 50% 59%;

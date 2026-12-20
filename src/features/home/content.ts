@@ -24,6 +24,7 @@ export const weddingHouseScene: ArrivalScene = {
   heading: { lead: "Create your invitation", highlight: "for every occasion." },
   description:
     "Design your invitation, send it to your people, and plan every function in one place.",
+  createInvitation: "Create invitation",
   arrival: {
     title: "Make it yours.",
     description:
