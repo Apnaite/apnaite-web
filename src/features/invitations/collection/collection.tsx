@@ -13,16 +13,17 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { Logo } from "@/components/brand/logo";
+import type { CatalogueTemplate } from "@/features/templates/catalogue";
 import { InvitationMusic } from "../components/invitation-music";
 import { CardCover } from "../two-page/cover";
-import { lanes, type Format, type Item } from "./content";
-import { Featured } from "./featured";
+import { buildLanes, type Format, type Item } from "./content";
+import { Featured, featuredItems } from "./featured";
+import { useShortlist } from "./use-shortlist";
 import styles from "./collection.module.css";
 
-const storageKey = "apnaite:shortlist:v1";
 const filters = {
   all: "All designs",
   video: "Videos",
@@ -33,19 +34,22 @@ const filters = {
 function HeartButton({
   item,
   saved,
+  disabled,
   toggle,
 }: {
   item: Item;
   saved: boolean;
+  disabled: boolean;
   toggle: (id: string) => void;
 }) {
   return (
     <button
       type="button"
       className={styles.heart}
+      disabled={disabled}
       aria-pressed={saved}
-      aria-label={"Shortlist " + item.design.title}
-      onClick={() => toggle(item.design.id)}
+      aria-label={"Shortlist " + item.title}
+      onClick={() => toggle(item.templateId)}
     >
       <Heart size={20} aria-hidden fill={saved ? "currentColor" : "none"} />
     </button>
@@ -61,7 +65,17 @@ function UseDesign({ item }: { item: Item }) {
   );
 }
 
-function Preview({ item, heart, onClose }: { item: Item; heart: ReactNode; onClose: () => void }) {
+function Preview({
+  item,
+  heart,
+  notice,
+  onClose,
+}: {
+  item: Item;
+  heart: ReactNode;
+  notice: ReactNode;
+  onClose: () => void;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current!;
@@ -93,7 +107,7 @@ function Preview({ item, heart, onClose }: { item: Item; heart: ReactNode; onClo
               loop
               muted={item.kind === "animated"}
               controls={item.kind === "video"}
-              aria-label={item.design.title + " preview"}
+              aria-label={item.title + " preview"}
             />
           ) : (
             <CardCover design={item.design} details={item.design.sample} titleAs="span" />
@@ -107,7 +121,7 @@ function Preview({ item, heart, onClose }: { item: Item; heart: ReactNode; onClo
                 ? "Animated invitation"
                 : "Two-page card"}
           </p>
-          <h2 id="preview-title">{item.design.title}</h2>
+          <h2 id="preview-title">{item.title}</h2>
           <div className={styles.actions}>
             <UseDesign item={item} />
             {heart}
@@ -121,6 +135,7 @@ function Preview({ item, heart, onClose }: { item: Item; heart: ReactNode; onClo
           )}
         </div>
       </div>
+      {notice}
     </dialog>
   );
 }
@@ -144,7 +159,7 @@ function Tile({
         type="button"
         className={styles.open}
         onClick={open}
-        aria-label={"Preview " + item.design.title}
+        aria-label={"Preview " + item.title}
         onPointerEnter={(e) => {
           if (
             e.pointerType === "mouse" &&
@@ -184,7 +199,7 @@ function Tile({
           </span>
         </span>
         <span className={styles.caption}>
-          {item.design.title}
+          {item.title}
           <ArrowUpRight size={17} aria-hidden />
         </span>
       </button>
@@ -254,57 +269,69 @@ function Shelf({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export function InvitationCollection({ initialFormat }: { initialFormat: Format }) {
-  const [format, setFormat] = useState<Format>(initialFormat);
+export function InvitationCollection({
+  initialFormat,
+  templates,
+}: {
+  initialFormat: Format;
+  templates: CatalogueTemplate[];
+}) {
+  const lanes = useMemo(() => buildLanes(templates), [templates]);
+  const items = useMemo(() => lanes.flatMap((lane) => lane.items), [lanes]);
+  const { saved, saving, toggle, loading, failed, writeError, retry } = useShortlist(items);
+  const formats = (Object.keys(filters) as Format[]).filter(
+    (f) => f === "all" || items.some((item) => item.kind === f),
+  );
+  const [selected, setFormat] = useState<Format>(initialFormat);
+  const format = formats.includes(selected) ? selected : "all";
   const [query, setQuery] = useState("");
   const [shortlist, setShortlist] = useState(false);
-  const [saved, setSaved] = useState<string[]>([]);
-  const [preview, setPreview] = useState<Item | null>(null);
-
-  useEffect(() => {
-    function read() {
-      try {
-        const ids: unknown = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
-        if (Array.isArray(ids)) setSaved(ids.filter((id) => typeof id === "string"));
-      } catch {
-        /* Keep the shortlist in memory if browser storage is unavailable. */
-      }
-    }
-    read();
-    window.addEventListener("storage", read);
-    return () => window.removeEventListener("storage", read);
-  }, []);
-
-  function toggle(id: string) {
-    const next = saved.includes(id) ? saved.filter((s) => s !== id) : [...saved, id];
-    setSaved(next);
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
-    } catch {
-      /* Session only. */
-    }
-  }
-
+  const [previewId, setPreviewId] = useState<string>();
+  const preview = items.find((item) => item.templateId === previewId);
+  const notice = (failed || writeError) && (
+    <div role="alert" className={styles.notice}>
+      {failed
+        ? "Couldn’t load your shortlist."
+        : "Couldn’t save that change. Tap the heart to try again."}
+      <button type="button" disabled={saving.length > 0} onClick={retry}>
+        Reload shortlist
+      </button>
+    </div>
+  );
   const heart = (item: Item) => (
-    <HeartButton item={item} saved={saved.includes(item.design.id)} toggle={toggle} />
+    <HeartButton
+      item={item}
+      saved={saved.includes(item.templateId)}
+      disabled={loading || failed || saving.includes(item.templateId)}
+      toggle={toggle}
+    />
   );
   const q = query.toLowerCase().trim();
   const shown = lanes
     .map((lane) => ({
       ...lane,
       items: lane.items.filter((item) => {
-        if (shortlist && !saved.includes(item.design.id)) return false;
+        if (shortlist && !saved.includes(item.templateId)) return false;
         if (format !== "all" && item.kind !== format) return false;
         const style = item.kind === "paper" ? item.design.occasion : item.design.style;
-        return [lane.title, style, item.design.title, item.design.description]
+        return [lane.title, style, item.title, item.design.description]
           .join(" ")
           .toLowerCase()
           .includes(q);
       }),
     }))
     .filter((lane) => lane.items.length);
-  const showHero = !shortlist && !q;
-  const featuredFormat = format === "all" ? "animated" : format;
+  const featured = featuredItems(items, format);
+  const showHero = !shortlist && !q && featured.length > 0;
+  function emptyMessage() {
+    if (shortlist) {
+      if (loading) return "Loading your shortlist…";
+      if (failed) return "Your shortlist is unavailable.";
+      if (!items.some((item) => saved.includes(item.templateId)))
+        return "Tap a heart to save a design.";
+    }
+    return "No matching invitations.";
+  }
 
   function reset(onlySaved = false) {
     setShortlist(onlySaved);
@@ -317,10 +344,12 @@ export function InvitationCollection({ initialFormat }: { initialFormat: Format 
     <div className={styles.collection} data-filtered={!showHero}>
       <header className={styles.header}>
         <Logo size="md" className={styles.logo} />
-        <Link href="/invitations/videos" className={styles.videos}>
-          <Clapperboard size={17} aria-hidden />
-          Videos
-        </Link>
+        {formats.includes("video") && (
+          <Link href="/invitations/videos" className={styles.videos}>
+            <Clapperboard size={17} aria-hidden />
+            Videos
+          </Link>
+        )}
         <button
           className={styles.saved}
           type="button"
@@ -334,13 +363,17 @@ export function InvitationCollection({ initialFormat }: { initialFormat: Format 
       <h1 className="sr-only">Invitation collection</h1>
       {showHero && (
         <Featured
-          key={featuredFormat}
-          format={featuredFormat}
+          key={featured.map((item) => item.templateId).join(",")}
+          featured={featured}
           previewing={!!preview}
           actions={(item) => {
             return (
               <div className={styles.actions}>
-                <button type="button" className={styles.preview} onClick={() => setPreview(item)}>
+                <button
+                  type="button"
+                  className={styles.preview}
+                  onClick={() => setPreviewId(item.templateId)}
+                >
                   {item.kind === "paper" ? (
                     <Eye size={17} aria-hidden />
                   ) : (
@@ -358,7 +391,7 @@ export function InvitationCollection({ initialFormat }: { initialFormat: Format 
       <div className={styles.gallery}>
         <div className={styles.filters}>
           <div role="group" aria-label="Invitation format" className={styles.formats}>
-            {(Object.keys(filters) as Format[]).map((f) => (
+            {formats.map((f) => (
               <button
                 key={f}
                 aria-pressed={format === f}
@@ -389,22 +422,18 @@ export function InvitationCollection({ initialFormat }: { initialFormat: Format 
           <Shelf key={lane.id} title={lane.title}>
             {lane.items.map((item) => (
               <Tile
-                key={item.design.id}
+                key={item.templateId}
                 item={item}
                 heart={heart(item)}
                 previewing={!!preview}
-                open={() => setPreview(item)}
+                open={() => setPreviewId(item.templateId)}
               />
             ))}
           </Shelf>
         ))}
         {!shown.length && (
           <div className={styles.empty}>
-            <p role="status">
-              {shortlist && !saved.length
-                ? "Tap a heart to save a design."
-                : "No matching invitations."}
-            </p>
+            <p role="status">{emptyMessage()}</p>
             <button type="button" onClick={() => reset()}>
               Show all designs
             </button>
@@ -412,8 +441,14 @@ export function InvitationCollection({ initialFormat }: { initialFormat: Format 
         )}
       </div>
       {preview && (
-        <Preview item={preview} heart={heart(preview)} onClose={() => setPreview(null)} />
+        <Preview
+          item={preview}
+          heart={heart(preview)}
+          notice={notice}
+          onClose={() => setPreviewId(undefined)}
+        />
       )}
+      {!preview && notice}
     </div>
   );
 }

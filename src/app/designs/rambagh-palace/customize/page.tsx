@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
-import { BloomEditor } from "@/features/invitations/bloom/editor";
-import { rambaghDesign, rambaghSample } from "@/features/invitations/rambagh/content";
+import { CustomizeDesign } from "@/features/templates/customize";
 
 export const metadata: Metadata = {
   title: "Customize Rambagh Palace",
@@ -10,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function RambaghCustomizePage() {
-  return <BloomEditor design={rambaghDesign} sample={rambaghSample} />;
+  return <CustomizeDesign slug="rambagh-palace" />;
 }

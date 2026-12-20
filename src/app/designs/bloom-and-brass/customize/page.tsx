@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { BloomEditor } from "@/features/invitations/bloom/editor";
+import { CustomizeDesign } from "@/features/templates/customize";
 
 export const metadata: Metadata = {
   title: "Customize Bloom & Brass",
@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function CustomizeBloomPage() {
-  return <BloomEditor />;
+  return <CustomizeDesign slug="bloom-and-brass" />;
 }

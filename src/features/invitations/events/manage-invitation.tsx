@@ -176,7 +176,7 @@ export function ManageInvitation({ eventId }: { eventId: string }) {
   }
 
   const { event } = state;
-  const entry = findDesign(event.templateId);
+  const entry = findDesign(event.templateSlug);
   const published = {
     eventId: event.id,
     manageToken: key ?? "",
@@ -214,6 +214,7 @@ export function ManageInvitation({ eventId }: { eventId: string }) {
       if (invitation) {
         return (
           <BloomEditor
+            templateId={event.templateId}
             design={entry.design}
             sample={entry.sample}
             previewInstruction={entry.previewInstruction}
@@ -228,6 +229,7 @@ export function ManageInvitation({ eventId }: { eventId: string }) {
       if (details && functionId) {
         return (
           <CardEditor
+            templateId={event.templateId}
             design={entry.design}
             existing={{ published, details, functionId }}
             onDeleted={onDeleted}

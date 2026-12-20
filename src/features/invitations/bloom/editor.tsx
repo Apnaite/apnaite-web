@@ -270,24 +270,26 @@ function previewInvitation(draft: Draft, sample: BloomInvitation) {
 }
 
 export function BloomEditor({
+  templateId,
   design = bloomDesign,
   sample = bloomSample,
   previewInstruction = "Tap or scroll inside to open the invitation.",
   existing,
   onDeleted,
 }: {
+  templateId: string;
   design?: { id: string; title: string; guest: string };
   sample?: BloomInvitation;
   previewInstruction?: string;
   /** A saved invitation opened from its edit link. */
   existing?: { published: Published; invitation: BloomInvitation };
   onDeleted?: () => void;
-} = {}) {
+}) {
   const [draft, setDraft] = useState<Draft>(() =>
     existing ? draftFrom(existing.invitation) : emptyDraft(sample),
   );
   const publishing = usePublishing(
-    design.id,
+    templateId,
     existing && { published: existing.published, content: bloomToEvent(existing.invitation) },
   );
   const [review, setReview] = useState<Review | null>(null);
@@ -295,7 +297,7 @@ export function BloomEditor({
   const [error, setError] = useState<InputError>();
   // Until the invitation has its guest link, a signed-in host's details are kept as a draft.
   const draftStore = useDraft({
-    templateId: design.id,
+    templateId,
     enabled: !existing && !publishing.saved,
     value: draft,
     title: draft.names
@@ -613,7 +615,7 @@ export function BloomEditor({
       data-mode={review ? "review" : "edit"}
       aria-labelledby="invitation-editor-title"
     >
-      {!existing && <RecordDesignView design={design.id} />}
+      {!existing && <RecordDesignView design={templateId} />}
       <div className={styles.inner}>
         <header className={cn(styles.intro, !review && sheetStyles.top)}>
           <Button href={routes.invitations} variant="link">

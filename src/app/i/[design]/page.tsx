@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import type { ComponentType } from "react";
 
-import { RecordDesignView } from "@/features/dashboard/record-view";
+import { DesignSample } from "@/features/templates/sample";
 import type { BloomInvitation } from "@/features/invitations/bloom/content";
 import { BloomInvitationPage } from "@/features/invitations/bloom/invitation";
 import { eventToBloom, eventToCard } from "@/features/invitations/events/adapters";
@@ -42,7 +42,7 @@ async function savedInvitation(token: string) {
   if (!isLinkToken(token)) notFound();
   await connection(); // Render on every visit: guests must see the host's latest edits.
   const view = await getInvitation(token);
-  const entry = view && findDesign(view.template.id);
+  const entry = view && findDesign(view.template.slug);
   if (!view || !entry) notFound();
   return { view, entry };
 }
@@ -97,17 +97,15 @@ export default async function InvitationPage({ params }: Props) {
   // Samples are remembered for the signed-in host's dashboard. Guests' invitations are not.
   if (scene)
     return (
-      <>
-        <RecordDesignView design={scene.id} />
+      <DesignSample slug={scene.id} format="ANIMATED">
         <SceneInvitation scene={scene} />
-      </>
+      </DesignSample>
     );
   if (card)
     return (
-      <>
-        <RecordDesignView design={card.id} />
+      <DesignSample slug={card.id} format="TWO_PAGE">
         <CardInvitation design={card} />
-      </>
+      </DesignSample>
     );
 
   const { view, entry } = await savedInvitation(segment);

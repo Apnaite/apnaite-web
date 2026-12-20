@@ -1,3 +1,4 @@
+import { getCatalogue } from "@/features/templates/server";
 import { SiteHeader } from "@/components/layout";
 import {
   ArrivalHero,
@@ -15,7 +16,8 @@ import {
  * Homepage. Each section lives in src/features/home; its text lives in content.ts.
  * To use the other hero, swap `weddingHouseScene` for `underTheLightsScene`.
  */
-export default function HomePage() {
+export default async function HomePage() {
+  const templates = await getCatalogue();
   return (
     <SampleDialogProvider>
       <a
@@ -28,7 +30,7 @@ export default function HomePage() {
         scene={weddingHouseScene}
         header={<SiteHeader variant="overlay" action={null} />}
       />
-      <InvitationShowcase />
+      {templates && <InvitationShowcase templates={templates} />}
       <InvitationOccasions />
       <HowItWorksSection />
       <SampleRsvpSection />

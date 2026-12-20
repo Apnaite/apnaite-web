@@ -1,18 +1,11 @@
-import { scenes, findScene, previewInstruction } from "@/features/invitations/scenes/content";
-import { BloomEditor } from "@/features/invitations/bloom/editor";
+import { CustomizeDesign } from "@/features/templates/customize";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { cardDesigns, findCardDesign } from "@/features/invitations/two-page/content";
-import { CardEditor } from "@/features/invitations/two-page/editor";
+import { findCardDesign } from "@/features/invitations/two-page/content";
+import { findScene } from "@/features/invitations/scenes/content";
 
 type Props = { params: Promise<{ design: string }> };
-
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return [...cardDesigns, ...scenes].map(({ id }) => ({ design: id }));
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { design: id } = await params;
@@ -28,17 +21,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CustomizeCardPage({ params }: Props) {
   const { design: id } = await params;
-  const scene = findScene(id);
-  if (scene)
-    return (
-      <BloomEditor
-        design={scene}
-        sample={scene.sample}
-        previewInstruction={previewInstruction(scene.id)}
-      />
-    );
-  const design = findCardDesign(id);
-  if (!design) notFound();
-
-  return <CardEditor design={design} />;
+  return <CustomizeDesign slug={id} />;
 }

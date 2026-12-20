@@ -24,6 +24,7 @@ export function useDraft<T>({
   title,
   read,
   onRestore,
+  onSaved,
 }: {
   templateId: string;
   enabled: boolean;
@@ -34,6 +35,8 @@ export function useDraft<T>({
   /** Checks details that came back from the server. Null when they can't be used. */
   read: (details: unknown) => T | null;
   onRestore: (value: T) => void;
+  /** For retiring a browser-only draft after the server confirms its replacement. */
+  onSaved?: () => void;
 }) {
   const { status: session, ensureAccount } = useAuth();
   const signedIn = session === "signed-in";
@@ -41,19 +44,21 @@ export function useDraft<T>({
   const [progress, setProgress] = useState<Exclude<DraftStatus, "off">>("ready");
   // The design whose draft has been looked up. Until then nothing is saved over it.
   const [loadedFor, setLoadedFor] = useState<string>();
+  const [loadFailed, setLoadFailed] = useState(false);
   // The editor before anything was typed: never worth saving on its own.
   const [pristine, setPristine] = useState(json);
   // What the server holds, or null when it holds no draft.
   const [stored, setStored] = useState<string | null>(null);
-  const latest = useRef({ json, title, pristine, signedIn, read, onRestore });
+  const latest = useRef({ json, title, pristine, signedIn, read, onRestore, onSaved });
   const timer = useRef<number>(undefined);
+  const writing = useRef<{ json: string; done: Promise<boolean> } | null>(null);
   // This editor started the account with its first save, so there is no older draft to load.
   const startedAccount = useRef(false);
   // Signed out, there is no draft to look up: the first save starts the account.
   const ready = enabled && (signedIn ? loadedFor === templateId : session === "signed-out");
 
   useEffect(() => {
-    latest.current = { json, title, pristine, signedIn, read, onRestore };
+    latest.current = { json, title, pristine, signedIn, read, onRestore, onSaved };
   });
 
   useEffect(() => {
@@ -64,14 +69,22 @@ export function useDraft<T>({
       (draft) => {
         if (!current) return;
         const saved = draft && latest.current.read(draft.details);
+        if (draft && !saved) {
+          // An incompatible draft is still a draft. Never import a local copy over it.
+          setLoadFailed(true);
+          return;
+        }
         // What the host typed while the draft was loading is kept, and saved over it.
         const restore = saved && latest.current.json === latest.current.pristine;
         if (restore) latest.current.onRestore(saved);
         setStored(saved ? JSON.stringify(restore ? saved : draft.details) : null);
         setProgress(restore ? "restored" : "ready");
+        setLoadFailed(false);
         setLoadedFor(templateId);
       },
-      () => undefined,
+      () => {
+        if (current) setLoadFailed(true);
+      },
     );
     return () => {
       current = false;
@@ -79,29 +92,50 @@ export function useDraft<T>({
   }, [enabled, signedIn, templateId]);
 
   const send = useCallback(
-    async (keepalive = false) => {
-      const { json, title, signedIn } = latest.current;
+    (keepalive = false) => {
+      const { json, title, onSaved } = latest.current;
+      const previous = writing.current;
+      // Export and page exits may ask to flush the same edit that autosave is already writing.
+      if (previous?.json === json) return previous.done;
       setProgress("saving");
-      try {
-        if (!signedIn) {
-          startedAccount.current = true;
-          const { created } = await ensureAccount();
-          // The visitor opened this design before they had an account to remember it for.
-          if (created) reportViewed(templateId);
-          setLoadedFor(templateId);
+      const done = (async () => {
+        // Keep successive edits in order even when the connection is slow.
+        if (previous) await previous.done;
+        try {
+          if (!latest.current.signedIn && !startedAccount.current) {
+            startedAccount.current = true;
+            const { created } = await ensureAccount();
+            if (created) reportViewed(templateId);
+            setLoadedFor(templateId);
+          }
+          await saveDraft(templateId, title, JSON.parse(json), keepalive);
+          setStored(json);
+          setProgress(latest.current.json === json ? "saved" : "saving");
+          onSaved?.();
+          return true;
+        } catch {
+          if (!latest.current.signedIn) startedAccount.current = false;
+          setProgress("failed");
+          return false;
         }
-        await saveDraft(templateId, title, JSON.parse(json), keepalive);
-        setStored(json);
-        // A newer change is already waiting for its own save.
-        setProgress(latest.current.json === json ? "saved" : "saving");
-      } catch {
-        setProgress("failed");
-      }
+      })().finally(() => {
+        if (writing.current?.done === done) writing.current = null;
+      });
+      writing.current = { json, done };
+      return done;
     },
     [templateId, ensureAccount],
   );
 
   const changed = json !== stored && (json !== pristine || stored !== null);
+
+  /** Commands such as film export must wait for the current edit, even inside the debounce. */
+  async function flush() {
+    if (!ready) return false;
+    window.clearTimeout(timer.current);
+    if (stored !== null && !changed && !writing.current) return true;
+    return send();
+  }
 
   useEffect(() => {
     if (!ready || !changed) return;
@@ -118,9 +152,9 @@ export function useDraft<T>({
   // Leaving before the delay ran out: save now.
   useEffect(() => {
     if (!ready || !changed) return;
-    const flush = () => void send(true);
-    window.addEventListener("pagehide", flush);
-    return () => window.removeEventListener("pagehide", flush);
+    const onPageHide = () => void send(true);
+    window.addEventListener("pagehide", onPageHide);
+    return () => window.removeEventListener("pagehide", onPageHide);
   }, [ready, changed, send]);
 
   // Going to another page of the site (no pagehide): save what the timer was still waiting for.
@@ -148,6 +182,16 @@ export function useDraft<T>({
     [templateId],
   );
 
-  const status: DraftStatus = ready ? progress : "off";
-  return { status, hasDraft: ready && stored !== null, discard };
+  const status: DraftStatus = !ready
+    ? "off"
+    : changed && progress !== "failed"
+      ? "saving"
+      : progress;
+  return {
+    status,
+    hasDraft: ready && stored !== null,
+    loadFailed: loadFailed || session === "unavailable",
+    discard,
+    flush,
+  };
 }

@@ -3,14 +3,14 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui";
 
-import { cardDesigns } from "./content";
+import type { CardDesign } from "./content";
 import { CardCover } from "./cover";
 import styles from "./paper.module.css";
 
-export function CardGallery() {
+export function CardGallery({ designs }: { designs: CardDesign[] }) {
   return (
     <ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-10">
-      {cardDesigns.map((design) => (
+      {designs.map((design) => (
         <li key={design.id} className="min-w-0">
           <Link
             href={design.guest}

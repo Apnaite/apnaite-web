@@ -1,8 +1,9 @@
 /** Calls for the host's dashboard: drafts and viewed designs (backend/src/dashboard). */
 
-export type DraftSummary = { templateId: string; title: string | null; updatedAt: string };
+export type TemplateRef = { templateId: string; templateSlug: string; templateTitle: string };
+export type DraftSummary = TemplateRef & { title: string | null; updatedAt: string };
 export type SavedDraft = DraftSummary & { details: unknown };
-export type ViewedDesign = { templateId: string; viewedAt: string };
+export type ViewedDesign = TemplateRef & { viewedAt: string };
 
 export class DashboardApiError extends Error {
   constructor(readonly status: number) {

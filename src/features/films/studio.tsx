@@ -19,6 +19,10 @@ import {
 } from "lucide-react";
 import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { Logo } from "@/components/brand/logo";
+import { routes } from "@/config/routes";
+import { RecordDesignView } from "@/features/dashboard/record-view";
+import { useDraft } from "@/features/dashboard/use-draft";
+import type { CatalogueTemplate } from "@/features/templates/catalogue";
 import {
   art,
   films,
@@ -52,11 +56,13 @@ function Header({ editing = false }) {
   );
 }
 
-function Poster({ film: f }: { film: Film }) {
+function Poster({ film: f, templateId }: { film: Film; templateId: string }) {
   const dialog = useRef<HTMLDialogElement>(null),
     video = useRef<HTMLVideoElement>(null);
+  const [viewed, setViewed] = useState(false);
   return (
     <article className={s.card}>
+      {viewed && <RecordDesignView design={templateId} />}
       <button
         className={s.poster}
         data-clip={!!f.clips && !f.portraitClips}
@@ -96,6 +102,7 @@ function Poster({ film: f }: { film: Film }) {
           </button>
           <video
             ref={video}
+            onPlay={() => setViewed(true)}
             controls
             playsInline
             loop
@@ -112,7 +119,12 @@ function Poster({ film: f }: { film: Film }) {
   );
 }
 
-export function Gallery() {
+export function Gallery({ templates }: { templates: CatalogueTemplate[] }) {
+  const available = templates.flatMap((template) => {
+    if (template.format !== "VIDEO") return [];
+    const film = films.find((item) => item.slug === template.slug);
+    return film ? [{ id: template.id, film: { ...film, name: template.title || film.name } }] : [];
+  });
   return (
     <div className={s.page}>
       <Header />
@@ -123,9 +135,10 @@ export function Gallery() {
         <p>Watch a film, add your details and share it as an MP4.</p>
       </div>
       <section aria-label="Wedding films" className={s.gallery}>
-        {films.map((f) => (
-          <Poster key={f.slug} film={f} />
+        {available.map(({ id, film }) => (
+          <Poster key={id} film={film} templateId={id} />
         ))}
+        {!available.length && <p>No video invitations are available right now.</p>}
       </section>
     </div>
   );
@@ -558,7 +571,19 @@ function Playback({
     </>
   );
 }
-function Export({ film, draft, song }: { film: Film; draft: Draft; song?: File }) {
+function Export({
+  film,
+  templateId,
+  draft,
+  song,
+  save,
+}: {
+  film: Film;
+  templateId: string;
+  draft: Draft;
+  song?: File;
+  save: () => Promise<boolean>;
+}) {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const [output, setOutput] = useState<{ url: string; file: File } | null>(null);
@@ -576,7 +601,12 @@ function Export({ film, draft, song }: { film: Film; draft: Draft; song?: File }
     const abort = new AbortController();
     controller.current = abort;
     try {
-      const json = JSON.stringify({ slug: film.slug, draft });
+      if (!(await save())) {
+        setError("We couldn’t save your film details. Please try again.");
+        return;
+      }
+      if (abort.signal.aborted) return;
+      const json = JSON.stringify({ templateId, slug: film.slug, draft });
       let form: FormData | undefined;
       if (song) {
         const decoder = new OfflineAudioContext(1, 1, 32000);
@@ -652,7 +682,44 @@ function Export({ film, draft, song }: { film: Film; draft: Draft; song?: File }
   );
 }
 
-export function Studio({ film }: { film: Film }) {
+/** Incomplete fields are valid while editing. Only persist fields the editor actually owns. */
+function readFilmDraft(film: Film, value: unknown): Draft | null {
+  if (!value || typeof value !== "object") return null;
+  const { first, second, welcome, closing, parents, music, omitted, events } =
+    value as Partial<Draft>;
+  if (
+    typeof first !== "string" ||
+    typeof second !== "string" ||
+    typeof welcome !== "string" ||
+    typeof closing !== "string" ||
+    (parents !== undefined && typeof parents !== "string") ||
+    typeof music !== "string" ||
+    !Object.hasOwn(scores, music) ||
+    !Array.isArray(omitted) ||
+    omitted.some((i) => !Number.isInteger(i) || !film.shots[i]?.optional) ||
+    !events ||
+    typeof events !== "object"
+  )
+    return null;
+  const details: Draft["events"] = {};
+  for (const [i, shot] of film.shots.entries()) {
+    if (shot.kind !== "event") continue;
+    const info = events[i];
+    if (
+      !info ||
+      typeof info.date !== "string" ||
+      typeof info.time !== "string" ||
+      typeof info.venue !== "string" ||
+      typeof info.same !== "boolean"
+    )
+      return null;
+    const { date, time, venue, same } = info;
+    details[i] = { date, time, venue, same };
+  }
+  return { first, second, welcome, parents, closing, music, omitted, events: details };
+}
+
+export function Studio({ film, templateId }: { film: Film; templateId: string }) {
   const [images, setImages] = useState<HTMLImageElement[]>([]);
   const [loadError, setLoadError] = useState("");
   useEffect(() => {
@@ -678,8 +745,27 @@ export function Studio({ film }: { film: Film }) {
     },
     [song],
   );
-  const [saved, setSaved] = useState(false);
+  const [legacy, setLegacy] = useState<{ raw: string; draft: Draft }>();
+  const imported = useRef<string | undefined>(undefined);
   const key = "apnaite:films:v1:" + film.slug;
+  const store = useDraft({
+    templateId,
+    enabled: true,
+    value: draft,
+    title: [draft.first.trim(), draft.second.trim()].filter(Boolean).join(" & ") || film.name,
+    read: (details) => readFilmDraft(film, details),
+    onRestore: setDraft,
+    onSaved() {
+      if (!imported.current) return;
+      try {
+        // Another tab may have changed the original while this save was running.
+        if (localStorage.getItem(key) === imported.current) localStorage.removeItem(key);
+        imported.current = undefined;
+      } catch {
+        // Storage can be disabled independently of account saves.
+      }
+    },
+  });
   const review = index === film.shots.length;
   const shot = film.shots[index];
   const skipped = draft.omitted.includes(index);
@@ -688,42 +774,26 @@ export function Studio({ film }: { film: Film }) {
   const order = [1, ...film.shots.map((_, i) => i).slice(2, end), 0, end, end + 1];
   const active = order.indexOf(index);
   useEffect(() => {
+    // Old browser drafts have no owner. Offer a one-time import only for an empty editor.
+    if (store.status !== "ready" || store.hasDraft || draft !== film.sample) return;
     const restore = requestAnimationFrame(() => {
       try {
         const raw = localStorage.getItem(key);
         if (raw) {
-          const previous = JSON.parse(raw);
-          if (
-            typeof previous?.first === "string" &&
-            typeof previous?.second === "string" &&
-            typeof previous?.welcome === "string" &&
-            typeof previous?.closing === "string" &&
-            Array.isArray(previous.omitted) &&
-            film.shots.every(
-              (shot, i) => shot.kind !== "event" || typeof previous.events?.[i]?.venue === "string",
-            ) &&
-            Object.hasOwn(scores, previous.music)
-          ) {
-            setDraft(previous);
-            setSaved(true);
-          }
+          const previous = readFilmDraft(film, JSON.parse(raw));
+          if (previous && JSON.stringify(previous) !== JSON.stringify(film.sample))
+            setLegacy({ raw, draft: previous });
         }
       } catch {
         /* Editing also works with local storage disabled. */
       }
     });
     return () => cancelAnimationFrame(restore);
-  }, [key, film]);
+  }, [key, film, draft, store.status, store.hasDraft]);
   function update(patch: Partial<Draft>) {
-    const next = { ...draft, ...patch };
-    setDraft(next);
+    setLegacy(undefined);
+    setDraft((current) => ({ ...current, ...patch }));
     setRevision((v) => v + 1);
-    try {
-      localStorage.setItem(key, JSON.stringify(next));
-      setSaved(true);
-    } catch {
-      setSaved(false);
-    }
   }
   const info = draft.events[index];
   function editEvent(patch: Partial<EventInfo>) {
@@ -747,9 +817,27 @@ export function Studio({ film }: { film: Film }) {
       />
     </label>
   );
+  if (store.status === "off") {
+    return (
+      <div className={s.page}>
+        <Header editing />
+        {store.loadFailed ? (
+          <p role="alert">
+            We couldn’t load your draft.{" "}
+            <button className="underline" onClick={() => window.location.reload()}>
+              Try again
+            </button>
+          </p>
+        ) : (
+          <p role="status">Loading your film…</p>
+        )}
+      </div>
+    );
+  }
   return (
     <div className={s.page}>
       <Header editing />
+      <RecordDesignView design={templateId} />
       <div className={s.studio}>
         <div className={s.sheet}>
           <div className={s.eyebrow}>
@@ -759,6 +847,18 @@ export function Studio({ film }: { film: Film }) {
             </span>
           </div>
           <h1>{review ? "Review your film" : shot.kind === "names" ? "Your names" : shot.title}</h1>
+          {legacy && store.status === "ready" && !store.hasDraft && (
+            <button
+              type="button"
+              className={s.secondary}
+              onClick={() => {
+                imported.current = legacy.raw;
+                update(legacy.draft);
+              }}
+            >
+              Import this browser’s draft to my dashboard
+            </button>
+          )}
           <nav aria-label="Edit scenes" className={s.rail} data-many={!!film.clips}>
             {film.shots.map((item, i) => (
               <button
@@ -818,6 +918,8 @@ export function Studio({ film }: { film: Film }) {
                 <Export
                   key={(song?.url ?? "") + revision}
                   film={film}
+                  templateId={templateId}
+                  save={store.flush}
                   draft={draft}
                   song={song?.file}
                 />
@@ -924,17 +1026,28 @@ export function Studio({ film }: { film: Film }) {
             )}
           </div>
           <div className={s.foot}>
-            {saved && (
-              <span>
-                <Check size={14} />
-                Saved on this device
-              </span>
-            )}
+            <span role="status">
+              {(store.status === "saved" || store.status === "restored") && (
+                <>
+                  <Check size={14} />
+                  <Link href={routes.dashboard + "#drafts"} className="underline">
+                    Saved in drafts
+                  </Link>
+                </>
+              )}
+              {store.status === "saving" && "Saving draft…"}
+              {store.status === "failed" && (
+                <button onClick={() => void store.flush()}>Save failed. Retry</button>
+              )}
+            </span>
             <button
+              disabled={store.status === "saving"}
               onClick={() => {
                 if (window.confirm("Replace your edits with the sample details?")) {
                   setSong(undefined);
+                  imported.current = undefined;
                   update(film.sample);
+                  void store.discard(film.sample);
                   setIndex(1);
                 }
               }}

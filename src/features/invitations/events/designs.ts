@@ -1,6 +1,6 @@
 import { scenes, previewInstruction } from "../scenes/content";
 /**
- * Every design a saved invitation can use, by template id (the API's templateId). Keep in step
+ * Every design a saved invitation can use, by renderer slug (the API's templateSlug). Keep in step
  * with backend/src/events/templates.ts.
  */
 import { bloomDesign, bloomSample, type BloomInvitation } from "../bloom/content";
@@ -43,10 +43,10 @@ const animated: AnimatedDesign[] = [
   },
 ];
 
-export function findDesign(templateId: string): AnimatedDesign | CardDesignEntry | null {
-  const entry = animated.find(({ design }) => design.id === templateId);
+export function findDesign(slug: string): AnimatedDesign | CardDesignEntry | null {
+  const entry = animated.find(({ design }) => design.id === slug);
   if (entry) return entry;
-  const card = findCardDesign(templateId);
+  const card = findCardDesign(slug);
   return card ? { kind: "card", design: card } : null;
 }
 

@@ -50,7 +50,7 @@ function CopyLinkButton({ url }: { url: string }) {
 
 /** One published invitation in the dashboard: its edit page and guest link. */
 export function InvitationRow({ invitation }: { invitation: MyInvitation }) {
-  const entry = invitation.templateId ? findDesign(invitation.templateId) : null;
+  const entry = invitation.templateSlug ? findDesign(invitation.templateSlug) : null;
   const canEdit = invitation.role === "OWNER" || invitation.role === "EDITOR";
   const origin = typeof window === "undefined" ? "" : window.location.origin;
   const guestUrl = invitation.linkToken

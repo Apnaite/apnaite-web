@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
-import { BloomEditor } from "@/features/invitations/bloom/editor";
-import { rosewaterDesign, rosewaterSample } from "@/features/invitations/rosewater/content";
+import { CustomizeDesign } from "@/features/templates/customize";
 
 export const metadata: Metadata = {
   title: "Customize Rosewater Folio",
@@ -11,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function CustomizeRosewaterPage() {
-  return <BloomEditor design={rosewaterDesign} sample={rosewaterSample} />;
+  return <CustomizeDesign slug="rosewater-folio" />;
 }
