@@ -1,3 +1,4 @@
+import { TemplateMusic } from "@/features/invitations/components/music-context";
 import { findScene } from "@/features/invitations/scenes/content";
 import { SceneInvitation } from "@/features/invitations/scenes/invitation";
 import type { Metadata } from "next";
@@ -113,7 +114,7 @@ export default async function InvitationPage({ params }: Props) {
     <>
       {/* The no-functions page greets the guest itself. */}
       <GuestArrival linkToken={segment} viewer={view.functions.length ? view.viewer : null} />
-      {savedPage(segment, view, entry)}
+      <TemplateMusic value={view.audioTracks}>{savedPage(segment, view, entry)}</TemplateMusic>
     </>
   );
 }

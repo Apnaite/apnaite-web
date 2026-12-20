@@ -1,14 +1,26 @@
 "use client";
 
-import { ArrowUpRight, Eye, FilePen, MailCheck, PenLine, Trash2 } from "lucide-react";
+import {
+  ArrowUpRight,
+  Bookmark,
+  Eye,
+  FilePen,
+  Heart,
+  MailCheck,
+  PenLine,
+  Trash2,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
   type KeyboardEvent,
+  type ReactElement,
   type ReactNode,
 } from "react";
 
@@ -18,6 +30,11 @@ import { routes } from "@/config/routes";
 import { useAuth } from "@/features/auth/auth-provider";
 import { signInHref } from "@/features/auth/return-to";
 import { art, films } from "@/features/films/story";
+import { buildLanes } from "@/features/invitations/collection/content";
+import { useShortlist } from "@/features/invitations/collection/use-shortlist";
+import { useTemplateLikes } from "@/features/invitations/collection/use-template-likes";
+import { CardCover } from "@/features/invitations/two-page/cover";
+import type { CatalogueTemplate } from "@/features/templates/catalogue";
 import { cn } from "@/lib/utils";
 import { InvitationApiError, myInvitations } from "@/features/invitations/events/api";
 import { findDesign, previewImage } from "@/features/invitations/events/designs";
@@ -48,12 +65,17 @@ function ago(time: string) {
   return relative.format(Math.round(minutes / (60 * 24)), "day");
 }
 
-const tabIds = ["overview", "drafts", "invitations", "viewed"] as const;
+const tabIds = ["overview", "drafts", "invitations", "liked", "saved", "viewed"] as const;
 type TabId = (typeof tabIds)[number];
 
 /** How many of each kind the overview shows before "See all". */
 const overviewRows = 2;
 const overviewDesigns = 4;
+const designLabels = {
+  video: "Video invitation",
+  paper: "Two-page card",
+  animated: "Animated invitation",
+};
 
 function subscribeToHash(notify: () => void) {
   window.addEventListener("hashchange", notify);
@@ -93,7 +115,7 @@ function Tabs({
 }) {
   const list = useRef<HTMLDivElement>(null);
 
-  // On a narrow phone the strip scrolls sideways: keep the open tab in sight.
+  // Keep the selected tab visible even with larger browser text.
   useEffect(() => {
     list.current
       ?.querySelector("#dashboard-tab-" + tab)
@@ -111,14 +133,13 @@ function Tabs({
   }
 
   return (
-    // The strip scrolls sideways on a narrow phone instead of wrapping.
     <div className="-mx-4 [scrollbar-width:none] overflow-x-auto px-4">
       <div
         ref={list}
         role="tablist"
         aria-label="Dashboard"
         onKeyDown={move}
-        className="inline-flex gap-1 rounded-full border border-border bg-surface p-1 shadow-card"
+        className="grid grid-cols-[1fr_1fr_1.25fr] gap-0.5 rounded-3xl border border-border bg-surface p-1 shadow-card min-[480px]:flex min-[480px]:rounded-full md:w-max md:gap-1"
       >
         {tabs.map(({ id, label, count }) => {
           const selected = id === tab;
@@ -133,7 +154,7 @@ function Tabs({
               tabIndex={selected ? 0 : -1}
               onClick={() => onSelect(id)}
               className={cn(
-                "inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-bold whitespace-nowrap transition-colors",
+                "inline-flex h-10 grow items-center justify-center gap-1 rounded-full px-1 text-xs font-bold whitespace-nowrap transition-colors sm:px-2 sm:text-sm md:gap-2 md:px-4",
                 selected
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:bg-primary-subtle hover:text-foreground",
@@ -166,7 +187,7 @@ function StatButton({
   onClick,
 }: {
   icon: ReactNode;
-  value: number;
+  value: number | undefined;
   label: string;
   onClick: () => void;
 }) {
@@ -174,14 +195,18 @@ function StatButton({
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center gap-3 rounded-lg border border-border bg-surface p-3 text-left shadow-card transition-colors hover:border-border-strong sm:gap-4 sm:p-4"
+      className="flex min-w-0 items-center gap-2 rounded-lg border border-border bg-surface p-2 text-left shadow-card transition-colors hover:border-border-strong max-[400px]:gap-1 max-md:col-span-2 max-md:justify-center sm:p-3 lg:gap-4 lg:p-4 max-md:[&:nth-child(-n+2)]:col-span-3"
     >
-      <IconTile size="lg" aria-hidden className="max-sm:hidden">
+      <IconTile
+        size="lg"
+        aria-hidden
+        className="max-[400px]:size-6 max-lg:size-8 max-lg:[&_svg]:size-4"
+      >
         {icon}
       </IconTile>
       <span className="grid min-w-0">
         <span className="text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
-          {value}
+          {value ?? "—"}
         </span>
         <span className="truncate text-xs text-muted-foreground">{label}</span>
       </span>
@@ -314,43 +339,71 @@ function DraftRow({ draft, onDelete }: { draft: DraftSummary; onDelete: () => Pr
   );
 }
 
-function ViewedCard({ view }: { view: ViewedDesign }) {
-  const entry = dashboardDesign(view);
-  if (!entry) return null;
-
+function DesignCard({
+  title,
+  editor,
+  sample,
+  cover,
+  note,
+  action,
+}: {
+  title: string;
+  editor: string;
+  sample: string;
+  cover: string | ReactElement;
+  note: string;
+  action?: ReactNode;
+}) {
   return (
-    <li className="grid content-start gap-2">
-      <Link
-        href={entry.sample}
-        prefetch={false}
-        className="relative block aspect-[3/4] overflow-hidden rounded-lg border border-border bg-surface-subtle"
-      >
-        <Image
-          src={entry.image}
-          alt={entry.title + " sample"}
-          fill
-          sizes="(min-width: 640px) 180px, 45vw"
-          className="object-cover transition-transform duration-300 hover:scale-[1.03]"
-        />
-      </Link>
+    <li className="grid min-w-0 content-start gap-2">
+      <div className="relative">
+        <Link
+          href={sample}
+          prefetch={false}
+          aria-label={"Preview " + title}
+          className="relative grid aspect-[3/4] items-center overflow-hidden rounded-lg border border-border bg-surface-subtle"
+        >
+          {typeof cover === "string" ? (
+            <Image
+              src={cover}
+              alt=""
+              fill
+              sizes="(min-width: 768px) 245px, (min-width: 640px) 30vw, 45vw"
+              className="object-cover transition-transform duration-300 hover:scale-[1.03]"
+            />
+          ) : (
+            cover
+          )}
+        </Link>
+        {action}
+      </div>
       <div className="min-w-0">
-        <p className="truncate text-sm font-bold text-foreground">{entry.title}</p>
+        <p className="truncate text-sm font-bold text-foreground">{title}</p>
         <Text size="sm" tone="muted">
-          Seen {ago(view.viewedAt)}
+          {note}
         </Text>
       </div>
-      <Button href={entry.editor} size="sm" variant="outline" className="justify-self-start">
+      <Button
+        href={editor}
+        size="sm"
+        variant="outline"
+        className="justify-self-start max-[360px]:gap-1 max-sm:px-2"
+      >
         Use this design <ArrowUpRight aria-hidden />
       </Button>
     </li>
   );
 }
 
-/**
- * The signed-in host's home: invitations they started, the ones guests can open, and designs
- * they looked at.
- */
-export function Dashboard() {
+export function Dashboard({ templates }: { templates: CatalogueTemplate[] | null }) {
+  const router = useRouter();
+  const likes = useTemplateLikes();
+  const items = useMemo(
+    () => buildLanes(templates ?? []).flatMap((lane) => lane.items),
+    [templates],
+  );
+  const shortlist = useShortlist(items);
+  const byId = useMemo(() => new Map(items.map((item) => [item.templateId, item])), [items]);
   const { status, user } = useAuth();
   const [state, setState] = useState<State>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
@@ -390,7 +443,7 @@ export function Dashboard() {
     return (
       <Panel title="Nothing here yet">
         <Text>
-          Pick a design and start filling it in. Your drafts and invitations are kept here, in this
+          Save a design, like a preview or start an invitation. You’ll find them here in this
           browser{signInEnabled ? ", or in your account once you sign in." : "."}
         </Text>
         <Text size="sm" tone="muted">
@@ -430,7 +483,24 @@ export function Dashboard() {
   }
 
   const { invitations, drafts } = state;
-  const viewed = state.viewed.filter(dashboardDesign);
+  const viewed = state.viewed.flatMap((view) => {
+    const entry = dashboardDesign(view);
+    return entry ? [{ ...entry, templateId: view.templateId, viewedAt: view.viewedAt }] : [];
+  });
+  // Preserve each API's newest-first order and skip designs without an enabled renderer.
+  function collection(ids: string[], loading: boolean, error?: string) {
+    const designs = ids.flatMap((id) => byId.get(id) ?? []);
+    const catalogueError = !templates && ids.length > 0;
+    const message = catalogueError ? "Couldn’t load the designs." : error;
+    const count = loading || (message && !designs.length) ? undefined : designs.length;
+    return { designs, loading, message, count, catalogueError };
+  }
+  const liked = collection(likes.liked, likes.loading, likes.error);
+  const saved = collection(
+    shortlist.saved,
+    shortlist.loading,
+    shortlist.failed ? "Couldn’t load your saved designs." : undefined,
+  );
 
   async function removeDraft(templateId: string) {
     await deleteDraft(templateId);
@@ -514,6 +584,102 @@ export function Dashboard() {
     </Group>
   );
 
+  const designGrid = "grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4";
+  function designGroup(id: "liked" | "saved") {
+    const isSaved = id === "saved";
+    const { designs, loading, message, catalogueError } = isSaved ? saved : liked;
+    if (tab !== id && !(overview && (designs.length || message))) return null;
+    const visible = overview ? designs.slice(0, overviewDesigns) : designs;
+    const retry = isSaved ? shortlist.retry : likes.retry;
+    const Icon = isSaved ? Bookmark : Heart;
+
+    return (
+      <Group
+        id={"dashboard-" + id}
+        title={isSaved ? "Saved designs" : "Liked designs"}
+        note={
+          isSaved ? "Your shortlist, most recent first." : "Your most recent likes appear first."
+        }
+        action={seeAll(id, designs.length, overviewDesigns)}
+      >
+        {message && (
+          <div role="alert" className="flex items-center gap-3">
+            <Text size="sm">{message}</Text>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={catalogueError ? () => router.refresh() : retry}
+            >
+              Try again
+            </Button>
+          </div>
+        )}
+        {isSaved && shortlist.writeError && (
+          <Text role="alert" size="sm">
+            Couldn’t remove that design. Tap its bookmark to try again.
+          </Text>
+        )}
+        {loading && (
+          <Text role="status" tone="muted">
+            Loading {id} designs…
+          </Text>
+        )}
+        {visible.length > 0 && (
+          <ul className={designGrid}>
+            {visible.map(({ templateId, title, kind, design }) => (
+              <DesignCard
+                key={templateId}
+                title={title}
+                editor={design.editor}
+                sample={routes.allInvitations + "?preview=" + encodeURIComponent(templateId)}
+                note={designLabels[kind]}
+                cover={
+                  kind === "paper" ? (
+                    <CardCover design={design} details={design.sample} titleAs="span" thumbnail />
+                  ) : (
+                    design.poster
+                  )
+                }
+                action={
+                  <button
+                    type="button"
+                    aria-label={
+                      isSaved ? "Remove " + title + " from saved designs" : "Unlike " + title
+                    }
+                    title={"Remove from " + id + " designs"}
+                    disabled={isSaved && shortlist.saving.includes(templateId)}
+                    onClick={() =>
+                      isSaved ? shortlist.toggle(templateId) : likes.toggle(templateId)
+                    }
+                    className={cn(
+                      "absolute top-2 right-2 grid size-10 place-items-center rounded-full bg-surface shadow-card transition-transform enabled:hover:scale-105 disabled:opacity-60",
+                      isSaved ? "text-primary" : "text-danger",
+                    )}
+                  >
+                    <Icon aria-hidden size={20} fill="currentColor" />
+                  </button>
+                }
+              />
+            ))}
+          </ul>
+        )}
+        {!loading && !message && !designs.length && (
+          <Panel title={isSaved ? "No saved designs yet" : "No likes yet"}>
+            <Text>
+              {isSaved
+                ? "Tap Save on a preview or add a design to your shortlist to find it here."
+                : "Tap the heart or double-tap a preview to find it here."}
+            </Text>
+            <Button href={routes.allInvitations} shape="pill">
+              Browse designs
+            </Button>
+          </Panel>
+        )}
+      </Group>
+    );
+  }
+
   const viewedList = overview ? viewed.slice(0, overviewDesigns) : viewed;
   const viewedGroup = (
     <Group
@@ -523,9 +689,16 @@ export function Dashboard() {
       action={seeAll("viewed", viewed.length, overviewDesigns)}
     >
       {viewed.length > 0 ? (
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4">
+        <ul className={designGrid}>
           {viewedList.map((view) => (
-            <ViewedCard key={view.templateId} view={view} />
+            <DesignCard
+              key={view.templateId}
+              title={view.title}
+              editor={view.editor}
+              sample={view.sample}
+              note={"Seen " + ago(view.viewedAt)}
+              cover={view.image}
+            />
           ))}
         </ul>
       ) : (
@@ -544,7 +717,7 @@ export function Dashboard() {
           <Text size="sm" className="min-w-0 flex-1 basis-64">
             <strong className="font-bold">Saved in this browser only.</strong>{" "}
             {signInEnabled
-              ? "Sign in to keep your drafts and invitations on all your devices."
+              ? "Sign in to access your designs, drafts and invitations on all your devices."
               : "Clearing your browser data empties this list. An invitation still opens with its private edit link."}
           </Text>
           {signInEnabled && (
@@ -568,6 +741,8 @@ export function Dashboard() {
           { id: "overview", label: "Overview" },
           { id: "drafts", label: "Drafts", count: drafts.length },
           { id: "invitations", label: "Invitations", count: invitations.length },
+          { id: "liked", label: "Liked", count: liked.count },
+          { id: "saved", label: "Saved", count: saved.count },
           { id: "viewed", label: "Viewed", count: viewed.length },
         ]}
       />
@@ -579,7 +754,7 @@ export function Dashboard() {
         className="grid gap-10"
       >
         {overview && (
-          <div className="grid grid-cols-3 gap-3 sm:gap-4">
+          <div className="grid grid-cols-6 gap-2 md:grid-cols-5 lg:gap-4">
             <StatButton
               icon={<FilePen />}
               value={drafts.length}
@@ -593,6 +768,18 @@ export function Dashboard() {
               onClick={() => selectTab("invitations")}
             />
             <StatButton
+              icon={<Heart />}
+              value={liked.count}
+              label="Liked"
+              onClick={() => selectTab("liked")}
+            />
+            <StatButton
+              icon={<Bookmark />}
+              value={saved.count}
+              label="Saved"
+              onClick={() => selectTab("saved")}
+            />
+            <StatButton
               icon={<Eye />}
               value={viewed.length}
               label="Viewed"
@@ -601,6 +788,8 @@ export function Dashboard() {
           </div>
         )}
         {(tab === "drafts" || (overview && drafts.length > 0)) && draftsGroup}
+        {designGroup("liked")}
+        {designGroup("saved")}
         {(overview || tab === "invitations") && invitationsGroup}
         {(tab === "viewed" || (overview && viewed.length > 0)) && viewedGroup}
       </div>

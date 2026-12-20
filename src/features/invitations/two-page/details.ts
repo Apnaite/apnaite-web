@@ -1,3 +1,5 @@
+import { readMusic, type MusicChoice } from "../components/music";
+
 export interface CardDetails {
   title: string;
   date: string;
@@ -6,6 +8,7 @@ export interface CardDetails {
   address: string;
   note: string;
   whatsapp: string;
+  music?: MusicChoice;
 }
 
 export const fieldLimits = { title: 56, venue: 85, address: 150, note: 160, whatsapp: 28 };
@@ -60,5 +63,6 @@ export function validateCardDetails(value: unknown): CardDetails | null {
   if (!isCardDate(date) || !isCardTime(time)) return null;
 
   const whatsapp = normalizeWhatsApp(phone);
-  return whatsapp === null ? null : { title, date, time, venue, address, note, whatsapp };
+  if (whatsapp === null) return null;
+  return { title, date, time, venue, address, note, whatsapp, music: readMusic(input.music) };
 }

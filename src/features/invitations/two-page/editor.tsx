@@ -16,6 +16,9 @@ import {
   sheetStyles,
   useSheetAboveKeyboard,
 } from "../components/editor-sheet";
+import { readMusic, type MusicChoice } from "../components/music";
+import { useTemplateMusic } from "../components/music-context";
+import { MusicPicker } from "../components/music-picker";
 import { weddingMessage } from "../bloom/wedding-message";
 import { cardToEvent } from "../events/adapters";
 import { newId } from "../events/ids";
@@ -50,7 +53,7 @@ const emptyDraft: CardDetails = {
  * and the form is a sheet over its lower half.
  */
 type Step = "cover" | "inside";
-type FieldName = keyof CardDetails;
+type FieldName = Exclude<keyof CardDetails, "music">;
 type InputError = { field?: FieldName; message: string };
 
 const steps: { id: Step; label: string; hint: string }[] = [
@@ -98,13 +101,11 @@ function previewDetails(draft: CardDetails, sample: CardDetails): CardDetails {
     address: draft.address.trim() || (venue ? "Venue address" : sample.address),
     note: draft.note.trim(),
     whatsapp: normalizeWhatsApp(draft.whatsapp) ?? "",
+    music: draft.music,
   };
 }
 
-/**
- * A draft read back from the host's account. It was saved unchecked, so every field is read as
- * text and anything else is dropped.
- */
+/** Drafts are saved unchecked. Limit text fields and accept only known music choices. */
 function readDraft(details: unknown): CardDetails | null {
   if (!details || typeof details !== "object" || Array.isArray(details)) return null;
   const saved = details as Record<string, unknown>;
@@ -120,6 +121,7 @@ function readDraft(details: unknown): CardDetails | null {
     address: text("address"),
     note: text("note"),
     whatsapp: text("whatsapp"),
+    music: readMusic(saved.music),
   };
 }
 
@@ -137,7 +139,10 @@ export function CardEditor({
   existing?: { published: Published; details: CardDetails; functionId: string };
   onDeleted?: () => void;
 }) {
-  const [draft, setDraft] = useState(existing?.details ?? emptyDraft);
+  const { recommended, resolve } = useTemplateMusic(design.id);
+  const [draft, setDraft] = useState<CardDetails>(
+    existing?.details ?? { ...emptyDraft, music: recommended },
+  );
   // The card's one function keeps this id from the first save, so guest access stays attached.
   const [functionId] = useState(() => existing?.functionId ?? newId());
   const publishing = usePublishing(
@@ -157,7 +162,7 @@ export function CardEditor({
     value: draft,
     title: draft.title.trim(),
     read: readDraft,
-    onRestore: setDraft,
+    onRestore: (saved) => setDraft({ ...saved, music: resolve(saved.music) }),
   });
   const [step, setStep] = useState<Step>("cover");
   const [sheetOpen, setSheetOpen] = useState(true);
@@ -170,9 +175,10 @@ export function CardEditor({
 
   useSheetAboveKeyboard();
 
+  const reviewing = review !== null;
   useEffect(() => {
-    if (review) reviewHeading.current?.focus();
-  }, [review]);
+    if (reviewing) reviewHeading.current?.focus();
+  }, [reviewing]);
 
   // After a step change, once the field is on screen.
   useEffect(() => {
@@ -221,11 +227,23 @@ export function CardEditor({
       return;
     }
 
+    await prepareReview(details);
+  }
+
+  function changeMusic(music?: MusicChoice) {
+    if (review) return prepareReview({ ...review.details, music });
+    setDraft((previous) => ({ ...previous, music }));
+  }
+
+  async function prepareReview(details: CardDetails) {
     setPending(true);
+    setError(undefined);
     try {
       const { origin, hostname } = window.location;
       const url = await createInvitationUrl(origin, design.guest, details, validateCardDetails);
       const isLocal = /^(localhost|127(?:\.\d{1,3}){3}|0\.0\.0\.0|\[::1\])$/.test(hostname);
+      // Keep the draft and the separate guest preview in sync after a review edit.
+      if (review) setDraft((previous) => ({ ...previous, music: details.music }));
       setReview({ details, url, isLocal });
     } catch {
       setError({ message: "The invitation link couldn’t be created. Please try again." });
@@ -236,13 +254,15 @@ export function CardEditor({
 
   function startOver() {
     publishing.setMessageDraft(undefined);
-    void draftStore.discard(emptyDraft);
-    setDraft(emptyDraft);
+    const fresh = { ...emptyDraft, music: recommended };
+    void draftStore.discard(fresh);
+    setDraft(fresh);
     setError(undefined);
     setStep("cover");
   }
 
   function edit() {
+    setError(undefined);
     setReview(null);
     setStep("cover");
     requestAnimationFrame(() => document.getElementById("card-title-input")?.focus());
@@ -287,6 +307,8 @@ export function CardEditor({
               </h2>
               <Button
                 href={review.url}
+                inert={pending}
+                aria-disabled={pending}
                 prefetch={false}
                 variant="link"
                 target="_blank"
@@ -295,6 +317,20 @@ export function CardEditor({
               >
                 Open preview <ArrowUpRight aria-hidden />
               </Button>
+            </div>
+            <div className="mb-4 grid gap-2">
+              <MusicPicker
+                design={design.id}
+                choice={review.details.music}
+                onChange={changeMusic}
+                disabled={pending || publishing.busy !== null}
+                review
+              />
+              {error && (
+                <p role="alert" className="text-sm text-danger">
+                  {error.message}
+                </p>
+              )}
             </div>
             <CardSheets design={design} details={review.details} isEditorPreview />
           </section>
@@ -305,7 +341,7 @@ export function CardEditor({
             <h2 id="card-share-title" className="font-serif text-2xl tracking-tight">
               Share your invitation
             </h2>
-            <div className="text-sm leading-relaxed text-muted-foreground">
+            <div className="text-sm leading-relaxed text-muted-foreground" inert={pending}>
               <PublishPanel
                 publishing={publishing}
                 content={cardToEvent(review.details, design, functionId)}
@@ -318,7 +354,12 @@ export function CardEditor({
                 onDeleted={onDeleted}
               />
             </div>
-            <Button onClick={edit} variant="link" className="min-h-10 justify-self-start">
+            <Button
+              onClick={edit}
+              disabled={pending}
+              variant="link"
+              className="min-h-10 justify-self-start"
+            >
               <ArrowLeft aria-hidden /> Edit details
             </Button>
           </section>
@@ -474,6 +515,7 @@ export function CardEditor({
                     </Field>
                   </div>
                 </details>
+                <MusicPicker design={design.id} choice={draft.music} onChange={changeMusic} />
                 {error && !error.field && (
                   <p role="alert" className="text-sm text-danger">
                     {error.message}

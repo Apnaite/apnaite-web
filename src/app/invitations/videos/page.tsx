@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getCatalogue } from "@/features/templates/server";
 import { CatalogueNotice } from "@/features/templates/catalogue-notice";
-import { films } from "@/features/films/story";
+import { films, filmTracks } from "@/features/films/story";
 import { Gallery, Studio } from "@/features/films/studio";
 
 export const metadata = {
@@ -29,12 +29,15 @@ export default async function Videos({
   const template = templates.find((row) => row.slug === film);
   const choice = films.find((f) => f.slug === film);
   if (!template || !choice) notFound();
+  const tracks = filmTracks(choice, template.audioTracks);
+  const music = tracks.find((track) => track.isDefault)?.slug ?? "silent";
   return (
     <main id="main">
       <Studio
         key={template.id}
         templateId={template.id}
-        film={{ ...choice, name: template.title }}
+        tracks={tracks}
+        film={{ ...choice, name: template.title, sample: { ...choice.sample, music } }}
       />
     </main>
   );

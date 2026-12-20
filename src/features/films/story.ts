@@ -1,10 +1,22 @@
-export const scores = {
-  judijodi: "Judi Jodi · Ramayana",
-  diya: "Palace lights",
-  lagoon: "On the water",
-  silent: "No music",
-};
-export type Music = keyof typeof scores;
+import { availableAudio, type AudioTrack } from "@/features/templates/catalogue";
+
+export type FilmTrack = Pick<AudioTrack, "slug" | "title" | "url" | "isDefault">;
+
+export function filmTracks(film: Film, assigned?: AudioTrack[]): FilmTrack[] {
+  if (assigned !== undefined) {
+    return availableAudio(assigned).filter(
+      (track) => track.slug !== "silent" && track.slug !== "custom",
+    );
+  }
+  // Older catalogues omit the field. An explicit empty assignment must stay silent.
+  return [
+    { slug: "judijodi", title: "Judi Jodi · Ramayana", url: "/music/judijodi.m4a" },
+    { slug: "diya", title: "Palace lights", url: "/films/diya.m4a" },
+    { slug: "lagoon", title: "On the water", url: "/films/lagoon.m4a" },
+  ]
+    .filter((track) => track.slug !== "judijodi" || film.clips)
+    .map((track) => ({ ...track, isDefault: track.slug === film.sample.music }));
+}
 export const fonts = {
   FilmSerif: "rambagh-palace/cormorant-garamond",
   FilmItalic: "rambagh-palace/cormorant-garamond-italic",
@@ -28,7 +40,7 @@ export type Draft = {
   welcome: string;
   closing: string;
   parents?: string;
-  music: Music;
+  music: string;
   omitted: number[];
   events: Record<number, EventInfo>;
 };
@@ -189,7 +201,7 @@ export function validate(f: Film, d: Draft) {
   if (
     !d ||
     typeof d.music !== "string" ||
-    !Object.hasOwn(scores, d.music) ||
+    !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(d.music) ||
     !Array.isArray(d.omitted) ||
     !d.events ||
     d.omitted.some((i) => !Number.isInteger(i) || !f.shots[i]?.optional)

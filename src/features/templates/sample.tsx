@@ -1,3 +1,4 @@
+import { TemplateMusic } from "@/features/invitations/components/music-context";
 import type { ReactNode } from "react";
 import { RecordDesignView } from "@/features/dashboard/record-view";
 import { ExistingPreview } from "./existing-preview";
@@ -19,7 +20,7 @@ export async function DesignSample({
   return (
     <>
       <RecordDesignView design={template.id} />
-      {children}
+      <TemplateMusic value={template.audioTracks}>{children}</TemplateMusic>
     </>
   );
 }

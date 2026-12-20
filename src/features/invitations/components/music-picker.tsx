@@ -1,13 +1,8 @@
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import {
-  calmTracks,
-  defaultTrack,
-  readMusic,
-  tracks,
-  weddingTracks,
-  type MusicChoice,
-} from "./music";
+import { availableAudio } from "@/features/templates/catalogue";
+import { useTemplateMusic } from "./music-context";
+import type { MusicChoice } from "./music";
 import { TrackPlayer } from "./invitation-music";
 import styles from "./invitation-music.module.css";
 
@@ -20,16 +15,18 @@ type Props = {
 };
 
 export function MusicPicker({ design, choice, review, disabled, onChange }: Props) {
-  const recommended = defaultTrack(design);
+  const { tracks, resolve } = useTemplateMusic(design);
   const playPreview = useRef<() => void>(null);
-  const [pending, setPending] = useState<MusicChoice | "">();
-  const value = pending ?? choice ?? "";
-  const selected = value || recommended;
+  const [pending, setPending] = useState<MusicChoice>();
+  const value = resolve(pending ?? choice);
+  const selected = tracks.find((track) => track.slug === value);
+  const options = availableAudio(tracks);
+  if (!options.length && !selected) return null;
 
-  async function selectMusic(next?: MusicChoice) {
+  async function selectMusic(next: MusicChoice) {
     // Mount the new audio and play within the selection gesture, before the
     // review step awaits its updated invitation link.
-    flushSync(() => setPending(next ?? ""));
+    flushSync(() => setPending(next));
     playPreview.current?.();
     try {
       await onChange(next);
@@ -46,28 +43,30 @@ export function MusicPicker({ design, choice, review, disabled, onChange }: Prop
           name="music"
           disabled={disabled}
           value={value}
-          onChange={(event) => selectMusic(readMusic(event.currentTarget.value))}
+          onChange={(event) => selectMusic(event.currentTarget.value)}
         >
-          <option value="">Design default · {tracks[recommended].split(" · ")[0]}</option>
+          {selected && !selected.isVisible && !selected.isDefault && (
+            <option disabled value={selected.slug}>
+              {selected.title} · Saved choice
+            </option>
+          )}
+          {options.map((track) => (
+            <option key={track.slug} value={track.slug}>
+              {track.title} · {Math.floor(track.durationSeconds / 60)}:
+              {String(track.durationSeconds % 60).padStart(2, "0")}
+              {track.isDefault ? " · Default" : ""}
+            </option>
+          ))}
           <option value="none">No music</option>
-          <optgroup label="Wedding music">
-            {Object.entries(weddingTracks).map(([id, title]) => (
-              <option key={id} value={id}>
-                {title}
-              </option>
-            ))}
-          </optgroup>
-          <optgroup label="Calm lo-fi">
-            {Object.entries(calmTracks).map(([id, title]) => (
-              <option key={id} value={id}>
-                {title}
-              </option>
-            ))}
-          </optgroup>
         </select>
       </label>
-      {selected !== "none" && (
-        <TrackPlayer key={selected} track={selected} previewRef={playPreview} onScroll={review} />
+      {selected && (
+        <TrackPlayer
+          key={selected.slug}
+          track={selected}
+          previewRef={playPreview}
+          onScroll={review}
+        />
       )}
     </div>
   );

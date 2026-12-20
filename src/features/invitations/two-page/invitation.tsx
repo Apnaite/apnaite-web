@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui";
 import { routes } from "@/config/routes";
 
+import { InvitationMusic } from "../components/invitation-music";
 import { useSharedInvitationDetails } from "../components/use-invitation-details";
 import type { CardDesign } from "./content";
 import { validateCardDetails, type CardDetails } from "./details";
@@ -35,7 +36,10 @@ export function CardInvitation({ design, saved }: { design: CardDesign; saved?: 
             Opening invitation…
           </p>
         ) : invitation ? (
-          <CardSheets design={design} details={invitation} />
+          <>
+            <InvitationMusic design={design.id} choice={invitation.music} sample={isSample} />
+            <CardSheets design={design} details={invitation} />
+          </>
         ) : (
           <section
             className="mx-auto mt-12 max-w-md rounded-xl border bg-surface p-6"

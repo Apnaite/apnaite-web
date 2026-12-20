@@ -1,4 +1,7 @@
-export const weddingTracks = {
+import type { AudioTrack } from "@/features/templates/catalogue";
+
+// Backward compatibility for pre-catalogue API responses and old fragment links only.
+const weddingTracks = {
   sangeet: "Sangeet · 0:10",
   mangalam: "Mangalam · 0:09",
   shahi: "Shahi · 0:14",
@@ -8,7 +11,7 @@ export const weddingTracks = {
   chettinad: "Chettinad · 1:27",
 };
 
-export const calmTracks = {
+const calmTracks = {
   chandni: "Chandni · 0:53",
   mogra: "Mogra · 0:49",
   baarish: "Baarish · 0:58",
@@ -16,14 +19,15 @@ export const calmTracks = {
   prabhat: "Prabhat · 1:04",
 };
 
-export const tracks = { ...weddingTracks, ...calmTracks };
-export type Track = keyof typeof tracks;
-export type MusicChoice = Track | "none";
+const tracks = { ...weddingTracks, ...calmTracks };
+type Track = keyof typeof tracks;
+export type MusicChoice = string;
 
 // Missing means the design default, including invitations created before the picker.
 export function readMusic(value: unknown): MusicChoice | undefined {
-  if (value === "none") return value;
-  if (typeof value === "string" && Object.hasOwn(tracks, value)) return value as Track;
+  // Values from drafts and links are opaque keys, never media URLs.
+  if (typeof value === "string" && value.length <= 96 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(value))
+    return value;
   return undefined;
 }
 
@@ -57,6 +61,23 @@ const music: Partial<Record<string, keyof typeof calmTracks>> = {
   "deep-ganga": "prabhat",
 };
 
-export function defaultTrack(design: string): Track {
+function defaultTrack(design: string): Track {
   return music[design] ?? "chandni";
+}
+
+export function legacyAudio(design: string): AudioTrack[] {
+  const recommended = defaultTrack(design);
+  return Object.entries(tracks).map(([slug, label]) => {
+    const [title, time] = label.split(" · ");
+    const [minutes, seconds] = time.split(":").map(Number);
+    return {
+      id: slug,
+      slug,
+      title,
+      url: "/music/" + slug + ".mp3",
+      durationSeconds: minutes * 60 + seconds,
+      isDefault: slug === recommended,
+      isVisible: true,
+    };
+  });
 }
