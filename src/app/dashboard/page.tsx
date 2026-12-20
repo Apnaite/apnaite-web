@@ -5,13 +5,15 @@ import { Container, Section, SiteHeader } from "@/components/layout";
 import { Button, Heading, Text } from "@/components/ui";
 import { routes } from "@/config/routes";
 import { Dashboard } from "@/features/dashboard/dashboard";
+import { getCatalogue } from "@/features/templates/server";
 
 export const metadata: Metadata = {
   title: "Dashboard",
   robots: { index: false, follow: false },
 };
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const templates = await getCatalogue();
   return (
     <>
       <SiteHeader />
@@ -25,14 +27,14 @@ export default function DashboardPage() {
                     Your dashboard
                   </Heading>
                   <Text tone="muted" className="mt-3">
-                    Everything you started, created or looked at, in one place.
+                    Your invitations, drafts and designs you’ve liked, saved or viewed.
                   </Text>
                 </div>
                 <Button href={routes.invitations} shape="pill">
                   <Plus aria-hidden /> New invitation
                 </Button>
               </header>
-              <Dashboard />
+              <Dashboard templates={templates} />
             </div>
           </Container>
         </Section>

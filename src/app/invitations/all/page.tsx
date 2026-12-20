@@ -10,15 +10,17 @@ export const metadata: Metadata = {
 };
 
 export default async function AllInvitationsPage({ searchParams }: PageProps<"/invitations/all">) {
-  const [{ format }, templates] = await Promise.all([searchParams, getCatalogue()]);
+  const [{ format, preview }, templates] = await Promise.all([searchParams, getCatalogue()]);
   if (!templates?.length) return <CatalogueNotice unavailable={!templates} />;
   const initialFormat =
     format === "video" || format === "animated" || format === "paper" ? format : "all";
+  const initialPreview = typeof preview === "string" ? preview : undefined;
   return (
     <main id="main">
       <InvitationCollection
         templates={templates}
-        key={initialFormat}
+        key={initialFormat + (initialPreview ?? "")}
+        initialPreview={initialPreview}
         initialFormat={initialFormat}
       />
     </main>

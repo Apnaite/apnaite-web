@@ -28,8 +28,7 @@
 .foot span,
 .eyebrow,
 .export,
-.play,
-.close {
+.play {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -107,8 +106,7 @@
   );
   z-index: -1;
 }
-.play,
-.close {
+.play {
   border-radius: 100%;
   width: 54px;
   height: 54px;
@@ -165,44 +163,14 @@
 .header a:hover {
   text-decoration: underline;
 }
-.dialog {
-  margin: auto;
-  background: transparent;
-  overflow: visible;
-  max-width: 92vw;
-}
-.dialog::backdrop {
-  background: color-mix(in srgb, var(--primary-hover) 86%, transparent);
-  backdrop-filter: blur(10px);
-}
-.dialog video {
-  height: min(79dvh, 154vw);
-  width: auto;
-  aspect-ratio: 9/16;
-  border-radius: 18px;
-  background: var(--primary-hover);
-}
-.dialog .action,
 .steps .action,
 .export .action {
   background: var(--accent);
   color: var(--accent-foreground);
 }
-.dialog .action {
-  margin-top: 14px;
-}
-.dialog .action:hover,
 .steps .action:hover,
 .export .action:hover {
   background: var(--accent-hover);
-}
-.close {
-  width: 36px;
-  height: 36px;
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 1;
 }
 .studio {
   display: grid;

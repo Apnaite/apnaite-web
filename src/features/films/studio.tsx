@@ -15,9 +15,8 @@ import {
   Play,
   RotateCcw,
   Share2,
-  X,
 } from "lucide-react";
-import { useState, useRef, useEffect, useLayoutEffect } from "react";
+import { useMemo, useState, useRef, useEffect, useLayoutEffect } from "react";
 import { Logo } from "@/components/brand/logo";
 import { routes } from "@/config/routes";
 import { RecordDesignView } from "@/features/dashboard/record-view";
@@ -25,7 +24,6 @@ import { useDraft } from "@/features/dashboard/use-draft";
 import type { CatalogueTemplate } from "@/features/templates/catalogue";
 import {
   art,
-  films,
   fonts,
   timeline,
   duration,
@@ -37,11 +35,13 @@ import {
   type Music,
   type EventInfo,
 } from "./story";
+import { useShortlist } from "@/features/invitations/collection/use-shortlist";
+import { TemplateReel } from "@/features/invitations/collection/template-reel";
+import { videoItems } from "./previews";
 import { draw } from "./draw";
 import s from "./studio.module.css";
 
 const path = "/invitations/videos";
-const watch = (f: Film) => path + "?film=" + f.slug;
 const stamp = (value: number) => "0:" + String(Math.floor(value)).padStart(2, "0");
 
 function Header({ editing = false }) {
@@ -56,75 +56,18 @@ function Header({ editing = false }) {
   );
 }
 
-function Poster({ film: f, templateId }: { film: Film; templateId: string }) {
-  const dialog = useRef<HTMLDialogElement>(null),
-    video = useRef<HTMLVideoElement>(null);
-  const [viewed, setViewed] = useState(false);
-  return (
-    <article className={s.card}>
-      {viewed && <RecordDesignView design={templateId} />}
-      <button
-        className={s.poster}
-        data-clip={!!f.clips && !f.portraitClips}
-        style={{ backgroundImage: "url(" + art(f, 1) + ")" }}
-        aria-label={"Play " + f.name}
-        onClick={() => {
-          dialog.current?.showModal();
-          void video.current?.play().catch(() => {});
-        }}
-      >
-        <span className={s.duration}>{stamp(duration(timeline(f, f.sample)))}</span>
-        <span className={s.play}>
-          <Play size={22} fill="currentColor" />
-        </span>
-        <span className={s.description}>{f.description}</span>
-        <span className={s.title}>{f.name}</span>
-      </button>
-      <Link className={s.action} href={watch(f)}>
-        Use this video <ArrowUpRight size={17} />
-      </Link>
-      <dialog
-        className={s.dialog}
-        ref={dialog}
-        aria-label={f.name}
-        onClose={() => video.current?.pause()}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) dialog.current?.close();
-        }}
-      >
-        <div>
-          <button
-            aria-label="Close sample"
-            className={s.close}
-            onClick={() => dialog.current?.close()}
-          >
-            <X size={19} />
-          </button>
-          <video
-            ref={video}
-            onPlay={() => setViewed(true)}
-            controls
-            playsInline
-            loop
-            preload="none"
-            poster={art(f, 1)}
-            src={"/films/" + f.slug + ".mp4"}
-          />
-          <Link className={s.action} href={watch(f)} onClick={() => dialog.current?.close()}>
-            Use this video <ArrowRight size={17} />
-          </Link>
-        </div>
-      </dialog>
-    </article>
-  );
-}
-
 export function Gallery({ templates }: { templates: CatalogueTemplate[] }) {
-  const available = templates.flatMap((template) => {
-    if (template.format !== "VIDEO") return [];
-    const film = films.find((item) => item.slug === template.slug);
-    return film ? [{ id: template.id, film: { ...film, name: template.title || film.name } }] : [];
-  });
+  const [preview, setPreview] = useState<number>();
+  const available = useMemo(
+    () =>
+      templates.flatMap((template) => {
+        if (template.format !== "VIDEO") return [];
+        const video = videoItems.find((item) => item.design.id === template.slug);
+        return video ? [{ ...video, templateId: template.id, title: template.title }] : [];
+      }),
+    [templates],
+  );
+  const shortlist = useShortlist(available);
   return (
     <div className={s.page}>
       <Header />
@@ -135,11 +78,38 @@ export function Gallery({ templates }: { templates: CatalogueTemplate[] }) {
         <p>Watch a film, add your details and share it as an MP4.</p>
       </div>
       <section aria-label="Wedding films" className={s.gallery}>
-        {available.map(({ id, film }) => (
-          <Poster key={id} film={film} templateId={id} />
+        {available.map(({ templateId, title, design }, index) => (
+          <article key={templateId} className={s.card}>
+            <button
+              type="button"
+              className={s.poster}
+              data-clip={design.squareClip}
+              style={{ backgroundImage: "url(" + design.poster + ")" }}
+              aria-label={"Play " + title}
+              onClick={() => setPreview(index)}
+            >
+              <span className={s.duration}>{design.duration}</span>
+              <span className={s.play}>
+                <Play size={22} fill="currentColor" />
+              </span>
+              <span className={s.description}>{design.description}</span>
+              <span className={s.title}>{title}</span>
+            </button>
+            <Link className={s.action} href={design.editor}>
+              Use this video <ArrowUpRight size={17} />
+            </Link>
+          </article>
         ))}
         {!available.length && <p>No video invitations are available right now.</p>}
       </section>
+      {preview !== undefined && (
+        <TemplateReel
+          shortlist={shortlist}
+          items={available}
+          start={preview}
+          onClose={() => setPreview(undefined)}
+        />
+      )}
     </div>
   );
 }

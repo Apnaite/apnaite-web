@@ -1,0 +1,460 @@
+:global(html):has(.reel[open]),
+:global(body):has(.reel[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.reel {
+  --glass: rgb(6 21 22 / 44%);
+  --top: max(14px, env(safe-area-inset-top));
+  --bottom: max(18px, env(safe-area-inset-bottom));
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: pinch-zoom;
+  user-select: none;
+  color: white;
+  background: var(--collection-shade);
+  font: 600 14px/1.4 var(--font-sans);
+}
+.reel::backdrop {
+  background: var(--collection-shade);
+}
+.ambient {
+  position: absolute;
+  inset: -60px;
+  background-position: center;
+  background-size: cover;
+  filter: blur(14px) brightness(0.56);
+}
+.reel button,
+.reel a {
+  cursor: pointer;
+}
+.reel :focus-visible {
+  outline: 3px solid var(--collection-lime);
+  outline-offset: 2px;
+}
+.viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+}
+.slide {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transition: translate 380ms cubic-bezier(0.22, 0.72, 0.2, 1);
+}
+.viewport[data-dragging] .slide {
+  transition: none;
+}
+.frame {
+  position: relative;
+  width: min(100cqw, 56.25cqh);
+  height: 100%;
+  isolation: isolate;
+  pointer-events: auto;
+}
+/* A gradual scrim keeps the caption legible on light invitations. */
+.frame::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 22% 48% at 100% 70%, rgb(0 0 0 / 18%), transparent),
+    linear-gradient(transparent 72%, rgb(0 0 0 / 55%));
+}
+.frame[data-kind="paper"] {
+  width: min(100cqw, 80cqh);
+}
+.card {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  width: 100%;
+}
+.clip,
+.clip video,
+.toggle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.clip video {
+  object-fit: cover;
+}
+/* Keep names and dates clear of the caption. Extend the bottom edge
+   under the caption without decoding a second copy of the preview. */
+@container (aspect-ratio < 6/5) {
+  .clip {
+    --clip-height: min(188cqw, calc(100% - 72px));
+    overflow: hidden;
+  }
+  .clip video {
+    height: var(--clip-height);
+    object-position: center 90%;
+    -webkit-box-reflect: below -1px;
+  }
+  @supports not (-webkit-box-reflect: below) {
+    .clip video {
+      mask-image: linear-gradient(black 94%, transparent);
+    }
+  }
+  .clip::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--clip-height) - 26px) 0 0;
+    backdrop-filter: blur(16px);
+    mask-image: linear-gradient(transparent, black 28px);
+    pointer-events: none;
+  }
+}
+.reel .toggle:focus-visible {
+  outline: none;
+}
+.reel .toggle:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 70px;
+  height: 70px;
+  border: 3px solid var(--collection-lime);
+  border-radius: 50%;
+}
+.toggle span,
+.reel .close,
+.reel .sound {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: white;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 50%;
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  box-shadow: none;
+}
+.toggle span {
+  width: 62px;
+  height: 62px;
+  margin: auto;
+}
+.close,
+.sound {
+  position: absolute;
+  z-index: 2;
+  top: var(--top);
+}
+.close {
+  right: 14px;
+}
+.sound {
+  left: 14px;
+}
+.reel .close:hover,
+.reel .sound:hover {
+  background: var(--collection-shade);
+}
+.frame[data-kind="video"] {
+  --bottom: calc(max(4px, env(safe-area-inset-bottom)) + 30px);
+}
+.seek {
+  position: absolute;
+  z-index: 2;
+  bottom: max(1px, env(safe-area-inset-bottom));
+  height: 30px;
+  left: 5%;
+  width: 90%;
+  cursor: pointer;
+  appearance: none;
+  background:
+    linear-gradient(var(--collection-lime) 0 0) left center no-repeat,
+    linear-gradient(rgb(255 255 255 / 45%) 0 0) left center no-repeat;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 50%));
+}
+.seek::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--collection-lime);
+}
+.seek::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: none;
+  border-radius: 50%;
+  background: var(--collection-lime);
+}
+.details,
+.rail {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 80%);
+}
+.details {
+  left: 16px;
+  right: 64px;
+  bottom: var(--bottom);
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.identity h2 {
+  font: 800 15px/1.25 var(--font-sans);
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.identity a {
+  position: relative;
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding-inline: 14px;
+  font-weight: 800;
+}
+.identity a::after {
+  content: "";
+  position: absolute;
+  inset: 6px 0;
+  border: 1px solid rgb(255 255 255 / 65%);
+  border-radius: 8px;
+}
+.identity a:hover::after {
+  background: rgb(255 255 255 / 18%);
+}
+.details p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: 4px 0 0;
+  font-weight: 500;
+}
+.avatar {
+  flex: none;
+  width: 34px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 60%);
+  box-shadow: 0 1px 5px rgb(0 0 0 / 20%);
+  background-size: cover;
+  background-position: center 34%;
+}
+.frame[data-kind="paper"] .avatar {
+  background-size: 175%;
+  background-position: right top;
+}
+.avatar[data-initial]::before {
+  content: attr(data-initial);
+  display: grid;
+  height: 100%;
+  place-items: center;
+  border-radius: inherit;
+  font-size: 0.78em;
+  background: rgb(15 40 41 / 38%);
+}
+.rail {
+  right: 4px;
+  bottom: max(10%, var(--bottom));
+  height: clamp(224px, 40%, 360px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.rail > :is(button, a) {
+  position: relative;
+  pointer-events: auto;
+  width: 54px;
+  height: 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font: 700 12px/1.2 var(--font-sans);
+  text-shadow:
+    0 1px 3px rgb(0 0 0 / 90%),
+    0 0 6px rgb(0 0 0 / 65%);
+  transition: transform 160ms;
+}
+@media (hover: hover) {
+  .rail > :is(button, a):hover {
+    transform: scale(1.08);
+  }
+}
+.rail svg {
+  width: 31px;
+  height: 31px;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 65%));
+}
+.like[aria-pressed="true"] svg {
+  color: #ff365c;
+}
+.burst {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: white;
+  animation: like 760ms ease-out both;
+}
+.burst svg {
+  width: 25%;
+  height: auto;
+  filter: drop-shadow(0 5px 16px rgb(0 0 0 / 30%));
+}
+@keyframes like {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-14deg);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1.15) rotate(-9deg);
+  }
+  46%,
+  66% {
+    opacity: 1;
+    transform: scale(1) rotate(-9deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.85) translateY(-14px);
+  }
+}
+.error,
+.feedback {
+  position: absolute;
+  z-index: 3;
+  color: white;
+  background: var(--collection-shade);
+  border-radius: 12px;
+  padding: 10px 14px;
+  white-space: nowrap;
+}
+.error {
+  left: 50%;
+  top: 21%;
+  transform: translate(-50%, -50%);
+  max-width: 95%;
+  white-space: normal;
+  display: flex;
+  gap: 12px;
+}
+.error button {
+  color: var(--collection-lime);
+}
+.feedback {
+  right: 100%;
+  pointer-events: none;
+}
+@container (max-width: 370px) or (max-height: 620px) {
+  .details {
+    left: 12px;
+    right: 56px;
+  }
+  .identity {
+    gap: 7px;
+  }
+  .identity h2 {
+    font-size: 14px;
+  }
+  .identity a {
+    padding-inline: 10px;
+  }
+  .details p {
+    margin-top: 2px;
+    font-size: 13px;
+  }
+  .rail {
+    right: 0;
+  }
+  .rail svg {
+    width: 29px;
+    height: 29px;
+  }
+}
+/* With space beside the artwork, leave the full invitation unobscured. */
+@container (min-width: 540px) and (min-aspect-ratio: 6/5) {
+  .ambient {
+    filter: blur(55px) brightness(0.4);
+    opacity: 0.55;
+  }
+  .frame,
+  .frame[data-kind="paper"] {
+    --side-space: min(524px, 56cqw);
+    --gap: clamp(20px, 3.2cqw, 38px);
+    --top: 12px;
+    width: min(calc(100cqw - var(--side-space)), calc((100cqh - 32px) * 9 / 16));
+    height: auto;
+    aspect-ratio: 9 / 16;
+  }
+  .frame[data-kind="paper"] {
+    width: min(calc(100cqw - var(--side-space)), calc((100cqh - 32px) * 4 / 5));
+    aspect-ratio: 4 / 5;
+  }
+  .frame::after {
+    display: none;
+  }
+  .clip video {
+    border-radius: 8px;
+  }
+  .details {
+    left: auto;
+    right: calc(100% + var(--gap));
+    bottom: 3%;
+    width: min(300px, calc((100cqw - 100%) / 2 - var(--gap) - 16px));
+  }
+  .rail {
+    bottom: 6%;
+    left: calc(100% + clamp(8px, 1.3cqw, 22px));
+    right: auto;
+  }
+}
+@container (max-width: 739px) and (min-aspect-ratio: 6/5) {
+  .identity {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .identity h2 {
+    max-width: calc(100% - 42px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide {
+    transition: none;
+  }
+  .burst {
+    animation-name: fade;
+  }
+}
+@keyframes fade {
+  65% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
