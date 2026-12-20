@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import { routes } from "@/config/routes";
 
 import { Button } from "@/components/ui";
 
@@ -13,7 +14,8 @@ export function CardGallery({ designs }: { designs: CardDesign[] }) {
       {designs.map((design) => (
         <li key={design.id} className="min-w-0">
           <Link
-            href={design.guest}
+            href={routes.templateReel(design.id)}
+            prefetch={false}
             className={styles.sampleStage}
             data-design={design.id}
             aria-label={"Preview " + design.title}
@@ -29,7 +31,9 @@ export function CardGallery({ designs }: { designs: CardDesign[] }) {
             <div>
               <p className="text-xs font-bold text-muted-foreground">{design.occasion}</p>
               <h2 className="mt-0.5 font-serif text-[clamp(1.4rem,2.1vw,1.8rem)] leading-tight tracking-tight">
-                {design.title}
+                <Link href={routes.templateReel(design.id)} prefetch={false}>
+                  {design.title}
+                </Link>
               </h2>
             </div>
             <Button

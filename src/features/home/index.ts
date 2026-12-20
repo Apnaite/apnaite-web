@@ -1,4 +1,5 @@
 export { ArrivalHero } from "./components/arrival/arrival-hero";
+export { HostReviews } from "./components/host-reviews";
 export { FaqSection } from "./components/faq-section";
 export { HowItWorksSection } from "./components/how-it-works/how-it-works-section";
 export { InvitationOccasions } from "./components/invitation-showcase/invitation-occasions";

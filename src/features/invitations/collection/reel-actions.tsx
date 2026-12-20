@@ -2,6 +2,7 @@ import { Bookmark, Heart, PencilLine, Play, Send } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 
+import { likeDescription, LikeCount } from "./like-count";
 import type { Item } from "./content";
 import type { useShortlist } from "./use-shortlist";
 import styles from "./template-reel.module.css";
@@ -116,12 +117,14 @@ export function ReelActions({
   item,
   art,
   liked,
+  total,
   toggle,
   shortlist,
 }: {
   item: Item;
   art: string;
   liked: boolean;
+  total: number;
   toggle: () => void;
   shortlist: ReturnType<typeof useShortlist>;
 }) {
@@ -157,12 +160,12 @@ export function ReelActions({
           type="button"
           className={styles.like}
           aria-label={"Like " + title}
-          title={liked ? "Unlike" : "Like"}
+          title={likeDescription(total, item.starterLikes)}
           aria-pressed={liked}
           onClick={toggle}
         >
           <Heart aria-hidden fill={liked ? "currentColor" : "none"} />
-          Like
+          <LikeCount total={total} />
         </button>
         <Link
           href={item.design.editor}

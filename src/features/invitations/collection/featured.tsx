@@ -34,10 +34,14 @@ export function Featured({
   featured,
   previewing,
   actions,
+  reaction,
+  onPreview,
 }: {
   featured: Item[];
   previewing: boolean;
   actions: (item: Item) => ReactNode;
+  reaction: (item: Item) => ReactNode;
+  onPreview: (item: Item) => void;
 }) {
   const format = featured[0].kind;
   const initial = Math.max(
@@ -199,12 +203,19 @@ export function Featured({
           )}
         </div>
       ))}
+      <button
+        type="button"
+        className={styles.featurePreview}
+        onClick={() => onPreview(item)}
+        aria-label={"Open featured reel for " + item.title}
+      />
       <div className={styles.copy}>
         {[index, previous].map((i) =>
           i < 0 ? null : (
             <div key={featured[i].design.id} className={styles.headline} aria-hidden={i !== index}>
               <p className={styles.eyebrow}>
                 {format === "video" ? "Featured video" : "Featured invitation"}
+                {i === index && reaction(item)}
               </p>
               <h2>{featured[i].title}</h2>
             </div>
@@ -217,9 +228,12 @@ export function Featured({
           <button
             key={design.id}
             type="button"
-            aria-label={"Feature " + title}
-            aria-pressed={i === index}
-            onClick={() => setIndex(i)}
+            aria-label={"Open reel for " + title}
+            aria-current={i === index || undefined}
+            onClick={() => {
+              setIndex(i);
+              onPreview(featured[i]);
+            }}
             className={styles.thumb}
           >
             {kind === "paper" ? (

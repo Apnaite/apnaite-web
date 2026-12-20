@@ -7,7 +7,7 @@ import styles from "./invitation-music.module.css";
 
 import { useIsEditorPreview, useParentMusic } from "./editor-preview";
 import { startOnInvitationScroll } from "./start-music";
-import { hasMusicCredits, type AudioTrack } from "@/features/templates/catalogue";
+import type { AudioTrack } from "@/features/templates/catalogue";
 import type { MusicChoice } from "./music";
 import { useTemplateMusic } from "./music-context";
 
@@ -122,17 +122,6 @@ export function TrackPlayer({
         onError={() => setPlaying(false)}
       />
       {control}
-      {hasMusicCredits(track) && (
-        <a
-          className={styles.credits}
-          href="/music/credits.txt"
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Music credits"
-        >
-          Credits
-        </a>
-      )}
       {/* A modal makes the rest of the document inert. Both controls share this one player. */}
       {musicSlot && createPortal(control, musicSlot)}
       {blocked && !failed && (

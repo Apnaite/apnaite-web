@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Clapperboard,
   Eye,
+  Bookmark,
   Heart,
   Play,
   Search,
@@ -20,6 +21,8 @@ import { TemplateReel } from "./template-reel";
 import { CardCover } from "../two-page/cover";
 import { buildLanes, type Format, type Item } from "./content";
 import { Featured, featuredItems } from "./featured";
+import { LikeCount, likeDescription } from "./like-count";
+import { useTemplateLikes } from "./use-template-likes";
 import { useShortlist } from "./use-shortlist";
 import styles from "./collection.module.css";
 
@@ -30,7 +33,7 @@ const filters = {
   paper: "Two-page",
 } as const;
 
-function HeartButton({
+function BookmarkButton({
   item,
   saved,
   disabled,
@@ -44,13 +47,13 @@ function HeartButton({
   return (
     <button
       type="button"
-      className={styles.heart}
+      className={styles.bookmark}
       disabled={disabled}
       aria-pressed={saved}
       aria-label={"Shortlist " + item.title}
       onClick={() => toggle(item.templateId)}
     >
-      <Heart size={20} aria-hidden fill={saved ? "currentColor" : "none"} />
+      <Bookmark size={20} aria-hidden fill={saved ? "currentColor" : "none"} />
     </button>
   );
 }
@@ -66,12 +69,12 @@ function UseDesign({ item }: { item: Item }) {
 
 function Tile({
   item,
-  heart,
+  controls,
   open,
   previewing,
 }: {
   item: Item;
-  heart: ReactNode;
+  controls: ReactNode;
   open: () => void;
   previewing: boolean;
 }) {
@@ -127,7 +130,7 @@ function Tile({
           <ArrowUpRight size={17} aria-hidden />
         </span>
       </button>
-      {heart}
+      {controls}
     </article>
   );
 }
@@ -205,6 +208,7 @@ export function InvitationCollection({
   const lanes = useMemo(() => buildLanes(templates), [templates]);
   const items = useMemo(() => lanes.flatMap((lane) => lane.items), [lanes]);
   const shortlistState = useShortlist(items);
+  const likes = useTemplateLikes();
   const { saved, saving, toggle, loading, failed, writeError, retry } = shortlistState;
   const formats = (Object.keys(filters) as Format[]).filter(
     (f) => f === "all" || items.some((item) => item.kind === f),
@@ -216,7 +220,9 @@ export function InvitationCollection({
   const [preview, setPreview] = useState<{ items: Item[]; start: number } | undefined>(() => {
     if (!initialPreview) return;
     const results = items.filter((item) => format === "all" || item.kind === format);
-    const start = results.findIndex((item) => item.templateId === initialPreview);
+    const start = results.findIndex(
+      (item) => item.templateId === initialPreview || item.design.id === initialPreview,
+    );
     if (start !== -1) return { items: results, start };
   });
   function closePreview() {
@@ -227,18 +233,46 @@ export function InvitationCollection({
       window.history.replaceState(null, "", url);
     }
   }
-  const notice = (failed || writeError) && (
+  const notice = likes.error ? (
     <div role="alert" className={styles.notice}>
-      {failed
-        ? "Couldn’t load your shortlist."
-        : "Couldn’t save that change. Tap the heart to try again."}
-      <button type="button" disabled={saving.length > 0} onClick={retry}>
-        Reload shortlist
+      {likes.error}
+      <button type="button" onClick={likes.retry}>
+        Retry
       </button>
     </div>
+  ) : (
+    (failed || writeError) && (
+      <div role="alert" className={styles.notice}>
+        {failed
+          ? "Couldn’t load your shortlist."
+          : "Couldn’t save that change. Tap the bookmark to try again."}
+        <button type="button" disabled={saving.length > 0} onClick={retry}>
+          Reload shortlist
+        </button>
+      </div>
+    )
   );
-  const heart = (item: Item) => (
-    <HeartButton
+  function reaction(item: Item) {
+    const liked = likes.liked.includes(item.templateId);
+    const total = likes.count(item.templateId, item.likeCount);
+    const description = likeDescription(total, item.starterLikes);
+    return (
+      <button
+        key={item.templateId}
+        className={styles.reaction}
+        type="button"
+        aria-pressed={liked}
+        aria-label={"Like " + item.title}
+        title={description}
+        onClick={() => likes.toggle(item.templateId)}
+      >
+        <Heart aria-hidden size={16} fill={liked ? "currentColor" : "none"} />
+        <LikeCount total={total} />
+      </button>
+    );
+  }
+  const bookmark = (item: Item) => (
+    <BookmarkButton
       item={item}
       saved={saved.includes(item.templateId)}
       disabled={loading || failed || saving.includes(item.templateId)}
@@ -260,7 +294,7 @@ export function InvitationCollection({
       }),
     }))
     .filter((lane) => lane.items.length);
-  // Freeze the result order while browsing, even if a heart is removed in the shortlist.
+  // Freeze the result order while browsing, even if a bookmark is removed in the shortlist.
   function openPreview(item: Item) {
     const results = shown.flatMap((lane) => lane.items);
     const start = results.indexOf(item);
@@ -274,7 +308,7 @@ export function InvitationCollection({
       if (loading) return "Loading your shortlist…";
       if (failed) return "Your shortlist is unavailable.";
       if (!items.some((item) => saved.includes(item.templateId)))
-        return "Tap a heart to save a design.";
+        return "Tap a bookmark to save a design.";
     }
     return "No matching invitations.";
   }
@@ -302,7 +336,7 @@ export function InvitationCollection({
           aria-pressed={shortlist}
           onClick={() => reset(!shortlist)}
         >
-          <Heart size={20} aria-hidden fill={shortlist ? "currentColor" : "none"} />
+          <Bookmark size={20} aria-hidden fill={shortlist ? "currentColor" : "none"} />
           {shortlist ? "Show all" : "Shortlist"}
         </button>
       </header>
@@ -312,6 +346,8 @@ export function InvitationCollection({
           key={featured.map((item) => item.templateId).join(",")}
           featured={featured}
           previewing={!!preview}
+          onPreview={openPreview}
+          reaction={reaction}
           actions={(item) => {
             return (
               <div className={styles.actions}>
@@ -324,7 +360,7 @@ export function InvitationCollection({
                   Preview
                 </button>
                 <UseDesign item={item} />
-                {heart(item)}
+                {bookmark(item)}
               </div>
             );
           }}
@@ -360,13 +396,21 @@ export function InvitationCollection({
             />
           </label>
         </div>
+        {items.some((item) => item.starterLikes) && (
+          <p className={styles.likeNote}>Heart counts include starter likes.</p>
+        )}
         {shown.map((lane) => (
           <Shelf key={lane.id} title={lane.title}>
             {lane.items.map((item) => (
               <Tile
                 key={item.templateId}
                 item={item}
-                heart={heart(item)}
+                controls={
+                  <>
+                    {reaction(item)}
+                    {bookmark(item)}
+                  </>
+                }
                 previewing={!!preview}
                 open={() => openPreview(item)}
               />
@@ -382,7 +426,14 @@ export function InvitationCollection({
           </div>
         )}
       </div>
-      {preview && <TemplateReel {...preview} shortlist={shortlistState} onClose={closePreview} />}
+      {preview && (
+        <TemplateReel
+          likes={likes}
+          {...preview}
+          shortlist={shortlistState}
+          onClose={closePreview}
+        />
+      )}
       {!preview && notice}
     </div>
   );

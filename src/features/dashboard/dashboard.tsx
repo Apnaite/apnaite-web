@@ -246,12 +246,13 @@ function Group({
   );
 }
 
-/** A UUID identifies a saved draft. Only the template slug belongs in editor and sample URLs. */
-function dashboardDesign({ templateSlug: slug, templateTitle: title }: TemplateRef) {
+/** Editor URLs use slugs. Previews open the template reel by catalogue UUID. */
+function dashboardDesign({ templateId, templateSlug: slug, templateTitle: title }: TemplateRef) {
+  const sample = routes.templateReel(templateId);
   const film = films.find((item) => item.slug === slug);
   if (film) {
     const editor = "/invitations/videos?film=" + encodeURIComponent(film.slug);
-    return { title, image: art(film, 1), editor, sample: editor };
+    return { title, image: art(film, 1), editor, sample };
   }
   const entry = findDesign(slug);
   return (
@@ -259,7 +260,7 @@ function dashboardDesign({ templateSlug: slug, templateTitle: title }: TemplateR
       title,
       image: previewImage(entry),
       editor: routes.customizeInvitation(slug),
-      sample: entry.design.guest,
+      sample,
     }
   );
 }
@@ -378,7 +379,13 @@ function DesignCard({
         {action}
       </div>
       <div className="min-w-0">
-        <p className="truncate text-sm font-bold text-foreground">{title}</p>
+        <Link
+          href={sample}
+          prefetch={false}
+          className="block truncate text-sm font-bold text-foreground"
+        >
+          {title}
+        </Link>
         <Text size="sm" tone="muted">
           {note}
         </Text>
@@ -632,7 +639,7 @@ export function Dashboard({ templates }: { templates: CatalogueTemplate[] | null
                 key={templateId}
                 title={title}
                 editor={design.editor}
-                sample={routes.allInvitations + "?preview=" + encodeURIComponent(templateId)}
+                sample={routes.templateReel(templateId)}
                 note={designLabels[kind]}
                 cover={
                   kind === "paper" ? (

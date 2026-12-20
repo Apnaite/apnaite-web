@@ -10,6 +10,8 @@ type LocalItem =
 
 /** UUID for account data, slug for the local renderer and its assets. */
 export type Item = LocalItem & {
+  likeCount?: number;
+  starterLikes?: number;
   audioTracks?: CatalogueTemplate["audioTracks"];
   templateId: string;
   title: string;
@@ -93,6 +95,8 @@ export function buildLanes(templates: CatalogueTemplate[]): Lane[] {
       {
         ...item,
         audioTracks: template.audioTracks,
+        likeCount: template.likeCount,
+        starterLikes: template.starterLikes,
         templateId: template.id,
         title: template.title,
       },

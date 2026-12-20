@@ -4,6 +4,7 @@ import {
   ArrivalHero,
   FaqSection,
   HowItWorksSection,
+  HostReviews,
   InvitationOccasions,
   InvitationShowcase,
   PlanSection,
@@ -32,6 +33,7 @@ export default async function HomePage() {
       />
       {templates && <InvitationShowcase templates={templates} />}
       <InvitationOccasions />
+      <HostReviews />
       <HowItWorksSection />
       <SampleRsvpSection />
       <FaqSection />

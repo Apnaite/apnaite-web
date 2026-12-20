@@ -25,6 +25,9 @@ export const getCatalogue = cache(async (): Promise<CatalogueTemplate[] | null> 
           !uuid.test(row.id) ||
           typeof row.slug !== "string" ||
           typeof row.title !== "string" ||
+          [row.likeCount, row.starterLikes].some(
+            (n) => n !== undefined && (!Number.isSafeInteger(n) || n < 0),
+          ) ||
           (row.audioTracks !== undefined &&
             (!Array.isArray(row.audioTracks) ||
               row.audioTracks.some(
@@ -43,7 +46,9 @@ export const getCatalogue = cache(async (): Promise<CatalogueTemplate[] | null> 
     ) {
       throw new Error("Invalid template catalogue");
     }
-    return rows.map(({ id, slug, title, format, audioTracks }) => ({
+    return rows.map(({ id, slug, title, format, audioTracks, likeCount, starterLikes }) => ({
+      likeCount,
+      starterLikes,
       id,
       slug,
       title,

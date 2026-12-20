@@ -8,6 +8,7 @@ type Likes = {
   owner?: string;
   saved?: string[];
   edits: Record<string, boolean>;
+  totals?: Record<string, { count: number; enabled: boolean }>;
   failedRead?: boolean;
   failedWrite?: Change;
 };
@@ -86,6 +87,14 @@ export function useTemplateLikes() {
           credentials: "include",
         });
         if (!response.ok) throw new Error("Like could not be saved.");
+        if (pending.current.get(id) !== change) return;
+        const header = response.headers.get("X-Template-Likes");
+        if (header !== null && /^\d+$/.test(header)) {
+          setList((state) => ({
+            ...state,
+            totals: { ...state.totals, [id]: { count: Number(header), enabled: target } },
+          }));
+        }
         if (target === change.enabled) break;
         previous = target;
       }
@@ -117,6 +126,12 @@ export function useTemplateLikes() {
       : undefined;
   return {
     liked: [...liked],
+    // A rapid second tap can be newer than the last server acknowledgment.
+    count(id: string, initial = 0) {
+      const snapshot = list.totals?.[id];
+      const previous = snapshot?.enabled ?? list.saved?.includes(id) ?? false;
+      return Math.max(0, (snapshot?.count ?? initial) + Number(liked.has(id)) - Number(previous));
+    },
     toggle: (id: string) => void save(id, !liked.has(id)),
     like: (id: string) => {
       if (!liked.has(id)) void save(id, true);

@@ -37,6 +37,8 @@ export type CatalogueTemplate = {
   slug: string;
   title: string;
   audioTracks?: AudioTrack[];
+  likeCount?: number;
+  starterLikes?: number;
   format: "ANIMATED" | "TWO_PAGE" | "VIDEO";
 };
 
