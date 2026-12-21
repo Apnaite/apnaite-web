@@ -77,6 +77,7 @@ const settings: { id: string; title: string; designs: string[] }[] = [
     id: "far",
     title: "By the water, up the hills",
     designs: [
+      "kashti",
       "qatra",
       "shikara-lake",
       "blue-hour",

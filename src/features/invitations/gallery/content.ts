@@ -1,6 +1,7 @@
 import { jaipurDesigns } from "../jaipur/content";
 import { scenes } from "../scenes/content";
 import { bloomDesign } from "../bloom/content";
+import { kashtiDesign } from "../kashti/content";
 import { qatraDesign } from "../qatra/content";
 import { rambaghDesign } from "../rambagh/content";
 import { rosewaterDesign } from "../rosewater/content";
@@ -15,12 +16,19 @@ const designs = [
   ...scenes.filter(({ entry }) => entry),
   ...scenes.filter(({ art }) => art),
   shubhVivahDesign,
+  kashtiDesign,
   qatraDesign,
   ...jaipurDesigns,
   ...scenes.filter(({ art, entry }) => !art && !entry),
 ] as const;
 
 const presentation = {
+  kashti: {
+    style: "Lake Pichola",
+    description:
+      "Sail into Udaipur for a lakeside wedding, from a sunset serenade to the sacred fire.",
+    previewHoldMs: 24000,
+  },
   qatra: {
     style: "Lakeside engagement",
     description: "A lotus rises from the water and opens to reveal two rings.",
