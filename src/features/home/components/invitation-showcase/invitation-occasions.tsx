@@ -2,7 +2,7 @@
 
 import { Check } from "lucide-react";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Section } from "@/components/layout";
 import { invitationOccasions } from "../../content";
@@ -11,15 +11,41 @@ import styles from "./invitation-occasions.module.css";
 const { options } = invitationOccasions;
 const initialOrder = options.map((_, index) => index);
 
+function toFront(order: number[], index: number) {
+  return order[0] === index ? order : [index, ...order.filter((i) => i !== index)];
+}
+
 export function InvitationOccasions() {
   const [order, setOrder] = useState(initialOrder);
   const start = useRef<{ x: number; y: number } | null>(null);
+  const content = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  // Keyboard focus in the section: the visitor is choosing, so don't move it under them.
+  const [held, setHeld] = useState(false);
   const selected = order[0];
 
-  function select(index: number) {
-    setOrder((previous) =>
-      previous[0] === index ? previous : [index, ...previous.filter((i) => i !== index)],
+  useEffect(() => {
+    const element = content.current;
+    if (!element) return;
+    let onScreen = false;
+    const sync = () => setVisible(onScreen && !document.hidden);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        onScreen = entry.isIntersecting;
+        sync();
+      },
+      { threshold: 0.4 },
     );
+    observer.observe(element);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, []);
+
+  function select(index: number) {
+    setOrder((previous) => toFront(previous, index));
   }
 
   function step(direction: number) {
@@ -34,7 +60,13 @@ export function InvitationOccasions() {
       aria-labelledby="invitation-occasions-title"
       className={styles.album}
     >
-      <div className={styles.content}>
+      <div
+        className={styles.content}
+        ref={content}
+        // Not a tap: its focus would stay on the button and stop the shuffle for good.
+        onFocus={(event) => event.target.matches(":focus-visible") && setHeld(true)}
+        onBlur={() => setHeld(false)}
+      >
         <h2 id="invitation-occasions-title">
           {invitationOccasions.heading.lead} <em>{invitationOccasions.heading.highlight}</em>
         </h2>
@@ -107,7 +139,26 @@ export function InvitationOccasions() {
               }}
             >
               {label}
-              <span>{index === selected && <Check aria-hidden="true" />}</span>
+              <span>
+                {index === selected && (
+                  <>
+                    <Check aria-hidden="true" />
+                    {/* The ring is the shuffle's clock. Pausing it keeps the time left, and it
+                        only exists on the selected row, so every change starts it again. */}
+                    <svg className={styles.timer} viewBox="0 0 36 36" aria-hidden="true">
+                      <circle cx="18" cy="18" r="16" />
+                      <circle
+                        cx="18"
+                        cy="18"
+                        r="16"
+                        pathLength="1"
+                        style={{ animationPlayState: visible && !held ? "running" : "paused" }}
+                        onAnimationEnd={() => select(step(1))}
+                      />
+                    </svg>
+                  </>
+                )}
+              </span>
             </button>
           ))}
         </div>

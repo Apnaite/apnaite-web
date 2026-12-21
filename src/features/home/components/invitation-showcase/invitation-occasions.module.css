@@ -122,6 +122,7 @@
   border-top: 1px solid #fbf6e932;
 }
 .choices span {
+  position: relative;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -129,6 +130,33 @@
   width: 22px;
   height: 22px;
   flex: none;
+}
+/* Fills over the time the selected card stays on top; its end brings the next one forward. */
+.choices .timer {
+  position: absolute;
+  inset: -6px;
+  width: calc(100% + 12px);
+  height: calc(100% + 12px);
+  rotate: -90deg;
+  pointer-events: none;
+}
+.timer circle {
+  fill: none;
+  stroke: var(--detail);
+  stroke-width: 2.5;
+  opacity: 0.25;
+}
+.timer circle:last-child {
+  opacity: 1;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: countdown 3s linear forwards;
+}
+@keyframes countdown {
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 .choices svg {
   width: 85%;
@@ -279,6 +307,10 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  /* No ring means no clock, so the cards only change when the visitor picks one. */
+  .choices .timer {
+    display: none;
+  }
   .book[data-shuffled] .print[data-depth],
   .print,
   .print:not([data-depth="0"]) .caption,
