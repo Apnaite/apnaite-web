@@ -37,27 +37,7 @@
   overflow: clip;
 }
 
-.heading span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  color: var(--gold);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.19em;
-  text-transform: uppercase;
-}
-.heading span::before,
-.heading span::after {
-  content: "";
-  height: 1px;
-  width: 24px;
-  background: currentColor;
-  opacity: 0.6;
-}
 .heading h2 {
-  margin-top: 8px;
   font: 500 clamp(2.65rem, 5vw, 4.4rem)/1 var(--type);
   letter-spacing: -0.04em;
 }
@@ -308,6 +288,12 @@
   height: 1px;
   width: 30px;
   background: #f4daa880;
+}
+.note {
+  margin-top: -10px;
+  color: #f4daa8;
+  font-size: 12px;
+  opacity: 0.7;
 }
 
 @media (min-width: 621px) and (prefers-reduced-motion: no-preference) {

@@ -168,7 +168,7 @@ export type InvitationOccasionId = (typeof invitationOccasions.options)[number][
 
 // Replace this sample set with approved customer reviews before presenting it as feedback.
 export const hostStories = {
-  label: "Sample reviews",
+  note: "Sample stories, for illustration.",
   title: "The guest",
   highlight: "book",
   items: [

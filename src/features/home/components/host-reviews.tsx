@@ -80,7 +80,6 @@ export function HostReviews() {
       }}
     >
       <header className={styles.heading}>
-        <span>{hostStories.label}</span>
         <h2 id="reviews-title">
           {hostStories.title} <em>{hostStories.highlight}</em>
         </h2>
@@ -191,6 +190,7 @@ export function HostReviews() {
           <ArrowRight aria-hidden />
         </button>
       </div>
+      <p className={styles.note}>{hostStories.note}</p>
     </Section>
   );
 }
