@@ -9,3 +9,9 @@
  * the Sign in links and the /login page.
  */
 export const signInEnabled = process.env.NEXT_PUBLIC_SIGN_IN === "on";
+
+/**
+ * "Use my audio" in the video studio: the host's own song instead of a catalogue soundtrack.
+ * Off for now. Set NEXT_PUBLIC_OWN_AUDIO=on to show the upload and accept it on export.
+ */
+export const ownAudioEnabled = process.env.NEXT_PUBLIC_OWN_AUDIO === "on";

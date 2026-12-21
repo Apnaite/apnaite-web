@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useMemo, useState, useRef, useEffect, useLayoutEffect } from "react";
 import { Logo } from "@/components/brand/logo";
+import { ownAudioEnabled } from "@/config/features";
 import { routes } from "@/config/routes";
 import { RecordDesignView } from "@/features/dashboard/record-view";
 import { useDraft } from "@/features/dashboard/use-draft";
@@ -924,25 +925,27 @@ export function Studio({
                 <p>
                   Check the names, dates and places before exporting. Select any scene to edit it.
                 </p>
-                <label className={s.upload}>
-                  Use my audio for this session
-                  <input
-                    type="file"
-                    accept="audio/mpeg,audio/mp4,audio/wav"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (!file) return;
-                      if (file.size > 20 * 1024 * 1024) {
+                {ownAudioEnabled && (
+                  <label className={s.upload}>
+                    Use my audio for this session
+                    <input
+                      type="file"
+                      accept="audio/mpeg,audio/mp4,audio/wav"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        if (file.size > 20 * 1024 * 1024) {
+                          e.target.value = "";
+                          window.alert("Choose an audio file under 20 MB.");
+                          return;
+                        }
+                        setSong({ url: URL.createObjectURL(file), file });
+                        setAudition(true);
                         e.target.value = "";
-                        window.alert("Choose an audio file under 20 MB.");
-                        return;
-                      }
-                      setSong({ url: URL.createObjectURL(file), file });
-                      setAudition(true);
-                      e.target.value = "";
-                    }}
-                  />
-                </label>
+                      }}
+                    />
+                  </label>
+                )}
                 <Export
                   key={(song?.url ?? "") + revision}
                   film={film}
