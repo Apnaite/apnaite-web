@@ -1,246 +1,150 @@
-@font-face {
-  font-family: "Guest Book";
-  src: url("/fonts/rambagh-palace/cormorant-garamond.woff2") format("woff2");
-  font-weight: 300 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Guest Book";
-  src: url("/fonts/rambagh-palace/cormorant-garamond-italic.woff2") format("woff2");
-  font-weight: 300 700;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Guest Signature";
-  src: url("/fonts/sheesh-mahal/corinthia.woff2") format("woff2");
-  font-display: swap;
-}
-
 .band {
-  --type: "Guest Book", var(--font-serif);
-  --gold: #e7c988;
-  --paper: #fbf4df;
-  --flowers: url("/images/invitation-templates/rambagh-palace/scroll-art.webp");
-  --ink: #39291e;
-  --wine: #8b352a;
   display: grid;
   justify-items: center;
   text-align: center;
-  gap: clamp(24px, 2.6vw, 36px);
-  padding: clamp(48px, 5vw, 76px) 0 clamp(32px, 4vw, 60px);
-  background:
-    repeating-linear-gradient(45deg, #04363418 0 1px, transparent 1px 4px),
-    repeating-linear-gradient(-45deg, #53736210 0 1px, transparent 1px 4px),
-    radial-gradient(ellipse at center, #2b5d52 2%, #123f3a 63%, #092f30 100%);
-  color: #fff3d9;
+  color: var(--inverse);
+  padding: clamp(46px, 5.6vw, 78px) 0 clamp(30px, 4vw, 58px);
+  gap: clamp(24px, 2.6vw, 38px);
   overflow: clip;
-}
-
-.heading span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  color: var(--gold);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.19em;
-  text-transform: uppercase;
-}
-.heading span::before,
-.heading span::after {
-  content: "";
-  height: 1px;
-  width: 24px;
-  background: currentColor;
-  opacity: 0.6;
-}
-.heading h2 {
-  margin-top: 8px;
-  font: 500 clamp(2.65rem, 5vw, 4.4rem)/1 var(--type);
-  letter-spacing: -0.04em;
-}
-.heading em {
-  color: var(--gold);
 }
 
 .book {
   position: relative;
   isolation: isolate;
-  width: min(85vw, 52rem);
+  width: min(86vw, 55rem);
   container-type: inline-size;
-  border-radius: 9px;
-  padding: 6px 9px 10px;
-  background: linear-gradient(
-    90deg,
-    #90602f,
-    #b48d49 0.5%,
-    #704324 1.4%,
-    #774827 48%,
-    #472818 50%,
-    #825532 52%,
-    #704324 99%,
-    #61381e
-  );
+  background: var(--primary);
+  padding: 7px 9px 11px;
+  border-radius: 10px;
   box-shadow:
-    0 2px 3px #102019bb,
-    0 11px 14px -6px #011713a6,
-    0 23px 29px -12px #01171380;
+    0 3px 4px color-mix(in srgb, var(--inverse) 14%, transparent),
+    0 20px 32px -18px color-mix(in srgb, var(--inverse) 35%, transparent);
 }
+
 .pages {
   display: grid;
   isolation: isolate;
-  color: var(--ink);
-  --edges: 0 1px #a9966e, 0 2px #e7d6b6, 0 3px #a9966e, 0 4px #dfccac, 0 5px #776445;
+  --fold-shadow: color-mix(in srgb, var(--inverse) 18%, transparent);
+  --edges:
+    0 1px var(--border-strong), 0 3px var(--background), 0 4px var(--border-strong),
+    0 5px var(--border);
 }
-/* All spreads set the print size, including the longest review. */
+
+/* The longest review sets the height so the controls stay in place during a turn. */
 .spread {
   position: relative;
   grid-area: 1 / 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  min-height: 49cqw;
+  min-height: 47cqw;
   visibility: hidden;
 }
 .spread[data-page="current"] {
   visibility: visible;
 }
+
 .left,
 .right {
   position: relative;
-  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  min-width: 0;
   box-shadow: var(--edges);
 }
+
 .left {
   --turn: 90deg;
   border-radius: 4px 10px 0 5px;
-  background: var(--paper) var(--flowers) center / 100% 100% no-repeat;
+  background: linear-gradient(to left, var(--fold-shadow), transparent 9%), var(--surface-subtle);
   transform-origin: right center;
 }
-.right {
-  border-radius: 10px 4px 5px 0;
-  padding: 4.1cqw 4.7cqw 3.6cqw;
-  gap: 2.2cqw;
-  background: linear-gradient(135deg, #fffaeb, var(--paper));
-  transform-origin: left center;
-}
-.left::after,
-.right::after {
+
+.left::before {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: inherit;
+  background: url("/images/invitation-templates/rambagh-palace/scroll-art.webp") center / 100% 100%;
+  filter: grayscale(1);
+  mix-blend-mode: multiply;
+  opacity: 0.26;
 }
-.left::after {
-  background: linear-gradient(
-    90deg,
-    #ab8a5730,
-    transparent 5%,
-    transparent 81%,
-    #9874421a 91%,
-    #56321657 99%,
-    #47321e94
-  );
+
+.right {
+  border-radius: 10px 4px 5px 0;
+  padding: 4cqw 5.2cqw;
+  background: linear-gradient(to right, var(--fold-shadow), transparent 9%), var(--surface);
+  transform-origin: left center;
 }
-.right::after {
-  background: linear-gradient(
-    90deg,
-    #50320f60,
-    #76522f27 4%,
-    transparent 19%,
-    transparent 90%,
-    #79563116
-  );
-}
-.right::before {
-  content: "";
-  position: absolute;
-  inset: 1.95cqw;
-  border: 1px solid #c1a36769;
-}
+
 .print {
-  width: 60%;
-  padding: 1.1cqw 1.1cqw 0;
-  background: #fffdf7;
-  box-shadow: 0 0.65cqw 1.65cqw #3820063b;
-  transform: rotate(-5deg);
-}
-.print::before {
-  content: "";
-  position: absolute;
-  left: 27%;
-  right: 27%;
-  top: -3%;
-  height: 10%;
-  background: #debb74a8;
-  z-index: 1;
-  transform: rotate(4deg);
+  position: relative;
+  width: 64%;
+  padding: 1.35cqw 1.35cqw 0;
+  transform: rotate(-4deg);
+  background: var(--surface);
+  border-radius: 3px;
+  box-shadow:
+    0 5px 15px var(--fold-shadow),
+    0 0 0 1px var(--border);
 }
 .photo {
   position: relative;
-  aspect-ratio: 0.94;
+  aspect-ratio: 1.03;
 }
 .print span {
   display: block;
   padding: 1.55cqw 0;
-  color: #58452b;
-  font-size: clamp(11px, 1.95cqw, 15px);
-  font-weight: 650;
+  font: italic 500 clamp(1rem, 2.6cqw, 1.5rem)/1.1 var(--font-serif);
+  letter-spacing: -0.035em;
 }
-.stars {
-  color: #aa6f27;
-  display: flex;
-  gap: 0.55cqw;
-}
-.stars svg {
-  width: clamp(14px, 2.2cqw, 18px);
-  height: auto;
-}
-.right blockquote {
-  font: 600 clamp(1.2rem, 3.7cqw, 1.95rem)/1.16 var(--type);
-  text-wrap: balance;
-  letter-spacing: -0.02em;
-}
-.right em,
-.signature {
-  color: var(--wine);
-}
-.signature {
-  font:
-    400 clamp(2.4rem, 7.5cqw, 4rem)/1 "Guest Signature",
-    cursive;
-  transform: rotate(-4deg);
-}
-
 .timer {
   position: absolute;
-  inset: -5px;
-  width: calc(100% + 10px);
-  height: calc(100% + 10px);
+  inset: 0;
+  width: 100%;
+  height: 100%;
   overflow: visible;
-  border-radius: 12px;
-  box-shadow: 0 0 0 1px #f3d58a44;
   pointer-events: none;
 }
 .timer rect {
   fill: none;
-  stroke: #ffe29b;
-  stroke-width: 2.5;
+  stroke: var(--primary);
+  stroke-width: 3;
   stroke-linecap: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  filter: drop-shadow(0 0 3px #ffcc604d);
   animation: trace 6s linear forwards;
 }
 @keyframes trace {
   to {
     stroke-dashoffset: 0;
   }
+}
+
+.stars {
+  color: var(--accent-text);
+  display: flex;
+  gap: 4px;
+}
+.stars svg {
+  width: clamp(14px, 2.1cqw, 18px);
+  height: auto;
+}
+.right blockquote {
+  margin: clamp(16px, 2.65cqw, 25px) 0;
+  font: 500 clamp(1.18rem, 3.12cqw, 1.75rem)/1.24 var(--font-serif);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.author {
+  font-weight: 750;
+  font-size: clamp(0.94rem, 1.95cqw, 1.1rem);
+}
+.right small {
+  color: var(--muted-foreground);
+  font-size: clamp(0.8125rem, 1.62cqw, 0.9375rem);
+  margin-top: 2px;
 }
 
 .toggle {
@@ -252,62 +156,60 @@
   touch-action: pan-y pinch-zoom;
 }
 .toggle:focus-visible {
-  outline-offset: 9px;
+  outline-offset: 6px;
 }
 .ribbon {
   display: flex;
   position: absolute;
-  right: 54%;
-  top: 5px;
-  width: clamp(25px, 4.3cqw, 36px);
-  aspect-ratio: 1 / 2.5;
+  right: 53%;
+  top: 6px;
+  width: clamp(24px, 4cqw, 34px);
+  aspect-ratio: 1 / 2.2;
   justify-content: center;
   align-items: center;
-  padding-bottom: 1.35em;
+  padding-bottom: 1em;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 79%, 0 100%);
-  background: linear-gradient(
-    90deg,
-    #80302d,
-    #a3403e 9%,
-    #e4b160 11%,
-    #a3433b 16%,
-    #963934 84%,
-    #deae60 89%,
-    #772e2c 93%
-  );
-  color: #ffefc1;
+  color: var(--accent-foreground);
+  background: var(--accent);
 }
 .ribbon svg {
   width: 51%;
   height: auto;
 }
+
 .controls,
 .numbers {
   display: flex;
   align-items: center;
-  gap: 16px;
-  color: #f4daa8;
+  gap: 17px;
 }
 .controls button {
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
+  border: 1px solid var(--border-strong);
   cursor: pointer;
 }
 .controls button:hover,
 .controls button:focus-visible {
-  background: #fff4d414;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.controls svg {
+  width: 19px;
 }
 .numbers {
-  font: italic 500 1.3rem/1 var(--type);
+  font-weight: 700;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
+  gap: 10px;
 }
 .numbers span {
   height: 1px;
-  width: 30px;
-  background: #f4daa880;
+  width: 28px;
+  background: var(--border-strong);
 }
 
 @media (min-width: 621px) and (prefers-reduced-motion: no-preference) {
@@ -351,71 +253,53 @@
 
 @media (max-width: 620px) {
   .book {
-    width: min(86vw, 23rem);
-    padding: 7px 8px 11px 11px;
+    width: min(86vw, 24rem);
+    padding: 6px 7px 10px;
   }
   .spread {
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr;
     min-height: 390px;
-    border-radius: 3px;
-    background:
-      linear-gradient(#fbf4df00, #fbf4df19 20%, #fbf4dfc0 50%, #fbf4dfe8 80%, #fbf4df7a),
-      var(--flowers) center / 100% 100%,
-      var(--paper);
+    background: linear-gradient(to right, var(--fold-shadow), transparent 5%), var(--surface);
     box-shadow: var(--edges);
     transform-origin: left center;
-  }
-  .spread::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, #6e3a1c54, transparent 6%);
-    pointer-events: none;
+    border-radius: 3px;
   }
   .left,
   .right {
-    box-shadow: none;
     background: none;
-  }
-  .left::after,
-  .right::before,
-  .right::after {
-    display: none;
+    box-shadow: none;
   }
   .left {
-    padding: 22px 0 5px;
+    padding: 24px 0 8px;
   }
-  .ribbon {
-    right: 8%;
-    top: 6px;
-    width: 25px;
+  .left::before {
+    mask-image: linear-gradient(black, transparent 92%);
   }
   .print {
-    width: 52%;
-    max-width: 162px;
-    padding: 5px 5px 0;
+    width: 56%;
+    max-width: 180px;
+    padding: 7px 7px 0;
     transform: rotate(-3deg);
   }
   .photo {
-    aspect-ratio: 1.55;
+    aspect-ratio: 1.35;
   }
   .print span {
-    font-size: 11px;
-    padding: 5px 0;
+    font-size: 1rem;
+    padding: 8px 0;
+  }
+  .ribbon {
+    right: 9%;
+    top: 5px;
+    width: 24px;
   }
   .right {
-    padding: 16px 7cqw 24px;
-    gap: 14px;
-  }
-  .stars {
-    gap: 3px;
+    padding: 18px 7.5cqw 25px;
   }
   .right blockquote {
-    font-size: clamp(1.25rem, 7cqw, 1.5rem);
-  }
-  .signature {
-    font-size: clamp(2.4rem, 13.5cqw, 3rem);
+    font-size: clamp(1.18rem, 6.55cqw, 1.45rem);
+    margin: 14px 0 16px;
   }
 }
 @media (max-width: 620px) and (prefers-reduced-motion: no-preference) {

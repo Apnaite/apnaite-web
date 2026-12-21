@@ -633,13 +633,7 @@
     font-size: 10px;
   }
   .strip {
-    width: 100%;
-    gap: 6px;
-  }
-  .thumb {
-    flex: 1;
-    min-width: 0;
-    aspect-ratio: 1.24;
+    display: none;
   }
   .actions {
     gap: 7px;
@@ -770,12 +764,6 @@
   .formats button {
     font-size: 11px;
   }
-  .strip {
-    gap: 5px;
-  }
-  .thumb {
-    aspect-ratio: 1;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .collection * {
@@ -865,9 +853,6 @@
   .feature[data-paper] {
     height: clamp(490px, 60svh, 650px);
     gap: 19px;
-  }
-  .feature[data-paper] .thumb {
-    max-width: 54px;
   }
   .feature[data-paper] .copy h2 {
     font-size: clamp(29px, 8vw, 44px);

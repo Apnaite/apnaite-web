@@ -55,7 +55,7 @@ export function InvitationShowcase({ templates }: { templates: CatalogueTemplate
             </Heading>
             <nav
               aria-label="Browse invitation designs"
-              className="mt-[clamp(0.875rem,2.2svh,1.5rem)] flex flex-wrap items-center justify-center gap-3"
+              className={`${styles.formats} mt-[clamp(0.875rem,2.2svh,1.5rem)] flex flex-wrap items-center justify-center gap-3`}
             >
               <a
                 href={`${routes.allInvitations}?format=animated`}
@@ -65,15 +65,16 @@ export function InvitationShowcase({ templates }: { templates: CatalogueTemplate
               </a>
               <a
                 href={`${routes.allInvitations}?format=paper`}
-                className="hover:bg-muted inline-flex min-h-11 items-center rounded-full border border-border bg-surface px-6 text-sm font-bold text-foreground transition-colors"
+                className={`${styles.desktopOnly} hover:bg-muted inline-flex min-h-11 items-center rounded-full border border-border bg-surface px-6 text-sm font-bold text-foreground transition-colors`}
               >
                 {invitationShowcase.formats.paper}
               </a>
               <a
                 href={routes.allInvitations}
-                className="inline-flex min-h-11 items-center px-3 text-sm font-bold text-accent-text underline decoration-accent/50 underline-offset-4 transition-colors hover:text-foreground"
+                className={`${styles.allDesigns} inline-flex min-h-11 items-center px-3 text-sm font-bold text-accent-text underline decoration-accent/50 underline-offset-4 transition-colors hover:text-foreground`}
               >
-                {invitationShowcase.seeAll}
+                <span className={styles.mobileOnly}>{invitationShowcase.formats.all}</span>
+                <span className={styles.desktopOnly}>{invitationShowcase.seeAll}</span>
               </a>
             </nav>
           </header>
