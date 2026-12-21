@@ -66,8 +66,12 @@ function defaultTrack(design: string): Track {
 }
 
 export function legacyAudio(design: string): AudioTrack[] {
-  const recommended = defaultTrack(design);
-  return Object.entries(tracks).map(([slug, label]) => {
+  const recommended = design === "qatra" ? "qatra" : defaultTrack(design);
+  const available =
+    design === "qatra"
+      ? { qatra: "Qatra · 0:48", chandni: calmTracks.chandni, mogra: calmTracks.mogra }
+      : tracks;
+  return Object.entries(available).map(([slug, label]) => {
     const [title, time] = label.split(" · ");
     const [minutes, seconds] = time.split(":").map(Number);
     return {

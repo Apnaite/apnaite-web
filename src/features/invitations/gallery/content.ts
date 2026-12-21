@@ -1,5 +1,6 @@
 import { scenes } from "../scenes/content";
 import { bloomDesign } from "../bloom/content";
+import { qatraDesign } from "../qatra/content";
 import { rambaghDesign } from "../rambagh/content";
 import { rosewaterDesign } from "../rosewater/content";
 import { sheeshMahalDesign } from "../sheesh-mahal/content";
@@ -13,10 +14,16 @@ const designs = [
   ...scenes.filter(({ entry }) => entry),
   ...scenes.filter(({ art }) => art),
   shubhVivahDesign,
+  qatraDesign,
   ...scenes.filter(({ art, entry }) => !art && !entry),
 ] as const;
 
 const presentation = {
+  qatra: {
+    style: "Lakeside engagement",
+    description: "A lotus rises from the water and opens to reveal two rings.",
+    previewHoldMs: 15000,
+  },
   "rambagh-palace": {
     style: "Heirloom scroll",
     description: "An illustrated floral scroll with a graceful, traditional reveal.",

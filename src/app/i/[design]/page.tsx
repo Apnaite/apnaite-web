@@ -14,6 +14,7 @@ import { findDesign, isLinkToken, previewImage } from "@/features/invitations/ev
 import { GuestArrival } from "@/features/invitations/events/guest-arrival";
 import { NoFunctionsYet } from "@/features/invitations/events/no-functions";
 import { getInvitation } from "@/features/invitations/events/server";
+import { QatraInvitation } from "@/features/invitations/qatra/invitation";
 import { RambaghInvitation } from "@/features/invitations/rambagh/invitation";
 import { RosewaterInvitation } from "@/features/invitations/rosewater/invitation";
 import { SheeshMahalInvitation } from "@/features/invitations/sheesh-mahal/invitation";
@@ -29,6 +30,7 @@ type Props = { params: Promise<{ design: string }> };
 
 const animatedPages: Record<string, ComponentType<{ saved?: BloomInvitation }>> = {
   "bloom-and-brass": BloomInvitationPage,
+  qatra: QatraInvitation,
   "rambagh-palace": RambaghInvitation,
   "rosewater-folio": RosewaterInvitation,
   "sheesh-mahal": SheeshMahalInvitation,
