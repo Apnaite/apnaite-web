@@ -61,7 +61,13 @@ function foldLine(line: string) {
 
 export function weddingCalendar(
   invitation: BloomInvitation,
-  timing?: { time: string; durationMinutes: number; title?: string; location?: string },
+  timing?: {
+    time: string;
+    durationMinutes: number;
+    title?: string;
+    location?: string;
+    filename?: string;
+  },
 ) {
   const date = new Date(`${invitation.weddingDate}T00:00:00Z`);
   const nextDay = new Date(date.getTime() + 86_400_000).toISOString().slice(0, 10);
@@ -103,7 +109,7 @@ export function weddingCalendar(
   const url = URL.createObjectURL(new Blob([content], { type: "text/calendar;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = "wedding.ics";
+  link.download = timing?.filename ?? "wedding.ics";
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }

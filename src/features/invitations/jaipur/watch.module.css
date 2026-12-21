@@ -1,0 +1,406 @@
+.sky {
+  --dial: min(102cqw, 48cqh);
+  position: absolute;
+  inset: 0;
+  background: #06112c url(/images/invitation-templates/jaipur/night.webp) center/100% 100%;
+  overflow: hidden;
+  isolation: isolate;
+  color: #ffecc1;
+}
+.stars,
+.portrait,
+.stars i,
+.wish,
+.gem,
+.hint,
+.final,
+.case,
+.lid,
+.inside,
+.shadow,
+.front,
+.back,
+.hour,
+.minute,
+.reflection,
+.pin,
+.halo {
+  position: absolute;
+}
+.stars,
+.portrait,
+.case,
+.lid,
+.inside,
+.shadow,
+.front,
+.back {
+  inset: 0;
+}
+.stars i {
+  height: 3px;
+  width: 3px;
+  box-shadow: 0 0 5px 1px #ffe282;
+  background: #ffeec9;
+  border-radius: 50%;
+  animation: flare 4s ease-in-out infinite;
+}
+@keyframes flare {
+  0%,
+  100% {
+    opacity: 0.06;
+    scale: 0.25;
+  }
+  58% {
+    opacity: 0.95;
+    scale: 1;
+  }
+}
+.wish,
+.final {
+  width: 100%;
+  top: 11.9%;
+  text-shadow: 0 3px 13px #020e2d;
+  transition:
+    opacity 1s,
+    transform 1.5s;
+}
+.wish p,
+.final p {
+  font-size: max(10px, 2.65cqw);
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.31em;
+  padding-left: 0.31em;
+  color: #ffd68a;
+  font-weight: 600;
+}
+.wish h1,
+.final div,
+.final span {
+  padding-inline: 4%;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.final span {
+  display: block;
+}
+.wish h1,
+.final div {
+  font: 400 min(var(--pair), 7.6cqh)/1.2 var(--script);
+  margin: 1cqh 0;
+}
+.wish i,
+.final i {
+  font: italic 500 0.5em var(--display);
+  color: #e4b977;
+}
+.wish p:last-child {
+  font: 500 min(4.6cqw, 2.2cqh)/1.1 var(--display);
+  letter-spacing: 0.16em;
+}
+.gem {
+  left: 50%;
+  top: 51.5%;
+  transform: translate(-49.7%, -50%);
+  width: var(--dial);
+  aspect-ratio: 1;
+  perspective: calc(var(--dial) * 2);
+}
+.gem::before {
+  content: "";
+  position: absolute;
+  inset: 23% 12% 0;
+  border-radius: 50%;
+  box-shadow: 0 3cqw 4cqw #000b;
+}
+.case {
+  background: url(/images/invitation-templates/jaipur/clock.webp) center/contain no-repeat;
+  transform-style: preserve-3d;
+}
+.inside,
+.shadow,
+.back {
+  inset: 23.5% 15.4% 7.1% 14.8%;
+  border-radius: 50%;
+  background: #45351b url(/images/invitation-templates/jaipur/moonlight.webp) center top/100% auto;
+  box-shadow:
+    inset 0 0 0 1.5cqw #ab6b22,
+    inset 0 0 0 1.9cqw #fff6b7,
+    inset 0 0 6cqw 3cqw #080421b5;
+}
+.shadow {
+  background: linear-gradient(90deg, #120400fa 53%, #02040b14 83%) 0 0/220% 100%;
+}
+.lid {
+  transform-origin: 11% 58%;
+  transform-style: preserve-3d;
+  transform: translateZ(1px);
+}
+.front {
+  background: url(/images/invitation-templates/jaipur/clock.webp) center/contain no-repeat;
+  clip-path: circle(39.4% at 49.7% 58.1%);
+  backface-visibility: hidden;
+  transform: translateZ(0.35cqw);
+}
+.back {
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+  display: grid;
+  place-items: center;
+  background:
+    repeating-radial-gradient(circle, #eab96630 0 1px, transparent 1px 0.85cqw),
+    conic-gradient(from 20deg, #95652e, #fff5b4, #975419, #fff3b7, #95652e);
+  color: #663a0f;
+  font: 400 15cqw/1 var(--script);
+  border: 3cqw solid #b67a33;
+  inset: 19% 12% 2.5% 11.4%;
+}
+.hour,
+.minute {
+  width: 4%;
+  height: 26.5%;
+  bottom: 37.8%;
+  left: 47.7%;
+  transform-origin: 50% 85%;
+  filter: drop-shadow(1px 2px 2px #0009);
+  transform: rotate(60deg);
+}
+.hour {
+  height: 18.5%;
+  width: 4.8%;
+  left: 47.3%;
+  bottom: 39.1%;
+  transform: rotate(-55deg);
+}
+.hour svg,
+.minute svg {
+  width: 100%;
+  height: 100%;
+}
+.pin {
+  width: 4%;
+  height: 4%;
+  left: 47.7%;
+  top: 56.1%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 37% 21%, #fffdd5, #b78032 41%, #643002 73%);
+  box-shadow:
+    0 0 0 0.3cqw #ffda7c,
+    1px 2px 2px #160902;
+}
+.reflection {
+  inset: 19% 11% 2.5%;
+  border-radius: 50%;
+  background: linear-gradient(
+      112deg,
+      transparent 39%,
+      #fff8be40 48%,
+      #fffff675 50%,
+      transparent 60%
+    )
+    100% 0/360% 100%;
+  animation: glide 5s ease-in-out infinite;
+}
+@keyframes glide {
+  0%,
+  25% {
+    background-position: 100% 0;
+  }
+  90%,
+  100% {
+    background-position: 0 0;
+  }
+}
+.halo {
+  width: 67%;
+  aspect-ratio: 1;
+  left: 16.2%;
+  top: 24.6%;
+  box-shadow:
+    0 0 14px #ffbe56,
+    inset 0 0 13px #fffbd1,
+    0 0 2px 2px #ffeca3;
+  border-radius: 100%;
+  transform: translateZ(0.65cqw);
+  opacity: 0;
+}
+.hint {
+  width: 100%;
+  bottom: 15.5%;
+  display: grid;
+  justify-items: center;
+  gap: 0.65cqh;
+  font: italic 500 5.28cqw/1.28 var(--display);
+  transition: opacity 0.5s;
+}
+.hint svg {
+  animation: point 1.8s ease-in-out infinite;
+}
+@keyframes point {
+  50% {
+    transform: translateY(30%);
+  }
+}
+.portrait {
+  clip-path: circle(0 at 50% 54%);
+  background:
+    linear-gradient(0deg, #050f26 2%, #030e24a8 21%, transparent 48%),
+    url(/images/invitation-templates/jaipur/moonlight.webp) center/cover;
+}
+.final {
+  top: auto;
+  bottom: 13%;
+  transform: translateY(4cqh);
+  opacity: 0;
+}
+.final span {
+  font: 500 4.7cqw/1 var(--display);
+}
+.sky:not([data-state="closed"]) .hint,
+.sky:not([data-state="closed"]) .wish {
+  opacity: 0;
+  transform: translateY(-2cqh);
+}
+.sky[data-state="opening"] .minute {
+  animation: run 2.35s cubic-bezier(0.5, 0.02, 0.23, 1) both;
+}
+.sky[data-state="opening"] .hour {
+  animation: meet 2.35s cubic-bezier(0.5, 0.02, 0.23, 1) both;
+}
+.sky[data-state="opening"] .lid {
+  animation: swing 2.3s 2.45s cubic-bezier(0.46, 0.02, 0.14, 1) both;
+}
+.sky[data-state="opening"] .case {
+  animation: tilt 3.3s 2.38s cubic-bezier(0.46, 0.02, 0.15, 1) both;
+}
+.sky[data-state="opening"] .shadow {
+  animation: shade 1.65s 2.57s both;
+}
+.sky[data-state="opening"] .halo {
+  animation: light 2s 4.06s both;
+}
+.sky[data-state="opening"] .portrait {
+  animation: portal 1.75s 4.78s cubic-bezier(0.54, 0.02, 0.15, 1) both;
+}
+.sky[data-state="opening"] .final {
+  animation: appear 1.5s 5.92s both;
+}
+.sky[data-state="open"] .portrait {
+  clip-path: none;
+}
+.sky[data-state="open"] .final {
+  opacity: 1;
+  transform: none;
+}
+.sky[data-state="open"] .gem {
+  display: none;
+}
+.sky[data-state="open"] .stars {
+  z-index: 1;
+  mask-image: linear-gradient(black, transparent 18%, transparent 50%, #0008 70%, transparent 95%);
+}
+.sky[data-state="opening"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse closest-side at 50% 55%,
+    #fffce4 12%,
+    #ffe6b8d9 42%,
+    transparent 98%
+  );
+  animation: gleam 0.98s 4.63s both;
+}
+@keyframes gleam {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  37% {
+    opacity: 0.98;
+  }
+}
+@keyframes run {
+  82% {
+    transform: rotate(721deg);
+  }
+  100% {
+    transform: rotate(720deg);
+  }
+}
+@keyframes meet {
+  82% {
+    transform: rotate(1deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+@keyframes swing {
+  0% {
+    transform: translateZ(1px);
+  }
+  80% {
+    transform: translateZ(1px) rotateY(-144deg);
+  }
+  100% {
+    transform: translateZ(1px) rotateY(-141deg);
+  }
+}
+@keyframes tilt {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateX(7%) rotateY(-10deg) rotateX(6deg);
+  }
+}
+@keyframes shade {
+  0% {
+    background-position: 0 0;
+  }
+  65% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 100% 0;
+    opacity: 0;
+  }
+}
+@keyframes light {
+  0% {
+    opacity: 0;
+  }
+  39% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 2.2;
+  }
+}
+@keyframes portal {
+  0% {
+    clip-path: circle(0 at 50% 54%);
+  }
+  100% {
+    clip-path: circle(88% at 50% 54%);
+  }
+}
+@keyframes appear {
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+:global(html[data-editor-covered]) .portrait {
+  background-position:
+    center,
+    center 24%;
+}
+:global(html[data-editor-covered]) .final div {
+  font-size: min(var(--pair), 11cqh);
+}

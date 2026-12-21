@@ -1,0 +1,234 @@
+.programme {
+  width: min(100%, 525px);
+  margin-inline: auto;
+  position: relative;
+  isolation: isolate;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+  container-type: inline-size;
+}
+
+.leaf {
+  position: relative;
+  container-type: inline-size;
+}
+
+.paper {
+  box-sizing: border-box;
+  position: relative;
+  min-height: max(36rem, 100dvh);
+  display: flex;
+  gap: 0.65cqh;
+  overflow-wrap: anywhere;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 3.6cqh 6cqw 4.3cqh;
+  background:
+    linear-gradient(90deg, #72421e36, #72421e06 1.9%, transparent 6% 97%, #82431916),
+    radial-gradient(ellipse at 50% 25%, var(--wash), transparent 54%),
+    linear-gradient(130deg, #ae71320d, #fffff575 47%, #ba87380c), var(--paper);
+  box-shadow:
+    inset 0 0 0 1px #78451544,
+    inset 0 0 0 3px #f3d99878,
+    inset 0 0 22px #ba904728;
+  --margin: min(3.1cqw, 1.5cqh);
+}
+
+.paper::before {
+  position: absolute;
+  content: "";
+  inset: var(--margin);
+  border: 1px solid #b5813db8;
+  outline: 1px solid #aa713942;
+  outline-offset: 3px;
+  border-radius: 32px 0;
+  pointer-events: none;
+}
+
+.number,
+.place p + p,
+.details time span,
+.hint {
+  font-size: clamp(10px, min(2.9cqw, 1.48cqh), 14px);
+  line-height: 1.4;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.19em;
+}
+
+.paper p,
+.details h3 {
+  margin: 0;
+}
+
+.number,
+.details time span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--pigment);
+  gap: 0.7em;
+}
+
+.number::before,
+.number::after {
+  content: "";
+  width: 0.52em;
+  aspect-ratio: 1;
+  background: var(--gold);
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 2.65px var(--gold);
+  transform: rotate(45deg);
+  margin-inline: 0.8em;
+}
+
+.number span {
+  font: 600 1.65em/1 var(--display);
+  letter-spacing: 0.025em;
+}
+
+.miniature {
+  flex: none;
+  display: block;
+  width: min(86cqw, 41cqh);
+  height: min(86cqw, 41cqh);
+}
+
+.details h3 {
+  font: 400 clamp(52px, min(21.5cqw, 10.4cqh), 108px)/1.04 var(--script);
+  color: var(--pigment);
+  margin-bottom: 1.25cqh;
+}
+
+.details h3[data-length="medium"] {
+  font-size: min(14cqw, 7cqh);
+}
+.details h3[data-length="small"] {
+  font-size: min(11cqw, 6cqh);
+}
+.details time {
+  font: 600 clamp(17px, min(5.25cqw, 2.8cqh), 27px)/1.15 var(--display);
+}
+
+.details time span {
+  margin-top: 1.1cqh;
+  font-family: var(--font-manrope, sans-serif);
+  font-size: clamp(11px, min(3.15cqw, 1.65cqh), 16px);
+}
+
+.details time span::before,
+.details time span::after {
+  content: "";
+  width: 11cqw;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--gold));
+}
+
+.details time span::after {
+  transform: rotate(180deg);
+}
+
+.note {
+  max-width: min(85cqw, 32ch);
+  font: italic 500 clamp(16px, min(4.95cqw, 2.48cqh), 23px)/1.23 var(--display);
+  text-wrap: balance;
+}
+
+.agenda {
+  font: 600 clamp(14px, 4cqw, 19px)/1.35 var(--display);
+  color: var(--pigment);
+  text-wrap: balance;
+}
+.lotus {
+  display: block;
+  width: min(31cqw, 14cqh);
+  height: auto;
+  margin: 0 auto 1.4cqh;
+  color: var(--gold);
+}
+
+.place p:first-of-type {
+  font: 600 clamp(21px, min(6.5cqw, 3.38cqh), 32px)/1.05 var(--display);
+  color: var(--pigment);
+}
+
+.place p + p {
+  margin-top: 1cqh;
+  font-size: clamp(9px, min(2.65cqw, 1.36cqh), 12px);
+  letter-spacing: 0.16em;
+}
+
+.hint {
+  display: none;
+  position: absolute;
+  bottom: 2.8cqh;
+  color: #71503a;
+  font-size: clamp(9px, 1.22cqh, 12px);
+  letter-spacing: 0.13em;
+}
+
+/* By default each sheet sits in reading order. Only bind the book when
+   the viewport has room for it and the reader has enabled motion. */
+@media screen {
+  .programme[data-turns] {
+    height: calc(100dvh + 100svh * var(--turns));
+  }
+
+  .programme[data-turns] .book {
+    height: 100dvh;
+    position: sticky;
+    top: 0;
+    overflow: hidden;
+  }
+
+  .programme[data-turns] .leaf {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    perspective: 350cqw;
+    opacity: var(--alpha, 1);
+    pointer-events: var(--hit, auto);
+  }
+
+  .programme[data-turns] .paper {
+    transform-origin: left center;
+    transform: rotateY(var(--angle, 0deg));
+    backface-visibility: hidden;
+  }
+
+  /* The shadow falls on the flat page below. A second, much narrower
+     highlight travels across the gilt of the page being turned. */
+  .programme[data-turns] .leaf::before,
+  .programme[data-turns] .paper::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    opacity: var(--shade, 0);
+  }
+
+  .programme[data-turns] .leaf::before {
+    transform: translateX(var(--edge, 100%));
+    background: linear-gradient(to right, #451c0c6e, #481d101f 7%, transparent 22%);
+  }
+
+  .programme[data-turns] .paper::after {
+    background:
+      linear-gradient(92deg, transparent 25%, #ffedbf52 49%, transparent 60%)
+        calc(100% * var(--turn, 0)) center / 230% 100%,
+      linear-gradient(to right, transparent, #5926081a 70%, #5e2e0a33 98%, #ffdb88);
+  }
+
+  .programme[data-turns] .hint {
+    display: block;
+  }
+}
+
+@media print {
+  .leaf {
+    break-inside: avoid;
+  }
+}

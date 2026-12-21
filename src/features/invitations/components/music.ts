@@ -1,3 +1,4 @@
+import { findJaipur } from "../jaipur/content";
 import type { AudioTrack } from "@/features/templates/catalogue";
 
 // Backward compatibility for pre-catalogue API responses and old fragment links only.
@@ -66,8 +67,16 @@ function defaultTrack(design: string): Track {
 }
 
 export function legacyAudio(design: string): AudioTrack[] {
-  const recommended = defaultTrack(design);
-  return Object.entries(tracks).map(([slug, label]) => {
+  const featured = design === "qatra" ? "qatra" : findJaipur(design) ? "aks" : undefined;
+  const recommended = featured ?? defaultTrack(design);
+  const available = featured
+    ? {
+        [featured]: featured === "qatra" ? "Qatra · 0:48" : "Aks · 0:50",
+        chandni: calmTracks.chandni,
+        mogra: calmTracks.mogra,
+      }
+    : tracks;
+  return Object.entries(available).map(([slug, label]) => {
     const [title, time] = label.split(" · ");
     const [minutes, seconds] = time.split(":").map(Number);
     return {

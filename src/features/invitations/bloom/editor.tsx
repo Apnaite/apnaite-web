@@ -87,7 +87,7 @@ function newFunction(key: number, date: string, title = ""): DraftEvent {
   };
 }
 
-function emptyDraft(sample: BloomInvitation): Draft {
+function emptyDraft(sample: BloomInvitation, occasion: string): Draft {
   return {
     names: ["", ""],
     weddingDate: "",
@@ -103,7 +103,7 @@ function emptyDraft(sample: BloomInvitation): Draft {
           ...(sample.family.fullNames ? { fullNames: ["", ""] } : {}),
         }
       : undefined,
-    events: [newFunction(0, "", "Wedding ceremony")],
+    events: [newFunction(0, "", `${occasion} ceremony`)],
   };
 }
 
@@ -125,7 +125,7 @@ function draftFrom(invitation: BloomInvitation): Draft {
  * A draft read back from the host's account. It was saved unchecked and may be from an older
  * editor, so every field is read as text and anything else is dropped.
  */
-function readDraft(details: unknown, sample: BloomInvitation): Draft | null {
+function readDraft(details: unknown, sample: BloomInvitation, occasion: string): Draft | null {
   if (!details || typeof details !== "object" || Array.isArray(details)) return null;
   const saved = details as Record<string, unknown>;
   const text = (value: unknown) => (typeof value === "string" ? value.slice(0, 300) : "");
@@ -165,7 +165,7 @@ function readDraft(details: unknown, sample: BloomInvitation): Draft | null {
           ...(sample.family.fullNames ? { fullNames: textPair(family.fullNames) } : {}),
         }
       : undefined,
-    events: events.length ? events : [newFunction(0, "", "Wedding ceremony")],
+    events: events.length ? events : [newFunction(0, "", `${occasion} ceremony`)],
   };
 }
 
@@ -194,12 +194,13 @@ function isShareableUrl(value: string, mapsOnly = false) {
 }
 
 /** The first thing still missing or wrong in one part of the form. */
-function stepError(step: EditorSection, draft: Draft): InputError | null {
+function stepError(step: EditorSection, draft: Draft, occasion: string): InputError | null {
   const issue = (field: string, message: string) => ({ field, message });
   if (step === "cover") {
     if (!draft.names[0].trim()) return issue("first-name", "Enter the first name.");
     if (!draft.names[1].trim()) return issue("second-name", "Enter the second name.");
-    if (!isDate(draft.weddingDate)) return issue("wedding-date", "Choose the wedding date.");
+    if (!isDate(draft.weddingDate))
+      return issue("wedding-date", `Choose the ${occasion.toLowerCase()} date.`);
     if (!draft.venue.trim()) return issue("venue", "Enter a venue name.");
   }
   if (step === "functions") {
@@ -286,9 +287,12 @@ export function BloomEditor({
   existing?: { published: Published; invitation: BloomInvitation };
   onDeleted?: () => void;
 }) {
+  const occasion = design.id === "qatra" ? "Engagement" : "Wedding";
   const { recommended, resolve } = useTemplateMusic(design.id);
   const [draft, setDraft] = useState<Draft>(() =>
-    existing ? draftFrom(existing.invitation) : { ...emptyDraft(sample), music: recommended },
+    existing
+      ? draftFrom(existing.invitation)
+      : { ...emptyDraft(sample, occasion), music: recommended },
   );
   const publishing = usePublishing(
     templateId,
@@ -306,7 +310,7 @@ export function BloomEditor({
       .map((name) => name.trim())
       .filter(Boolean)
       .join(" & "),
-    read: (details) => readDraft(details, sample),
+    read: (details) => readDraft(details, sample, occasion),
     onRestore(saved) {
       nextEventKey.current = saved.events.length;
       setDraft({ ...saved, music: resolve(saved.music) });
@@ -449,7 +453,7 @@ export function BloomEditor({
   }
 
   function nextStep() {
-    const problem = stepError(step, draft);
+    const problem = stepError(step, draft, occasion);
     if (problem) reveal(problem);
     else goTo(steps[stepIndex + 1]);
   }
@@ -529,7 +533,7 @@ export function BloomEditor({
     if (preparingLink.current) return;
 
     for (const id of steps) {
-      const problem = stepError(id, draft);
+      const problem = stepError(id, draft, occasion);
       if (problem) return reveal(problem);
     }
     const details = validateBloomInvitation({
@@ -542,7 +546,10 @@ export function BloomEditor({
       hostPhone: draft.hostPhone.replace(/\D/g, ""),
     });
     if (!details) {
-      setError({ field: "form", message: "Check the dates, links and wedding details." });
+      setError({
+        field: "form",
+        message: `Check the dates, links and ${occasion.toLowerCase()} details.`,
+      });
       return;
     }
 
@@ -599,7 +606,7 @@ export function BloomEditor({
 
   function startOver() {
     publishing.setMessageDraft(undefined);
-    const fresh = { ...emptyDraft(sample), music: recommended };
+    const fresh = { ...emptyDraft(sample, occasion), music: recommended };
     nextEventKey.current = 1;
     markEdited();
     void draftStore.discard(fresh);
@@ -680,7 +687,7 @@ export function BloomEditor({
                   <PublishPanel
                     publishing={publishing}
                     content={bloomToEvent(review.details)}
-                    shareMessage={weddingMessage(review.details)}
+                    shareMessage={weddingMessage(review.details, occasion)}
                     isLocal={review.isLocal}
                     onDeleted={onDeleted}
                   />
@@ -729,7 +736,7 @@ export function BloomEditor({
 
               <div className={cn(styles.fields, sheetStyles.fields)}>
                 <fieldset className={cn(styles.panel, off("cover"))}>
-                  <legend>Wedding details</legend>
+                  <legend>{occasion} details</legend>
                   <div className={styles.twoColumns}>
                     {pair.map((index) => {
                       const field = index === 0 ? "first-name" : "second-name";
@@ -752,7 +759,7 @@ export function BloomEditor({
                       );
                     })}
                   </div>
-                  <Field label="Wedding date" error={getError("wedding-date")}>
+                  <Field label={`${occasion} date`} error={getError("wedding-date")}>
                     <Input
                       name="wedding-date"
                       type="date"
