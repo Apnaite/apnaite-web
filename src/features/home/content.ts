@@ -127,7 +127,7 @@ export const invitationStyles = {
 
 export const invitationShowcase = {
   heading: { lead: "Wedding invitation", highlight: "designs" },
-  formats: { animated: "Animated invitations", paper: "Two-page cards" },
+  formats: { animated: "Animated invitations", paper: "Two-page cards", all: "All designs" },
   seeAll: "View all designs",
   // The last two wrap around to the left of Sheesh Mahal on first view.
   featured: [
