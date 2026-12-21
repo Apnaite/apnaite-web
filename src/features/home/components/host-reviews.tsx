@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 import { Section } from "@/components/layout";
+import { Heading, Highlight } from "@/components/ui";
 import { hostStories } from "../content";
 import styles from "./host-reviews.module.css";
 
@@ -70,7 +71,7 @@ export function HostReviews() {
     <Section
       id="reviews"
       spacing="none"
-      tone="inverse"
+      tone="tint"
       className={styles.band}
       aria-labelledby="reviews-title"
       onKeyDown={(event) => {
@@ -79,10 +80,10 @@ export function HostReviews() {
         turn(event.key === "ArrowRight" ? 1 : -1);
       }}
     >
-      <header className={styles.heading}>
-        <h2 id="reviews-title">
-          {hostStories.title} <em>{hostStories.highlight}</em>
-        </h2>
+      <header>
+        <Heading id="reviews-title" as="h2" className="text-inverse">
+          {hostStories.title} <Highlight>{hostStories.highlight}</Highlight>
+        </Heading>
       </header>
 
       <div className={styles.book} ref={book}>
@@ -101,14 +102,25 @@ export function HostReviews() {
                       src={artwork}
                       alt=""
                       fill
-                      sizes="(max-width: 620px) 160px, (max-width: 980px) 25vw, 240px"
+                      sizes="(max-width: 620px) 180px, (max-width: 1040px) 26vw, 260px"
                       className="object-cover"
                       draggable={false}
                     />
                   </div>
-                  <span>
-                    {occasion} · {place}
-                  </span>
+                  <span>{occasion}</span>
+                  {/* The active print's outline doubles as the page clock. */}
+                  {i === index && (
+                    <svg className={styles.timer} aria-hidden>
+                      <rect
+                        width="100%"
+                        height="100%"
+                        rx="3"
+                        pathLength="1"
+                        style={{ animationPlayState: running ? "running" : "paused" }}
+                        onAnimationEnd={() => turn(1)}
+                      />
+                    </svg>
+                  )}
                 </div>
               </div>
               <figcaption className={styles.right}>
@@ -117,29 +129,14 @@ export function HostReviews() {
                     <Star key={star} strokeWidth={1} fill="currentColor" aria-hidden />
                   ))}
                 </div>
-                <blockquote>
-                  “{quote[0]}
-                  <em>{quote[1]}</em>
-                  {quote[2]}”
-                </blockquote>
-                <span className={styles.signature}>{names}</span>
+                <blockquote>“{quote}”</blockquote>
+                <span className={styles.author}>{names}</span>
+                <small>{place}</small>
               </figcaption>
             </figure>
           ))}
         </div>
 
-        {/* The outline is the clock. Pausing the stroke also preserves the time left. */}
-        <svg className={styles.timer} aria-hidden>
-          <rect
-            key={index}
-            width="100%"
-            height="100%"
-            rx="12"
-            pathLength="1"
-            style={{ animationPlayState: running ? "running" : "paused" }}
-            onAnimationEnd={() => turn(1)}
-          />
-        </svg>
         <button
           className={styles.toggle}
           type="button"
