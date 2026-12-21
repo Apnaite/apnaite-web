@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import { after } from "next/server";
+import { ownAudioEnabled } from "@/config/features";
 import { getCatalogue } from "@/features/templates/server";
 import { films, filmTracks, validate } from "@/features/films/story";
 import { render } from "@/features/films/render";
@@ -13,7 +14,8 @@ export const maxDuration = 120;
 let busy = false;
 export async function POST(request: Request) {
   const type = request.headers.get("content-type") ?? "";
-  const multipart = type.startsWith("multipart/form-data");
+  // Uploaded audio only arrives as multipart, so with the feature off it gets the 415 below.
+  const multipart = ownAudioEnabled && type.startsWith("multipart/form-data");
   if (!multipart && !type.startsWith("application/json"))
     return new Response(null, { status: 415 });
   const size = Number(request.headers.get("content-length"));

@@ -168,13 +168,17 @@
 
 @media (prefers-reduced-motion: no-preference) and (min-height: 520px) {
   .arrival[data-motion] {
-    min-height: calc(235svh + var(--fan-travel, 0px));
+    min-height: calc(135svh + 100lvh + var(--fan-travel, 0px));
   }
 
+  /* lvh, not svh: a phone's screen grows when its address bar hides on the first scroll, and a
+     shorter stage would leave the page background showing below it. The padding keeps the
+     content laid out in the smaller screen, so nothing starts hidden under the bar. */
   .arrival[data-motion] .stage {
     position: sticky;
     top: 0;
-    height: 100svh;
+    height: 100lvh;
+    padding-bottom: calc(100lvh - 100svh);
   }
 
   .arrival[data-ready] .approach {
@@ -524,7 +528,7 @@
 
 @media (max-width: 700px) and (prefers-reduced-motion: no-preference) and (min-height: 520px) {
   .arrival[data-motion] {
-    min-height: calc(216svh + var(--fan-travel, 0px));
+    min-height: calc(116svh + 100lvh + var(--fan-travel, 0px));
   }
 }
 
@@ -547,7 +551,7 @@
 
 /* Hold the real courtyard in place for one more screen while the fan opens over it. */
 .arrival[data-motion][data-fan] {
-  --fan-travel: 100svh;
+  --fan-travel: 100lvh;
 }
 .arrival[data-fan] .stage > .arrivalCard {
   opacity: calc(var(--courtyard-copy, 1) * var(--arrival, 1));

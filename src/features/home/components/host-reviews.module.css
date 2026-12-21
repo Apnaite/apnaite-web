@@ -211,6 +211,11 @@
   width: 28px;
   background: var(--border-strong);
 }
+.note {
+  margin-top: -10px;
+  font-size: 12px;
+  opacity: 0.7;
+}
 
 @media (min-width: 621px) and (prefers-reduced-motion: no-preference) {
   /* Turn the old page to the spine, then unfold the new reverse side. */

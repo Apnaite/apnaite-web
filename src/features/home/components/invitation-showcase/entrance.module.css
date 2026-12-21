@@ -10,24 +10,26 @@
 }
 
 /* Keep the anchor at the finished fan. Only the stage extends back over the
-   last screen of the hero, so hash links and normal scrolling end together. */
+   last screen of the hero, so hash links and normal scrolling end together.
+   Screens are lvh to match the hero's stage; see arrival.module.css. */
 .showcase[data-fan] {
   position: relative;
-  margin-top: -100svh;
-  height: 100svh;
+  margin-top: -100lvh;
+  height: 100lvh;
   padding: 0;
   background: transparent;
   pointer-events: none;
 }
 .showcase[data-fan] .runway {
   position: absolute;
-  inset: -100svh 0 0;
+  inset: -100lvh 0 0;
 }
 .showcase[data-fan] .stage {
   position: sticky;
   top: 0;
   isolation: isolate;
-  height: 100svh;
+  height: 100lvh;
+  padding-bottom: calc(100lvh - 100svh);
   overflow: clip;
   --fan-padding: 24svh 5svh;
 }

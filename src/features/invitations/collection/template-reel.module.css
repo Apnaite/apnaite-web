@@ -211,7 +211,7 @@
 }
 .details {
   left: 16px;
-  right: 64px;
+  right: 72px;
   bottom: var(--bottom);
 }
 .identity {
@@ -275,18 +275,19 @@
   background: rgb(15 40 41 / 38%);
 }
 .rail {
-  right: 4px;
+  right: 8px;
   bottom: max(10%, var(--bottom));
-  height: clamp(224px, 40%, 360px);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  /* Sized by its buttons; cqh tightens it on short screens instead of overflowing. */
+  gap: clamp(2px, 1.5cqh, 12px);
+  padding-block: clamp(6px, 1.5cqh, 12px);
 }
 .rail > :is(button, a) {
   position: relative;
   pointer-events: auto;
   width: 54px;
-  height: 54px;
+  min-height: 54px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -316,7 +317,7 @@
   text-shadow: none;
 }
 .frame[data-kind="paper"] .rail {
-  border-radius: 28px;
+  border-radius: 999px;
   background: linear-gradient(rgb(6 21 22 / 25%), rgb(6 21 22 / 18%));
 }
 .like[aria-pressed="true"] svg {
@@ -384,7 +385,7 @@
 @container (max-width: 370px) or (max-height: 620px) {
   .details {
     left: 12px;
-    right: 56px;
+    right: 66px;
   }
   .identity {
     gap: 7px;
@@ -400,7 +401,7 @@
     font-size: 13px;
   }
   .rail {
-    right: 0;
+    right: 6px;
   }
   .rail svg {
     width: 29px;

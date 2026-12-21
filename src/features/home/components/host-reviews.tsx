@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 import { Section } from "@/components/layout";
-import { Eyebrow, Heading, Highlight } from "@/components/ui";
+import { Heading, Highlight } from "@/components/ui";
 import { hostStories } from "../content";
 import styles from "./host-reviews.module.css";
 
@@ -81,8 +81,7 @@ export function HostReviews() {
       }}
     >
       <header>
-        <Eyebrow>{hostStories.label}</Eyebrow>
-        <Heading id="reviews-title" as="h2" className="mt-3 text-inverse">
+        <Heading id="reviews-title" as="h2" className="text-inverse">
           {hostStories.title} <Highlight>{hostStories.highlight}</Highlight>
         </Heading>
       </header>
@@ -188,6 +187,7 @@ export function HostReviews() {
           <ArrowRight aria-hidden />
         </button>
       </div>
+      <p className={styles.note}>{hostStories.note}</p>
     </Section>
   );
 }
