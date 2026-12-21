@@ -3,13 +3,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { findCardDesign } from "@/features/invitations/two-page/content";
+import { findJaipur } from "@/features/invitations/jaipur/content";
 import { findScene } from "@/features/invitations/scenes/content";
 
 type Props = { params: Promise<{ design: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { design: id } = await params;
-  const design = findCardDesign(id) ?? findScene(id);
+  const design = findCardDesign(id) ?? findScene(id) ?? findJaipur(id);
   if (!design) notFound();
 
   return {

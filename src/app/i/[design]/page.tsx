@@ -14,6 +14,8 @@ import { findDesign, isLinkToken, previewImage } from "@/features/invitations/ev
 import { GuestArrival } from "@/features/invitations/events/guest-arrival";
 import { NoFunctionsYet } from "@/features/invitations/events/no-functions";
 import { getInvitation } from "@/features/invitations/events/server";
+import { findJaipur } from "@/features/invitations/jaipur/content";
+import { JaipurInvitation } from "@/features/invitations/jaipur/invitation";
 import { QatraInvitation } from "@/features/invitations/qatra/invitation";
 import { RambaghInvitation } from "@/features/invitations/rambagh/invitation";
 import { RosewaterInvitation } from "@/features/invitations/rosewater/invitation";
@@ -52,7 +54,7 @@ async function savedInvitation(token: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { design: segment } = await params;
-  const scene = findScene(segment);
+  const scene = findScene(segment) ?? findJaipur(segment);
   if (scene)
     return {
       title: scene.title,
@@ -104,6 +106,13 @@ export default async function InvitationPage({ params }: Props) {
         <SceneInvitation scene={scene} />
       </DesignSample>
     );
+  const jaipur = findJaipur(segment);
+  if (jaipur)
+    return (
+      <DesignSample slug={jaipur.id} format="ANIMATED">
+        <JaipurInvitation design={jaipur} />
+      </DesignSample>
+    );
   if (card)
     return (
       <DesignSample slug={card.id} format="TWO_PAGE">
@@ -139,6 +148,8 @@ function savedPage(
   const saved = eventToBloom(view, entry.sample);
   const savedScene = findScene(entry.design.id);
   if (savedScene && saved) return <SceneInvitation scene={savedScene} saved={saved} />;
+  const jaipur = findJaipur(entry.design.id);
+  if (jaipur && saved) return <JaipurInvitation design={jaipur} saved={saved} />;
   const Page = animatedPages[entry.design.id];
   if (!saved || !Page) throw new Error(`Invitation ${segment} doesn't fit ${entry.design.id}.`);
   return <Page saved={saved} />;

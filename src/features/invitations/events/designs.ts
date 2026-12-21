@@ -4,6 +4,7 @@ import { scenes, previewInstruction } from "../scenes/content";
  * with backend/src/events/templates.ts.
  */
 import { bloomDesign, bloomSample, type BloomInvitation } from "../bloom/content";
+import { jaipurDesigns, jaipurSample } from "../jaipur/content";
 import { qatraDesign, qatraSample } from "../qatra/content";
 import { rambaghDesign, rambaghSample } from "../rambagh/content";
 import { rosewaterDesign, rosewaterSample } from "../rosewater/content";
@@ -26,6 +27,12 @@ const animated: AnimatedDesign[] = [
     design,
     sample: design.sample,
     previewInstruction: previewInstruction(design.id),
+  })),
+  ...jaipurDesigns.map((design) => ({
+    kind: "animated" as const,
+    design,
+    sample: jaipurSample,
+    previewInstruction: design.gesture + " or scroll once to open the invitation.",
   })),
   {
     kind: "animated",

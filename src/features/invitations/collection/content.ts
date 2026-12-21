@@ -1,3 +1,4 @@
+import { jaipurDesigns } from "../jaipur/content";
 import { videoItems } from "@/features/films/previews";
 import type { CatalogueTemplate } from "@/features/templates/catalogue";
 import { invitationTemplates, type InvitationTemplate } from "../gallery/content";
@@ -23,6 +24,7 @@ export type Lane = { id: string; title: string; items: Item[] };
 
 /** Animated designs grouped by where the celebration feels like it takes place. */
 const settings: { id: string; title: string; designs: string[] }[] = [
+  { id: "jaipur", title: "The Jaipur Collection", designs: jaipurDesigns.map(({ id }) => id) },
   {
     id: "palaces",
     title: "Palaces & havelis",

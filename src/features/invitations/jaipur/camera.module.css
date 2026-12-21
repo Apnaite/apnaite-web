@@ -1,0 +1,580 @@
+.camera {
+  --u: min(1cqw, 0.52cqh);
+  --teal: #063f43;
+  --brass: #976128;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  text-align: center;
+  color: var(--teal);
+  font-family: var(--display);
+  background: #f4e0c1 url("/images/invitation-templates/jaipur/camera-silk.webp") center / 100% 100%
+    no-repeat;
+  pointer-events: none;
+}
+.camera p,
+.camera h1,
+.camera h2 {
+  margin: 0;
+}
+.light,
+.flash {
+  position: absolute;
+  inset: 0;
+}
+.light {
+  background:
+    radial-gradient(ellipse at 49% 39%, #fff8e68f 13%, #fff4df4f 49%, transparent 75%),
+    linear-gradient(180deg, transparent 79%, #22130d6b);
+}
+.light::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: repeating-linear-gradient(
+    120deg,
+    transparent 0 47%,
+    #ffeec1 52%,
+    transparent 59% 100%
+  );
+  animation: sun 12s ease-in-out infinite alternate;
+  opacity: 0.2;
+  mix-blend-mode: soft-light;
+}
+.intro,
+.finish,
+.hint {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  text-shadow: 0 1px 8px #fffae5b3;
+}
+.intro {
+  top: 22.3cqh;
+  translate: 0 -50%;
+}
+.mark {
+  display: block;
+  width: calc(var(--u) * 35);
+  margin: 0 auto 1.4cqh;
+  color: var(--brass);
+}
+.kicker,
+.hint span {
+  font:
+    650 clamp(9px, calc(var(--u) * 2.65), 14px)/1.3 var(--font-manrope, Arial),
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.235em;
+  padding-left: 0.235em;
+}
+.camera .names {
+  font: 400 min(var(--pair), calc(15.4 * var(--u)))/1.15 var(--script);
+  letter-spacing: -0.012em;
+  overflow-wrap: anywhere;
+  max-width: 92%;
+  text-wrap: balance;
+  margin: 1cqh auto 0.8cqh;
+}
+.names i {
+  color: #965425;
+  font: italic 500 0.49em var(--display);
+  margin-inline: -0.13em;
+}
+.date,
+.city {
+  max-width: 90%;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  font: 550 calc(5.05 * var(--u))/1.23 var(--display);
+}
+.date span {
+  color: var(--brass);
+  font-size: 0.47em;
+  vertical-align: middle;
+  margin-inline: 1.25em;
+}
+.camera .city {
+  font-style: italic;
+  margin-top: 0.36cqh;
+  font-size: calc(4.8 * var(--u));
+}
+.hint {
+  top: 76%;
+  translate: 0 -50%;
+}
+.hint p {
+  font: italic 600 calc(var(--u) * 6.7)/1.3 var(--display);
+}
+.hint span {
+  display: block;
+  font-size: calc(var(--u) * 2.35);
+  margin-top: 1cqh;
+}
+.rig {
+  position: absolute;
+  left: 0;
+  top: 64%;
+  width: 100%;
+  height: 1px;
+}
+/* The mouth is at (50%,85%) on the instrument. Keep it aligned with
+   the film gate as both move throughout the feed. */
+.body {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50% -85%;
+  width: calc(var(--u) * 82);
+  aspect-ratio: 1561/1008;
+  background: url("/images/invitation-templates/jaipur/camera.webp") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 calc(var(--u) * 1.45) calc(var(--u) * 0.85) #421e1380)
+    drop-shadow(0 calc(var(--u) * 4.2) calc(var(--u) * 4.5) #71381050);
+  transform-origin: 50% 85%;
+}
+.ruby,
+.lens,
+.glow,
+.strobe,
+.star {
+  position: absolute;
+  display: block;
+  translate: -50% -50%;
+}
+.ruby {
+  top: 42.6%;
+  left: 19.38%;
+  width: 9%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 25% 27%, #ffcfb0 0%, #ffcdae35 17%, transparent 38%),
+    radial-gradient(ellipse at 57% 68%, #ef153f91, #50051640 70%);
+}
+.ruby::after {
+  content: "";
+  position: absolute;
+  inset: -21%;
+  border-radius: 50%;
+  border: 1px solid #fff7be;
+  box-shadow:
+    0 0 8px #ffdd68,
+    inset 0 0 6px #ffae48;
+}
+.camera[data-stage="closed"] .ruby::after {
+  animation: pulse 2s ease-out infinite;
+}
+.lens,
+.glow {
+  top: 42%;
+  left: 49.4%;
+  width: 25.3%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.lens i {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.lens i::before {
+  position: absolute;
+  content: "";
+  inset: 0;
+  background: linear-gradient(115deg, #060a19 30%, #323146 61%, #060a19 82%);
+  clip-path: polygon(0 0, 100% 0, 100% 52%, 50% 52%, 0 0);
+  transform: translateY(-54%);
+}
+.glow {
+  background: linear-gradient(113deg, transparent 40%, #cdfbff6e 53%, transparent 66%) 105% 0 / 275%
+    100%;
+  mix-blend-mode: screen;
+  animation: glass 4.8s ease-in-out infinite;
+}
+.star {
+  left: 66%;
+  top: 22%;
+  width: 10%;
+  aspect-ratio: 1;
+  clip-path: polygon(
+    50% 0,
+    55% 41%,
+    94% 6%,
+    59% 46%,
+    100% 50%,
+    59% 54%,
+    94% 94%,
+    55% 59%,
+    50% 100%,
+    45% 59%,
+    6% 94%,
+    41% 54%,
+    0 50%,
+    41% 46%,
+    6% 6%,
+    45% 41%
+  );
+  background: #fff8c9;
+  animation: gleam 3.8s infinite;
+}
+.strobe {
+  width: 15%;
+  height: 14%;
+  left: 84.5%;
+  top: 21.1%;
+  border-radius: 14%;
+  background: white;
+  box-shadow:
+    0 0 25px #fff,
+    0 0 65px 24px #fff9c0,
+    0 0 80px 47px #fff8;
+}
+.flash {
+  background: radial-gradient(circle at 76% 47%, #fff 20%, #fffddf);
+  opacity: 0;
+  z-index: 4;
+}
+.strobe {
+  opacity: 0;
+}
+.gate {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50% 0;
+  width: calc(63 * var(--u));
+  clip-path: inset(0 -65% -40% -65%);
+}
+.strip {
+  position: relative;
+  transform: translateY(-100%);
+  filter: drop-shadow(0 6px 9px #46250c45);
+}
+.portrait,
+.walk,
+.rings {
+  padding: calc(2.6 * var(--u));
+  box-sizing: border-box;
+  position: relative;
+  width: 100%;
+  background: linear-gradient(112deg, #fffef5, #f9f3e5 56%, #fffef5);
+  box-shadow:
+    inset 0 0 0 1px #a1835e38,
+    0 2px 3px #35200933;
+}
+.walk,
+.rings {
+  height: calc(var(--u) * 42);
+  border-top: 1px dashed #906b4a66;
+}
+.portrait {
+  z-index: 3;
+  height: calc(var(--u) * 67);
+}
+.walk {
+  z-index: 2;
+}
+.photo {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background: center / cover no-repeat;
+  box-shadow: inset 0 0 0 1px #46270d66;
+}
+.portrait .photo {
+  height: 91%;
+  background-image: url("/images/invitation-templates/jaipur/couple.webp");
+  background-position: 50% 34%;
+}
+.walk .photo {
+  background-image: url("/images/invitation-templates/jaipur/walk.webp");
+}
+.rings .photo {
+  background-image: url("/images/invitation-templates/jaipur/rings.webp");
+}
+.photo::before,
+.photo::after {
+  position: absolute;
+  content: "";
+  inset: 0;
+}
+.photo::before {
+  background: #d1bf99;
+  opacity: 0;
+}
+.photo::after {
+  background: linear-gradient(115deg, transparent 30%, #fff6da61 48%, transparent 65%) 110% 0/320%
+    100%;
+  mix-blend-mode: screen;
+}
+.stamp {
+  font: 400 calc(var(--u) * 5.6)/1 var(--script);
+  color: var(--teal);
+  margin-top: calc(0.6 * var(--u));
+}
+.stamp i {
+  font: italic 500 0.6em var(--display);
+  color: var(--brass);
+}
+.finish {
+  top: 68%;
+  translate: 0 -50%;
+  opacity: 0;
+}
+.camera[data-stage="opening"] .intro,
+.camera[data-stage="opening"] .hint {
+  animation: farewell 0.52s ease-in both;
+}
+.camera[data-stage="opening"] .ruby {
+  animation: press 0.54s ease-in-out both;
+}
+.camera[data-stage="opening"] .ruby::after {
+  opacity: 0;
+}
+.camera[data-stage="opening"] .body {
+  animation:
+    kick 0.7s ease-in-out both,
+    depart 0.83s 4.91s cubic-bezier(0.46, 0, 0.62, 0.98) forwards;
+}
+.camera[data-stage="opening"] .lens i::before {
+  animation: iris 0.42s 0.21s ease-in-out both;
+}
+.camera[data-stage="opening"] .lens {
+  animation: twist 0.42s 0.21s ease-in-out both;
+}
+.camera[data-stage="opening"] .strobe {
+  animation: fire 0.69s 0.36s ease-out both;
+}
+.camera[data-stage="opening"] .flash {
+  animation: fire 0.7s 0.415s ease-out both;
+}
+.camera[data-stage="opening"] .rig {
+  animation: rise 3.98s 0.9s cubic-bezier(0.29, 0.14, 0.71, 0.94) forwards;
+}
+.camera[data-stage="opening"] .gate {
+  animation: letGo 0.01s 5s forwards;
+}
+.camera[data-stage="opening"] .strip {
+  animation: print 3.98s 0.9s cubic-bezier(0.29, 0.14, 0.71, 0.94) forwards;
+}
+.camera[data-stage="opening"] .photo::before {
+  animation: develop 1.3s ease-out both;
+}
+.camera[data-stage="opening"] .rings .photo::before {
+  animation-delay: 1.2s;
+}
+.camera[data-stage="opening"] .walk .photo::before {
+  animation-delay: 2.15s;
+}
+.camera[data-stage="opening"] .portrait .photo::before {
+  animation-delay: 3.28s;
+}
+.camera[data-stage="opening"] .photo::after {
+  animation: glass 2.2s 5.72s ease-in-out both;
+}
+.camera[data-stage="opening"] .rings {
+  animation: stackRings 1.4s 5.3s cubic-bezier(0.38, 0.04, 0.21, 1) forwards;
+}
+.camera[data-stage="opening"] .walk {
+  animation: stackWalk 1.24s 5.46s cubic-bezier(0.38, 0.04, 0.21, 1) forwards;
+}
+.camera[data-stage="opening"] .portrait {
+  animation: hero 1.2s 5.63s cubic-bezier(0.22, 0.59, 0.32, 1) forwards;
+}
+.camera[data-stage="opening"] .finish {
+  animation: arrive 0.94s 6.47s ease-out forwards;
+}
+.camera[data-stage="open"] .intro,
+.camera[data-stage="open"] .hint,
+.camera[data-stage="open"] .body {
+  display: none;
+}
+.camera[data-stage="open"] .rig {
+  transform: translateY(-54cqh);
+}
+.camera[data-stage="open"] .gate {
+  clip-path: none;
+}
+.camera[data-stage="open"] .strip {
+  transform: none;
+}
+.camera[data-stage="open"] .portrait {
+  transform: translateY(2cqh) rotate(-3deg);
+}
+.camera[data-stage="open"] .walk {
+  transform: translate(-18%, -116%) rotate(-15deg);
+}
+.camera[data-stage="open"] .rings {
+  transform: translate(18%, -221%) rotate(13deg);
+}
+.camera[data-stage="open"] .finish {
+  opacity: 1;
+}
+@keyframes sun {
+  from {
+    transform: translateX(-23%);
+  }
+  to {
+    transform: translateX(20%);
+  }
+}
+@keyframes pulse {
+  0% {
+    transform: scale(0.88);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+@keyframes glass {
+  0%,
+  14% {
+    background-position: 110% 0;
+  }
+  52%,
+  100% {
+    background-position: -10% 0;
+  }
+}
+@keyframes gleam {
+  0%,
+  45%,
+  85%,
+  100% {
+    transform: scale(0.15) rotate(0);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1) rotate(16deg);
+    opacity: 1;
+  }
+}
+@keyframes farewell {
+  to {
+    opacity: 0;
+    transform: translateY(-2cqh);
+  }
+}
+@keyframes press {
+  42% {
+    transform: scale(0.82);
+    filter: brightness(0.63);
+    box-shadow: inset 0 0 8px #250009;
+  }
+  87% {
+    transform: scale(1.04);
+  }
+}
+@keyframes kick {
+  30% {
+    transform: perspective(650px) rotateX(-4deg) translateY(0.45cqh);
+  }
+  72% {
+    transform: perspective(650px) rotateX(2.3deg) translateY(-0.32cqh);
+  }
+}
+@keyframes twist {
+  44% {
+    transform: rotate(38deg);
+  }
+}
+@keyframes iris {
+  0%,
+  100% {
+    transform: translateY(-54%);
+  }
+  40%,
+  56% {
+    transform: none;
+  }
+}
+@keyframes fire {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  28% {
+    opacity: 0.68;
+  }
+}
+@keyframes rise {
+  to {
+    transform: translateY(-54cqh);
+  }
+}
+@keyframes print {
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes develop {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes depart {
+  to {
+    transform: translateY(-20cqh);
+  }
+}
+@keyframes letGo {
+  to {
+    clip-path: inset(-100% -65% -40% -65%);
+  }
+}
+@keyframes hero {
+  55% {
+    transform: translateY(2.7cqh) rotate(-4deg);
+  }
+  100% {
+    transform: translateY(2cqh) rotate(-3deg);
+  }
+}
+@keyframes stackWalk {
+  39% {
+    transform: translate(-26%, -33%) rotate(-20deg);
+  }
+  100% {
+    transform: translate(-18%, -116%) rotate(-15deg);
+  }
+}
+@keyframes stackRings {
+  43% {
+    transform: translate(28%, -68%) rotate(21deg);
+  }
+  100% {
+    transform: translate(18%, -221%) rotate(13deg);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(2.8cqh);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .camera *,
+  .camera *::before,
+  .camera *::after {
+    animation: none !important;
+  }
+}

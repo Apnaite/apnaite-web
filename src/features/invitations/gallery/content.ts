@@ -1,3 +1,4 @@
+import { jaipurDesigns } from "../jaipur/content";
 import { scenes } from "../scenes/content";
 import { bloomDesign } from "../bloom/content";
 import { qatraDesign } from "../qatra/content";
@@ -15,6 +16,7 @@ const designs = [
   ...scenes.filter(({ art }) => art),
   shubhVivahDesign,
   qatraDesign,
+  ...jaipurDesigns,
   ...scenes.filter(({ art, entry }) => !art && !entry),
 ] as const;
 
@@ -66,7 +68,7 @@ const previewVersions: Partial<Record<InvitationTemplate["id"], string>> = {
 export const invitationTemplates: readonly InvitationTemplate[] = designs.map((design) => {
   const { id, title, guest, editor } = design;
   const { style, description, previewHoldMs } =
-    "sample" in design ? design : { previewHoldMs: undefined, ...presentation[design.id] };
+    "style" in design ? design : { previewHoldMs: undefined, ...presentation[design.id] };
   return {
     id,
     title,
