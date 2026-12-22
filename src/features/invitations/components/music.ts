@@ -66,12 +66,19 @@ function defaultTrack(design: string): Track {
   return music[design] ?? "chandni";
 }
 
+const signatureMusic = {
+  kashti: "Kashti · 1:12",
+  qatra: "Qatra · 0:48",
+  aks: "Aks · 0:50",
+};
+
 export function legacyAudio(design: string): AudioTrack[] {
-  const featured = design === "qatra" ? "qatra" : findJaipur(design) ? "aks" : undefined;
+  const featured =
+    design === "kashti" || design === "qatra" ? design : findJaipur(design) ? "aks" : undefined;
   const recommended = featured ?? defaultTrack(design);
   const available = featured
     ? {
-        [featured]: featured === "qatra" ? "Qatra · 0:48" : "Aks · 0:50",
+        [featured]: signatureMusic[featured],
         chandni: calmTracks.chandni,
         mogra: calmTracks.mogra,
       }

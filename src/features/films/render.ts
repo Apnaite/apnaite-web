@@ -1,5 +1,5 @@
 import ffmpegInstaller from "@ffmpeg-installer/ffmpeg";
-import { createCanvas, ImageData, GlobalFonts, loadImage } from "@napi-rs/canvas";
+import { createCanvas, ImageData, GlobalFonts, loadImage, Path2D } from "@napi-rs/canvas";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { Readable } from "node:stream";
@@ -7,6 +7,7 @@ import { pipeline } from "node:stream/promises";
 import { isAudioUrl, hasMusicCredits } from "@/features/templates/catalogue";
 import { art, fonts, timeline, duration, type Film, type FilmTrack, type Draft } from "./story";
 import { draw } from "./draw";
+import { loadMotion } from "./motion/renderer";
 
 const ffmpeg = process.env.FFMPEG_PATH || ffmpegInstaller.path;
 const root = join(/* turbopackIgnore: true */ process.cwd(), "public");
@@ -84,16 +85,32 @@ export async function render(
   }
   const line = timeline(f, d),
     len = duration(line);
-  const images: CanvasImageSource[] = f.clips
-    ? []
-    : ((await Promise.all(
-        f.shots.map((_, i) => loadImage(join(root, art(f, i)))),
-      )) as unknown as CanvasImageSource[]);
+  const paint = f.motion
+    ? await loadMotion(f.motion, {
+        Path2D,
+        createCanvas: () => createCanvas(300, 150),
+        image: (path) => loadImage(join(root, path)),
+      })
+    : undefined;
+  const images: CanvasImageSource[] =
+    f.clips || paint
+      ? []
+      : ((await Promise.all(
+          f.shots.map((_, i) => loadImage(join(root, art(f, i)))),
+        )) as unknown as CanvasImageSource[]);
   const canvas = createCanvas(720, 1280);
   const ctx = canvas.getContext("2d") as unknown as CanvasRenderingContext2D;
-  const fps = 24;
+  const fps = paint ? 30 : 24;
 
   async function* frames() {
+    if (paint) {
+      for (let frame = 0; frame < Math.round(len * fps); frame++) {
+        signal?.throwIfAborted();
+        paint(ctx, d, frame / fps);
+        yield Buffer.from(canvas.data());
+      }
+      return;
+    }
     const [width, height] = f.portraitClips ? [576, 1024] : [320, 320];
     const frameBytes = width * height * 4;
     const tile = createCanvas(width, height);
@@ -178,7 +195,7 @@ export async function render(
       "-preset",
       "veryfast",
       "-crf",
-      f.portraitClips ? "17" : "19",
+      f.portraitClips || paint ? "17" : "19",
       "-pix_fmt",
       "yuv420p",
       "-movflags",

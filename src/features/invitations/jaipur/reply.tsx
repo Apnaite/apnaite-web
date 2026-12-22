@@ -291,11 +291,13 @@ export function Reply({
   editing: preview,
   slug,
   sample,
+  sampleCity = "Jaipur",
 }: {
   invitation: BloomInvitation;
   editing: boolean;
   slug: string;
   sample: boolean;
+  sampleCity?: string;
 }) {
   const { events, names, hostPhone, galleryUrl, weddingDate, venue } = invitation;
   // Separate replies by the actual set of celebrations this guest can see.
@@ -390,7 +392,7 @@ export function Reply({
           {names[0]} <i>&amp;</i> {names[1]}
         </div>
         <div className={s.place}>
-          {weddingDateLabel(weddingDate)} <span>✦</span> {sample ? "Jaipur" : venue}
+          {weddingDateLabel(weddingDate)} <span>✦</span> {sample ? sampleCity : venue}
         </div>
       </footer>
     </section>

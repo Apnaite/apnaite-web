@@ -5,6 +5,7 @@ import { scenes, previewInstruction } from "../scenes/content";
  */
 import { bloomDesign, bloomSample, type BloomInvitation } from "../bloom/content";
 import { jaipurDesigns, jaipurSample } from "../jaipur/content";
+import { kashtiDesign, kashtiSample } from "../kashti/content";
 import { qatraDesign, qatraSample } from "../qatra/content";
 import { rambaghDesign, rambaghSample } from "../rambagh/content";
 import { rosewaterDesign, rosewaterSample } from "../rosewater/content";
@@ -40,6 +41,12 @@ const animated: AnimatedDesign[] = [
     sample: qatraSample,
     previewInstruction:
       "Tap the drop or scroll once to watch the lotus open and reveal your invitation.",
+  },
+  {
+    kind: "animated",
+    design: kashtiDesign,
+    sample: kashtiSample,
+    previewInstruction: "Tap or scroll once to sail to the next part of the celebration.",
   },
   { kind: "animated", design: bloomDesign, sample: bloomSample },
   { kind: "animated", design: rambaghDesign, sample: rambaghSample },
