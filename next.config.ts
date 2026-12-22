@@ -1,3 +1,4 @@
+import { collection } from "./src/features/films/motion/collection";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -6,6 +7,7 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: {
     "/invitations/videos/export": [
       "./public/videos/**",
+      ...Object.keys(collection).map((slug) => "./public/films/" + slug + ".mp4"),
       "./public/images/**",
       "./public/films/noor-bagh.mp4",
       "./public/films/jasmine-tide.mp4",
@@ -21,6 +23,7 @@ const nextConfig: NextConfig = {
       `./node_modules/@ffmpeg-installer/${process.platform}-${process.arch}/*`,
       "./public/films/noor-bagh-*.webp",
       "./public/films/jasmine-tide-*.webp",
+      "./public/films/artwork/*.webp",
       "./public/films/*.m4a",
       "./public/films/*.mp3",
       "./public/music/*.m4a",

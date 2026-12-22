@@ -1,5 +1,7 @@
 import { availableAudio, type AudioTrack } from "@/features/templates/catalogue";
 
+import { collection, type MotionId } from "./motion/collection";
+
 export type FilmTrack = Pick<AudioTrack, "slug" | "title" | "url" | "isDefault">;
 
 export function filmTracks(film: Film, assigned?: AudioTrack[]): FilmTrack[] {
@@ -8,6 +10,12 @@ export function filmTracks(film: Film, assigned?: AudioTrack[]): FilmTrack[] {
       (track) => track.slug !== "silent" && track.slug !== "custom",
     );
   }
+  if (film.motion)
+    return [
+      { slug: film.slug, title: film.name, url: "/films/" + film.slug + ".mp3", isDefault: true },
+      { slug: "diya", title: "Diya", url: "/films/diya.m4a", isDefault: false },
+      { slug: "lagoon", title: "Lagoon", url: "/films/lagoon.m4a", isDefault: false },
+    ];
   // Older catalogues omit the field. An explicit empty assignment must stay silent.
   return [
     { slug: "judijodi", title: "Judi Jodi · Ramayana", url: "/music/judijodi.m4a" },
@@ -21,11 +29,12 @@ export const fonts = {
   FilmSerif: "rambagh-palace/cormorant-garamond",
   FilmItalic: "rambagh-palace/cormorant-garamond-italic",
   FilmScript: "sheesh-mahal/corinthia",
+  FilmCinzel: "rambagh-palace/cinzel-decorative",
 };
 export type Shot = {
   title: string;
   seconds: number;
-  kind: "intro" | "names" | "event" | "parents" | "end";
+  kind: "intro" | "names" | "event" | "place" | "parents" | "end";
   optional?: boolean;
 };
 export type EventInfo = {
@@ -40,6 +49,8 @@ export type Draft = {
   welcome: string;
   closing: string;
   parents?: string;
+  city?: string;
+  occasion?: string;
   music: string;
   omitted: number[];
   events: Record<number, EventInfo>;
@@ -47,6 +58,7 @@ export type Draft = {
 export type Film = {
   slug: string;
   clips?: number[];
+  motion?: MotionId;
   portraitClips?: boolean;
   name: string;
   description: string;
@@ -122,7 +134,51 @@ const mithila: Film = {
     seconds: (mithilaCuts[i + 1] - mithilaCuts[i]) / 24,
   })),
 };
+// One continuous 24-second film. Its date and venue chapters edit the same event.
+export const motionEvent = 2;
+const motionFilms = (Object.keys(collection) as MotionId[]).map((slug): Film => {
+  const {
+    title,
+    subtitle,
+    first,
+    second,
+    occasion,
+    city,
+    venue,
+    date,
+    time,
+    welcome,
+    closing,
+    cuts,
+  } = collection[slug];
+  const [names, when, where, end] = cuts;
+  return {
+    slug,
+    motion: slug,
+    name: title,
+    description: subtitle,
+    shots: [
+      { title: "Welcome", kind: "intro", seconds: names },
+      { title: "Couple", kind: "names", seconds: when - names },
+      event("Date & time", where - when),
+      { title: "Venue", kind: "place", seconds: end - where },
+      { title: "Finale", kind: "end", seconds: 24 - end },
+    ],
+    sample: {
+      first,
+      second,
+      occasion,
+      city,
+      welcome,
+      closing,
+      music: slug,
+      omitted: [],
+      events: { [motionEvent]: details(date, time, venue) },
+    },
+  };
+});
 export const films: Film[] = [
+  ...motionFilms,
   mithila,
   siyaRam,
   {
@@ -207,6 +263,8 @@ export function validate(f: Film, d: Draft) {
     d.omitted.some((i) => !Number.isInteger(i) || !f.shots[i]?.optional)
   )
     return "Check your draft.";
+  if (f.motion && (!ok(d.occasion ?? "", 26) || !ok(d.city ?? "", 30)))
+    return "Check the occasion in Couple and the city in Venue.";
   if (!ok(d.first, 22) || !ok(d.second, 22)) return "Add both names in Couple.";
   if (!ok(d.welcome, 48) || !ok(d.closing, 48)) return "Check the welcome and finale messages.";
   for (const s of timeline(f, d)) {
@@ -222,6 +280,7 @@ export function validate(f: Film, d: Draft) {
       !/^([01]\d|2[0-3]):[0-5]\d$/.test(e.time) ||
       !Number.isFinite(Date.parse(e.date)) ||
       new Date(e.date).toISOString().slice(0, 10) !== e.date ||
+      (f.motion && e.same) ||
       !ok(venue(f, d, s.index), 58)
     )
       return "Complete the date, time and venue for " + s.title + ".";

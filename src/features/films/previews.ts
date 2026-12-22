@@ -9,7 +9,7 @@ export const videoItems = films.map((film) => {
       squareClip: !!film.clips && !film.portraitClips,
       title: film.name,
       description: film.description,
-      style: "Wedding film",
+      style: film.motion ? film.sample.occasion + " film" : "Wedding film",
       editor: "/invitations/videos?film=" + encodeURIComponent(film.slug),
       poster: art(film, 1),
       video: "/films/" + film.slug + ".mp4",

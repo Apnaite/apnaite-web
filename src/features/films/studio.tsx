@@ -25,6 +25,7 @@ import { useDraft } from "@/features/dashboard/use-draft";
 import type { CatalogueTemplate } from "@/features/templates/catalogue";
 import {
   art,
+  motionEvent,
   fonts,
   timeline,
   duration,
@@ -41,6 +42,8 @@ import { useShortlist } from "@/features/invitations/collection/use-shortlist";
 import { TemplateReel } from "@/features/invitations/collection/template-reel";
 import { videoItems } from "./previews";
 import { draw } from "./draw";
+import { loadMotion, type PaintFilm } from "./motion/renderer";
+import { collection, type MotionId } from "./motion/collection";
 import s from "./studio.module.css";
 
 const path = "/invitations/videos";
@@ -91,7 +94,7 @@ export function Gallery({ templates }: { templates: CatalogueTemplate[] }) {
         </h1>
         <p>Watch a film, add your details and share it as an MP4.</p>
       </div>
-      <section aria-label="Wedding films" className={s.gallery}>
+      <section aria-label="Invitation films" className={s.gallery}>
         {available.map(({ templateId, title, design, likeCount, starterLikes }, index) => (
           <article key={templateId} className={s.card}>
             <button
@@ -140,27 +143,54 @@ export function Gallery({ templates }: { templates: CatalogueTemplate[] }) {
   );
 }
 
-async function loadArt(film: Film) {
-  const images = film.shots.map((_, i) => {
-    const img = new Image();
-    img.src = art(film, i);
-    return img;
-  });
-  await Promise.all([
+type Artwork = { images: HTMLImageElement[]; paint?: PaintFilm };
+async function loadArt(film: Film): Promise<Artwork> {
+  const images = film.motion
+    ? []
+    : film.shots.map((_, i) => {
+        const img = new Image();
+        img.src = art(film, i);
+        return img;
+      });
+  const [paint] = await Promise.all([
+    film.motion
+      ? loadMotion(film.motion, {
+          Path2D,
+          createCanvas: () => document.createElement("canvas"),
+          image: async (url) => {
+            const image = new Image();
+            image.src = url;
+            await image.decode();
+            return image;
+          },
+        })
+      : undefined,
     ...images.map((img) => img.decode()),
     ...Object.entries(fonts).map(async ([family, url]) => {
+      if (family === "FilmCinzel" && !film.motion) return;
       if (!Array.from(document.fonts).some((face) => face.family === family)) {
         const face = new FontFace(family, "url(/fonts/" + url + ".woff2)");
         document.fonts.add(await face.load());
       }
     }),
   ]);
-  return images;
+  return { images, paint };
 }
 
 type TargetField =
-  "first" | "second" | "welcome" | "closing" | "parents" | "venue" | "date" | "time";
+  | "first"
+  | "second"
+  | "welcome"
+  | "closing"
+  | "parents"
+  | "venue"
+  | "date"
+  | "time"
+  | "city"
+  | "occasion";
 const labels: Record<TargetField, string> = {
+  city: "City",
+  occasion: "Occasion",
   first: "First name",
   second: "Second name",
   welcome: "Opening message",
@@ -171,12 +201,44 @@ const labels: Record<TargetField, string> = {
   time: "Time",
 };
 
+type Stop = [TargetField, number, number?, number?];
+function motionStops(id: MotionId, scene: number): Stop[] {
+  const [welcome, first, second, date, time, venue, city, closing] = collection[id].hotspots.map(
+    (y) => y / 12.8,
+  );
+  switch (scene) {
+    case 0:
+      return [["welcome", welcome]];
+    case 1:
+      return first === second
+        ? [
+            ["first", first, 7, 43],
+            ["second", second, 50, 43],
+          ]
+        : [
+            ["first", first],
+            ["second", second],
+          ];
+    case 2:
+      return [
+        ["date", date],
+        ["time", time],
+      ];
+    case 3:
+      return [
+        ["venue", venue],
+        ["city", city],
+      ];
+    default:
+      return [["closing", closing]];
+  }
+}
 function Player({
   film,
   draft,
   index,
   review,
-  images,
+  artwork,
   loadError,
   update,
   track,
@@ -187,7 +249,7 @@ function Player({
   draft: Draft;
   index: number;
   review: boolean;
-  images: HTMLImageElement[];
+  artwork: Artwork | undefined;
   loadError: string;
   select: (i: number) => void;
   update: (patch: Partial<Draft>) => void;
@@ -233,7 +295,7 @@ function Player({
         draft={draft}
         index={index}
         review={review}
-        images={images}
+        artwork={artwork}
         update={update}
         track={track}
         audition={audition}
@@ -270,7 +332,7 @@ function Playback({
   draft,
   index,
   review,
-  images,
+  artwork,
   update,
   muted,
   toggleMute,
@@ -283,7 +345,7 @@ function Playback({
   draft: Draft;
   index: number;
   review: boolean;
-  images: HTMLImageElement[];
+  artwork: Artwork | undefined;
   update: (patch: Partial<Draft>) => void;
   muted: boolean;
   toggleMute: () => void;
@@ -309,8 +371,9 @@ function Playback({
   const active = sequence.find((s) => at < s.start + s.seconds) ?? sequence[sequence.length - 1];
   const i = active.index;
   const local = at - active.start;
-  const eventIndex =
-    active.kind === "intro" && film.portraitClips
+  const eventIndex = film.motion
+    ? motionEvent
+    : active.kind === "intro" && film.portraitClips
       ? film.shots.findIndex((shot) => shot.kind === "event" && !shot.optional)
       : i;
   const info = draft.events[eventIndex];
@@ -356,9 +419,13 @@ function Playback({
   }, [videoTime, videoId, loaded, playing]);
   useLayoutEffect(() => {
     const ctx = canvas.current?.getContext("2d");
-    if (!ctx || !images.length) return;
+    if (!ctx || !artwork) return;
+    if (artwork.paint) {
+      artwork.paint(ctx, draft, at);
+      return;
+    }
     const paint = () => {
-      const frames: CanvasImageSource[] = images.slice();
+      const frames: CanvasImageSource[] = artwork.images.slice();
       const source = clip.current;
       if (
         source &&
@@ -394,6 +461,8 @@ function Playback({
       });
     }
     const base = elapsed.current;
+    // Match the export frame rate on high-refresh screens.
+    const fps = film.motion ? 30 : film.portraitClips ? 24 : 0;
     let start: number | undefined;
     let frame = 0;
     const tick = (now: number) => {
@@ -410,7 +479,7 @@ function Playback({
         setHasPlayed(false);
         return;
       }
-      if (!film.portraitClips || Math.floor(t * 24) !== Math.floor(elapsed.current * 24)) {
+      if (!fps || Math.floor(t * fps) !== Math.floor(elapsed.current * fps)) {
         setPosition(t);
       }
       elapsed.current = t;
@@ -421,9 +490,10 @@ function Playback({
       cancelAnimationFrame(frame);
       sound.pause();
     };
-  }, [len, playing, film.portraitClips, syncToScore, track]);
-  const stops: [TargetField, number, number?, number?][] =
-    active.kind === "names"
+  }, [len, playing, film.portraitClips, film.motion, syncToScore, track]);
+  const stops: Stop[] = film.motion
+    ? motionStops(film.motion, i)
+    : active.kind === "names"
       ? [
           ["first", 68],
           ["second", 83],
@@ -451,7 +521,7 @@ function Playback({
   }
   const value = editing
     ? editing === "venue"
-      ? venue(film, draft, i)
+      ? venue(film, draft, eventIndex)
       : editing === "time" || editing === "date"
         ? info[editing]
         : draft[editing]
@@ -524,7 +594,13 @@ function Playback({
                 autoFocus
                 type={editing === "date" || editing === "time" ? editing : "text"}
                 maxLength={
-                  editing === "venue" ? 58 : editing === "first" || editing === "second" ? 22 : 48
+                  editing === "city"
+                    ? 30
+                    : editing === "venue"
+                      ? 58
+                      : editing === "first" || editing === "second"
+                        ? 22
+                        : 48
                 }
                 value={value ?? ""}
                 onFocus={(e) => {
@@ -542,7 +618,7 @@ function Playback({
       <audio loop={!syncToScore} ref={audio} muted={muted} preload="metadata" src={track} />
       <div className={s.controls}>
         <button
-          disabled={!images.length}
+          disabled={!artwork}
           onClick={toggle}
           aria-label={playing ? "Pause" : review ? "Play film" : "Play scene"}
         >
@@ -694,9 +770,10 @@ function Export({
 /** Incomplete fields are valid while editing. Only persist fields the editor actually owns. */
 function readFilmDraft(film: Film, tracks: FilmTrack[], value: unknown): Draft | null {
   if (!value || typeof value !== "object") return null;
-  const { first, second, welcome, closing, parents, music, omitted, events } =
+  const { first, second, welcome, closing, parents, music, omitted, events, city, occasion } =
     value as Partial<Draft>;
   if (
+    (film.motion && (typeof city !== "string" || typeof occasion !== "string")) ||
     typeof first !== "string" ||
     typeof second !== "string" ||
     typeof welcome !== "string" ||
@@ -727,7 +804,17 @@ function readFilmDraft(film: Film, tracks: FilmTrack[], value: unknown): Draft |
   // Retired tracks should not make a host lose the rest of their saved film.
   const selected =
     music === "silent" || tracks.some((t) => t.slug === music) ? music : film.sample.music;
-  return { first, second, welcome, parents, closing, music: selected, omitted, events: details };
+  return {
+    first,
+    second,
+    welcome,
+    parents,
+    closing,
+    music: selected,
+    omitted,
+    events: details,
+    ...(film.motion ? { city, occasion } : {}),
+  };
 }
 
 export function Studio({
@@ -739,13 +826,13 @@ export function Studio({
   templateId: string;
   tracks: FilmTrack[];
 }) {
-  const [images, setImages] = useState<HTMLImageElement[]>([]);
+  const [artwork, setArtwork] = useState<Artwork>();
   const [loadError, setLoadError] = useState("");
   useEffect(() => {
     let alive = true;
     loadArt(film)
       .then((imgs) => {
-        if (alive) setImages(imgs);
+        if (alive) setArtwork(imgs);
       })
       .catch(() => {
         if (alive) setLoadError("Could not load the scenes. Refresh to retry.");
@@ -820,16 +907,17 @@ export function Studio({
     setDraft((current) => ({ ...current, ...patch }));
     setRevision((v) => v + 1);
   }
-  const info = draft.events[index];
+  const eventIndex = film.motion ? motionEvent : index;
+  const info = draft.events[eventIndex];
   function editEvent(patch: Partial<EventInfo>) {
-    update({ events: { ...draft.events, [index]: { ...info, ...patch } } });
+    update({ events: { ...draft.events, [eventIndex]: { ...info, ...patch } } });
   }
   const playerDraft = skipped
     ? { ...draft, omitted: draft.omitted.filter((i) => i !== index) }
     : draft;
   const textField = (
     label: string,
-    field: "parents" | "welcome" | "closing" | "first" | "second",
+    field: "parents" | "welcome" | "closing" | "first" | "second" | "occasion" | "city",
     maxLength: number,
   ) => (
     <label>
@@ -960,6 +1048,7 @@ export function Studio({
                       {textField("First name", "first", 22)}
                       {textField("Second name", "second", 22)}
                     </div>
+                    {film.motion && textField("Occasion", "occasion", 26)}
                     <p>
                       Click the names in the video to edit them. They’ll also appear in the finale.
                     </p>
@@ -987,26 +1076,29 @@ export function Studio({
                 {skipped ? (
                   <p>This scene will be skipped. Your details are saved if you add it back.</p>
                 ) : (
-                  info && (
+                  info &&
+                  (shot.kind === "event" || shot.kind === "place") && (
                     <>
-                      <div className={s.pair}>
-                        <label>
-                          Date
-                          <input
-                            type="date"
-                            value={info.date}
-                            onChange={(e) => editEvent({ date: e.target.value })}
-                          />
-                        </label>
-                        <label>
-                          Time
-                          <input
-                            type="time"
-                            value={info.time}
-                            onChange={(e) => editEvent({ time: e.target.value })}
-                          />
-                        </label>
-                      </div>
+                      {shot.kind === "event" && (
+                        <div className={s.pair}>
+                          <label>
+                            Date
+                            <input
+                              type="date"
+                              value={info.date}
+                              onChange={(e) => editEvent({ date: e.target.value })}
+                            />
+                          </label>
+                          <label>
+                            Time
+                            <input
+                              type="time"
+                              value={info.time}
+                              onChange={(e) => editEvent({ time: e.target.value })}
+                            />
+                          </label>
+                        </div>
+                      )}
                       {shot.optional && (
                         <label className={s.check}>
                           <input
@@ -1017,7 +1109,7 @@ export function Studio({
                           Same venue as the wedding
                         </label>
                       )}
-                      {!info.same && (
+                      {!info.same && (!film.motion || shot.kind === "place") && (
                         <label>
                           Venue
                           <input
@@ -1028,6 +1120,7 @@ export function Studio({
                           />
                         </label>
                       )}
+                      {shot.kind === "place" && textField("City", "city", 30)}
                     </>
                   )
                 )}
@@ -1087,7 +1180,7 @@ export function Studio({
         </div>
         <Player
           key={track ?? "silent"}
-          images={images}
+          artwork={artwork}
           select={setIndex}
           loadError={loadError}
           update={update}
