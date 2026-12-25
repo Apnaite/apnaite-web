@@ -979,7 +979,7 @@ export function Studio({
   return (
     <div className={s.page}>
       <Header editing />
-      <RecordDesignView design={templateId} />
+      <RecordDesignView slug={film.slug} design={templateId} />
       <div className={s.studio}>
         <div className={s.sheet}>
           <div className={s.eyebrow}>

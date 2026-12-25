@@ -1,7 +1,7 @@
 export type AuthUser = {
   id: string;
   /**
-   * ANONYMOUS: an account made silently on the visitor's first save. It has no phone and lives
+   * ANONYMOUS: an account made silently on the visitor's first save. It lives
    * in this browser only, until they sign in and it becomes REGISTERED.
    */
   type: "ANONYMOUS" | "REGISTERED";
@@ -91,6 +91,13 @@ export function verifyOtp(phone: string, code: string) {
     "POST",
     { phone, code },
   );
+}
+
+/** `credential` is the ID token from Google's button. */
+export function verifyGoogle(credential: string) {
+  return authJson<UserResponse & { needsName: boolean; isNewUser: boolean }>("/google", "POST", {
+    credential,
+  });
 }
 
 /** The account this browser already has, or a new anonymous one. */

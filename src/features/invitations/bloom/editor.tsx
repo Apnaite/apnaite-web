@@ -630,7 +630,7 @@ export function BloomEditor({
       data-mode={review ? "review" : "edit"}
       aria-labelledby="invitation-editor-title"
     >
-      {!existing && <RecordDesignView design={templateId} />}
+      {!existing && <RecordDesignView slug={design.id} design={templateId} />}
       <div className={styles.inner}>
         <header className={cn(styles.intro, !review && sheetStyles.top)}>
           <Button href={routes.invitations} variant="link">
