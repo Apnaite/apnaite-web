@@ -75,7 +75,8 @@ function SwayingSprites({ sprites }: { sprites: readonly FxSprite[] }) {
             width={1}
             height={1}
             unoptimized
-            loading="eager"
+            // Lazy, so phones, which hide the flowers, never download them.
+            loading="lazy"
             data-sway=""
             className={styles.sprite}
             style={

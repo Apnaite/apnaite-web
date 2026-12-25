@@ -10,10 +10,20 @@ import { invitationTemplates } from "@/features/invitations/gallery/content";
 import { TemplateGrid } from "@/features/invitations/gallery/template-grid";
 
 import { invitationShowcase, sections } from "../../content";
+import type { PhoneGallery as Gallery } from "../../phone-designs";
+import { usePhone } from "../../use-phone";
 
 import styles from "./entrance.module.css";
+import { PhoneGallery } from "./phone-gallery";
 
-export function InvitationShowcase({ templates }: { templates: CatalogueTemplate[] }) {
+export function InvitationShowcase({
+  templates,
+  phoneGallery,
+}: {
+  templates: CatalogueTemplate[];
+  phoneGallery: Gallery;
+}) {
+  const phone = usePhone();
   const enabled = enabledDesigns(invitationTemplates, templates, "ANIMATED");
   const curated = invitationShowcase.featured.flatMap((id) =>
     enabled.filter((design) => design.id === id),
@@ -36,10 +46,11 @@ export function InvitationShowcase({ templates }: { templates: CatalogueTemplate
       id={sections.invitations}
       spacing="none"
       tabIndex={-1}
-      className={`${styles.showcase} scroll-mt-0 pt-[clamp(2rem,4.4svh,4.5rem)] pb-[clamp(1.5rem,4svh,3.5rem)]`}
+      className={`${styles.showcase} scroll-mt-0 pt-[clamp(2rem,4.4svh,4.5rem)] pb-[clamp(1.5rem,4svh,3.5rem)] max-md:py-0`}
       aria-labelledby="invitation-showcase-title"
     >
-      <div className={styles.runway}>
+      <PhoneGallery gallery={phoneGallery} />
+      <div className={`${styles.runway} max-md:hidden`}>
         <div className={styles.stage} data-fan-stage>
           <header className="mb-[clamp(1rem,2.6svh,2rem)] text-center">
             <Heading
@@ -79,13 +90,16 @@ export function InvitationShowcase({ templates }: { templates: CatalogueTemplate
             </nav>
           </header>
           <div className="h-full" data-fan-cards>
-            <TemplateGrid
-              templates={featured}
-              collection={{
-                href: `${routes.allInvitations}?format=animated`,
-                label: invitationShowcase.seeAll,
-              }}
-            />
+            {/* Not on phones: hidden there, its preview video would still download and play. */}
+            {!phone && (
+              <TemplateGrid
+                templates={featured}
+                collection={{
+                  href: `${routes.allInvitations}?format=animated`,
+                  label: invitationShowcase.seeAll,
+                }}
+              />
+            )}
           </div>
         </div>
       </div>

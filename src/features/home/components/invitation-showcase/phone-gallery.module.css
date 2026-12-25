@@ -1,0 +1,65 @@
+/* Phones: ivory paper, gold lines and designs in palace arches. */
+
+.gallery {
+  background: var(--palette-ivory-100);
+  --arch-border: var(--palette-cream-0);
+  --arch-shadow: drop-shadow(0 8px 10px rgb(60 40 0 / 0.16));
+}
+
+.lotus {
+  color: var(--palette-gold-700);
+}
+
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: clamp(16px, 6vw, 28px);
+  border-bottom: 1px solid var(--palette-gold-300);
+}
+
+.tabs button {
+  min-height: 44px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.tabs button[aria-pressed="true"] {
+  border-color: var(--palette-gold-700);
+  color: var(--foreground);
+}
+
+/* A two-page card stands whole inside the window, below the scallops. */
+.paper {
+  display: grid;
+  align-items: end;
+  height: 100%;
+  padding: 0 11% 7%;
+  background: var(--tint);
+}
+
+.kind {
+  color: var(--palette-gold-800);
+}
+
+.bar {
+  border-top: 1px solid var(--palette-gold-300);
+  background: var(--palette-ivory-100);
+}
+
+.seeAll {
+  position: relative;
+  border-radius: 4px;
+  color: var(--palette-gold-200);
+}
+
+.seeAll::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--palette-gold-500);
+  border-radius: 2px;
+  opacity: 0.55;
+}

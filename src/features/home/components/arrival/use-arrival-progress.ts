@@ -3,6 +3,7 @@
 import { useEffect, type RefObject } from "react";
 
 import { sections } from "../../content";
+import { PHONE_QUERY } from "../../use-phone";
 import type { ArrivalPhase } from "./types";
 
 /** [start, end] of each animated value, as a fraction of the total scroll distance. */
@@ -59,7 +60,7 @@ function ease(progress: number, start: number, end: number) {
 export function useArrivalProgress(
   wrapperRef: RefObject<HTMLElement | null>,
   stageRef: RefObject<HTMLElement | null>,
-  { hasGate }: { hasGate: boolean },
+  { hasGate, staticOnPhones }: { hasGate: boolean; staticOnPhones: boolean },
 ) {
   useEffect(() => {
     const wrapper = wrapperRef.current;
@@ -72,7 +73,9 @@ export function useArrivalProgress(
     const copyAction = stage.querySelector<HTMLElement>("[data-copy-action]");
     const tracks = Object.entries(hasGate ? gateTimeline : baseTimeline);
     const openedAt = hasGate ? 0.37 : 0.24;
-    const staticLayout = window.matchMedia(STATIC_QUERY);
+    const staticLayout = window.matchMedia(
+      STATIC_QUERY + (staticOnPhones ? ", " + PHONE_QUERY : ""),
+    );
 
     let frame = 0;
     let needsMeasure = true;
@@ -236,7 +239,7 @@ export function useArrivalProgress(
       staticLayout.removeEventListener("change", invalidate);
       observer.disconnect();
     };
-  }, [wrapperRef, stageRef, hasGate]);
+  }, [wrapperRef, stageRef, hasGate, staticOnPhones]);
 }
 
 /** Smoothly scrolls to the end of the scene (used by the "Scroll to open the gate" button). */

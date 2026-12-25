@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { useEffect, useRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 
 import { Button, Heading, Highlight, Text } from "@/components/ui";
@@ -8,10 +8,14 @@ import { routes } from "@/config/routes";
 import { cn } from "@/lib/utils";
 
 import { sections } from "../../content";
+import type { PhonePick } from "../../phone-designs";
+import { PHONE_QUERY } from "../../use-phone";
 import styles from "./arrival.module.css";
 import { PhotoFxLayer } from "./atmosphere/photo-fx-layer";
 import { WindPetals } from "./atmosphere/wind-petals";
 import { motionAllowed } from "./atmosphere/wind";
+import { LotusLine } from "../palace/lotus-line";
+import { PhonePicks } from "./phone-picks";
 import type { ArrivalScene } from "./types";
 import { scrollToSceneEnd, useArrivalProgress } from "./use-arrival-progress";
 
@@ -19,18 +23,24 @@ type ArrivalHeroProps = {
   scene: ArrivalScene;
   /** The site header, drawn over the photo. */
   header: ReactNode;
+  /** Designs shown on the first screen on phones. */
+  phonePicks?: PhonePick[];
 };
 
 /**
  * Full-screen hero that plays a scroll animation: the gate opens, the camera walks into the
  * courtyard and a caption card fades in. Pick the scene with the `scene` prop.
+ * With `scene.phone`, phones get a still first screen with real designs instead.
  */
-export function ArrivalHero({ scene, header }: ArrivalHeroProps) {
+export function ArrivalHero({ scene, header, phonePicks = [] }: ArrivalHeroProps) {
   // Photos are served as-is (`unoptimized`): they are already compressed 1536px WebP files,
   // and on-the-fly resizing would only delay the first frame.
   const wrapperRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  useArrivalProgress(wrapperRef, stageRef, { hasGate: Boolean(scene.gate) });
+  useArrivalProgress(wrapperRef, stageRef, {
+    hasGate: Boolean(scene.gate),
+    staticOnPhones: Boolean(scene.phone),
+  });
 
   // Swaying flowers and petals: only for visitors who allow motion.
   useEffect(() => {
@@ -62,7 +72,17 @@ export function ArrivalHero({ scene, header }: ArrivalHeroProps) {
   };
 
   const isLightCard = scene.id === "under-the-lights";
+  const { phone } = scene;
   const { createInvitation } = scene.arrival;
+  const { props: approachPhoto } = getImageProps({
+    src: scene.approach.src,
+    width: scene.approach.width,
+    height: scene.approach.height,
+    alt: "",
+    unoptimized: true,
+    loading: "eager",
+    fetchPriority: "high",
+  });
   const nextSection = createInvitation ? sections.invitations : sections.howItWorks;
 
   return (
@@ -70,6 +90,7 @@ export function ArrivalHero({ scene, header }: ArrivalHeroProps) {
       ref={wrapperRef}
       id="top"
       data-scene={scene.id}
+      data-phone={phone ? "" : undefined}
       aria-labelledby="hero-title"
       className={cn(styles.arrival, "scope-inverse")}
     >
@@ -82,7 +103,8 @@ export function ArrivalHero({ scene, header }: ArrivalHeroProps) {
             sizes="100vw"
             alt=""
             unoptimized
-            loading="eager"
+            // Lazy, so phones that hide this photo never download it.
+            loading="lazy"
             className={cn(styles.photo, styles.interior)}
           />
           <div className={styles.threshold}>
@@ -94,20 +116,16 @@ export function ArrivalHero({ scene, header }: ArrivalHeroProps) {
                 sizes="150vw"
                 alt=""
                 unoptimized
-                loading="eager"
+                // Shown once the gate can open. Lazy, so phones never download it.
+                loading="lazy"
                 className={cn(styles.photo, styles.thresholdPhoto)}
               />
             ) : null}
-            <Image
-              src={scene.approach.src}
-              width={scene.approach.width}
-              height={scene.approach.height}
-              sizes="100vw"
-              alt=""
-              unoptimized
-              preload
-              className={cn(styles.photo, styles.approach)}
-            />
+            {/* On phones the same picture is the scene's phone photo, so only one is downloaded. */}
+            <picture>
+              {phone && <source media={PHONE_QUERY} srcSet={phone.photo} />}
+              <img {...approachPhoto} alt="" className={cn(styles.photo, styles.approach)} />
+            </picture>
             {scene.approach.fx ? <PhotoFxLayer fx={scene.approach.fx} /> : null}
           </div>
           {scene.gate ? (
@@ -129,12 +147,21 @@ export function ArrivalHero({ scene, header }: ArrivalHeroProps) {
         {header}
 
         <div className={styles.copy}>
+          {phone && <LotusLine className={styles.lotus} />}
           <Heading id="hero-title" size="display">
             {scene.heading.lead} <Highlight>{scene.heading.highlight}</Highlight>
           </Heading>
           <Text size="lg" weight="medium" className="text-foreground">
-            {scene.description}
+            {phone ? (
+              <>
+                <span className="max-md:hidden">{scene.description}</span>
+                <span className="md:hidden">{phone.description}</span>
+              </>
+            ) : (
+              scene.description
+            )}
           </Text>
+          {phone && phonePicks.length > 0 && <PhonePicks picks={phonePicks} />}
           {scene.createInvitation && (
             <Button
               href={routes.allInvitations}
@@ -144,8 +171,22 @@ export function ArrivalHero({ scene, header }: ArrivalHeroProps) {
               data-copy-action
               className={cn(styles.copyAction, "px-7 font-extrabold md:h-14 md:px-9 md:text-base")}
             >
-              {scene.createInvitation}
+              {phone ? (
+                <>
+                  <span className="max-md:hidden">{scene.createInvitation}</span>
+                  <span className="md:hidden">{phone.action}</span>
+                </>
+              ) : (
+                scene.createInvitation
+              )}
             </Button>
+          )}
+          {phone && (
+            <ol className={styles.steps}>
+              {phone.steps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
           )}
         </div>
 

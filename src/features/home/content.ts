@@ -25,6 +25,12 @@ export const weddingHouseScene: ArrivalScene = {
   description:
     "Design your invitation, send it to your people, and plan every function in one place.",
   createInvitation: "Create invitation",
+  phone: {
+    photo: "/images/landing/courtyard.webp",
+    description: "Pick a design, add your details and share it on WhatsApp.",
+    action: "Choose a design",
+    steps: ["Choose", "Add details", "Share"],
+  },
   arrival: {
     title: "Make it yours.",
     description:
@@ -143,6 +149,31 @@ export const invitationShowcase = {
     "palace-express",
     "jashn-noir",
     "rambagh-palace",
+  ],
+} as const;
+
+/** Homepage on phones: the designs on the first screen, and the grid below it. */
+export const phoneHome = {
+  /** The first one is in the middle, then left and right. */
+  picks: ["sheesh-mahal", "ram-mandir", "shikara-lake"],
+  gallery: { title: "Pick a design you love", seeAll: "See all designs" },
+  formats: {
+    all: { filter: "All", label: "" },
+    animated: { filter: "Animated", label: "Animated" },
+    video: { filter: "Videos", label: "Video" },
+    paper: { filter: "Cards", label: "Two-page card" },
+  },
+  /** Shown first, in this order. "All" takes the first six; each filter takes its own format. */
+  featured: [
+    "rambagh-palace",
+    "siya-ram",
+    "shubh-vivah",
+    "ivory-marigold",
+    "mogra-tide",
+    "gulmohar-house",
+    "lotus-dawn",
+    "palace-express",
+    "jashn-noir",
   ],
 } as const;
 
