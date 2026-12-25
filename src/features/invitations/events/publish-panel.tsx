@@ -2,7 +2,7 @@
 
 import { track } from "@/lib/analytics";
 import { Check, KeyRound, Link2, MessageCircle, Trash2 } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import { useId, useRef, useState } from "react";
 
 import { Button, Field, Input, Label, Textarea } from "@/components/ui";

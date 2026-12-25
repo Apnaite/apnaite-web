@@ -1,7 +1,7 @@
 "use client";
 import { track } from "@/lib/analytics";
 import { ArrowUpRight } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import { routes } from "@/config/routes";
 
 import { Button } from "@/components/ui";

@@ -1,6 +1,6 @@
 "use client";
 import { track, templateAction } from "@/lib/analytics";
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import {
   ArrowLeft,
   ArrowRight,

@@ -10,7 +10,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import { useRef, useState } from "react";
 
 import { InvitationMusic } from "../components/invitation-music";

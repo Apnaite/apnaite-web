@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore, type ReactNode } from "react";
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import { routes } from "@/config/routes";
 import { readInvitationFragment } from "@/features/invitations/share-link";
 

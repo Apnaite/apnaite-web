@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 
 import { bloomDesign, type BloomInvitation } from "../bloom/content";
 import { InvitationMusic } from "../components/invitation-music";
