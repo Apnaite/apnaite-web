@@ -358,7 +358,7 @@ export function TemplateReel({
           );
         })}
       </div>
-      <RecordDesignView design={item.templateId} />
+      <RecordDesignView slug={item.design.id} design={item.templateId} />
       {(likes.error || saveError) && (
         <div className={styles.error} role="alert">
           {likes.error || "Couldn’t update your shortlist."}

@@ -1,14 +1,18 @@
 "use client";
 
-import { ArrowRight, Mail } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Heart, NotebookPen, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentProps, type FormEvent } from "react";
 
 import { Button, Field, Input } from "@/components/ui";
+import { googleClientId, phoneSignInEnabled } from "@/config/features";
+import { routes } from "@/config/routes";
 import { cn } from "@/lib/utils";
 
 import { AuthError, authMessage, requestOtp } from "./api";
 import { useAuth } from "./auth-provider";
+import { GoogleButton } from "./google-button";
 import styles from "./login.module.css";
 
 const codeLength = 6;
@@ -50,32 +54,9 @@ function PhoneInput({ className, ...props }: ComponentProps<typeof Input>) {
   );
 }
 
-function GoogleMark() {
-  return (
-    <svg viewBox="0 0 48 48" aria-hidden className={styles.googleMark}>
-      <path
-        fill="#EA4335"
-        d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"
-      />
-      <path
-        fill="#4285F4"
-        d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.24 5.48-4.76 7.18l7.73 6c4.51-4.18 7.07-10.34 7.07-17.65Z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M10.53 28.59a14.4 14.4 0 0 1 0-9.18l-7.98-6.19a24 24 0 0 0 0 21.56l7.98-6.19Z"
-      />
-      <path
-        fill="#34A853"
-        d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"
-      />
-    </svg>
-  );
-}
-
 export function LoginForm({ returnTo }: { returnTo: string }) {
   const router = useRouter();
-  const { user: account, signInWithCode, updateName } = useAuth();
+  const { user: account, signInWithCode, signInWithGoogle, updateName } = useAuth();
   // An anonymous account is not a login: signing in turns it into this host's account.
   const user = account?.type === "REGISTERED" ? account : null;
   const [phoneInput, setPhoneInput] = useState("");
@@ -83,7 +64,7 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
   const [name, setName] = useState("");
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [now, setNow] = useState(0);
-  const [pending, setPending] = useState<"send" | "verify" | "name" | null>(null);
+  const [pending, setPending] = useState<"send" | "verify" | "google" | "name" | null>(null);
   const [error, setError] = useState("");
 
   const step = user ? (user.name ? "complete" : "name") : challenge ? "code" : "phone";
@@ -176,6 +157,18 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
     }
   }
 
+  async function submitGoogle(credential: string) {
+    setPending("google");
+    setError("");
+    try {
+      await signInWithGoogle(credential);
+    } catch (error) {
+      setError(authMessage(error));
+    } finally {
+      setPending(null);
+    }
+  }
+
   async function submitName(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
@@ -205,62 +198,77 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
   return (
     <section className={styles.panel} aria-labelledby="login-title">
       <div className={styles.step} key={step}>
-        <p className={styles.kicker}>Host account</p>
-
         {step === "phone" && (
           <>
             <h1 className={styles.title} id="login-title">
-              Sign in to Apnaite
+              Make it yours
             </h1>
-            <p className={styles.lead}>Create or edit invitations for your celebration.</p>
+            <p className={styles.lead}>Sign in to save and edit your invitations.</p>
 
-            <form
-              className={styles.form}
-              noValidate
-              onSubmit={submitPhone}
-              aria-busy={Boolean(pending)}
-            >
-              <Field label="Mobile number" error={error || undefined}>
-                <PhoneInput
-                  ref={inputRef}
-                  type="tel"
-                  name="phone"
-                  aria-label="Mobile number, defaults to country code +91"
-                  placeholder="98765 43210"
-                  autoComplete="tel"
-                  inputMode="tel"
-                  maxLength={32}
-                  required
-                  className={styles.input}
-                  value={phoneInput}
-                  onChange={(event) => {
-                    setPhoneInput(event.currentTarget.value);
-                    setError("");
-                  }}
-                />
-              </Field>
-              <Button
-                type="submit"
-                size="lg"
-                fullWidth
-                className={styles.primary}
-                disabled={Boolean(pending)}
+            {googleClientId && (
+              <GoogleButton onCredential={submitGoogle} busy={pending === "google"} />
+            )}
+            {googleClientId && phoneSignInEnabled && (
+              <div className={styles.divider}>or use your phone</div>
+            )}
+            {error && !phoneSignInEnabled && <p className={styles.error}>{error}</p>}
+
+            {phoneSignInEnabled && (
+              <form
+                className={styles.form}
+                noValidate
+                onSubmit={submitPhone}
+                aria-busy={Boolean(pending)}
               >
-                {pending === "send" ? "Sending code…" : "Send code"}
-                <ArrowRight aria-hidden />
-              </Button>
-            </form>
+                <Field label="Mobile number" error={error || undefined}>
+                  <PhoneInput
+                    ref={inputRef}
+                    type="tel"
+                    name="phone"
+                    aria-label="Mobile number, defaults to country code +91"
+                    placeholder="Enter mobile number"
+                    autoComplete="tel"
+                    inputMode="tel"
+                    maxLength={32}
+                    required
+                    className={styles.input}
+                    value={phoneInput}
+                    onChange={(event) => {
+                      setPhoneInput(event.currentTarget.value);
+                      setError("");
+                    }}
+                  />
+                </Field>
+                <Button
+                  type="submit"
+                  size="lg"
+                  fullWidth
 
-            <div className={styles.alternatives}>
-              <button type="button" className={styles.google} disabled>
-                <GoogleMark />
-                <span>Continue with Google</span>
-                <span className={styles.googleAvailability}>Soon</span>
-              </button>
-            </div>
+                  disabled={Boolean(pending)}
+                >
+                  {pending === "send" ? "Sending code…" : "Send code"}
+                  <ArrowRight aria-hidden />
+                </Button>
+              </form>
+            )}
+            <ul className={styles.benefits} aria-label="Invitation benefits">
+              <li>
+                <Heart aria-hidden />
+                Free to start
+              </li>
+              <li>
+                <NotebookPen aria-hidden />
+                Save drafts
+              </li>
+              <li>
+                <Send aria-hidden />
+                Easy sharing
+              </li>
+            </ul>
             <p className={styles.guest}>
-              <Mail size={14} aria-hidden />
-              <span>Joining a celebration? Open the invitation link from your host.</span>
+              Here as a guest? Open your invitation link.
+              <br />
+              No sign-in needed.
             </p>
           </>
         )}
@@ -317,7 +325,7 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
                 type="submit"
                 size="lg"
                 fullWidth
-                className={styles.primary}
+
                 disabled={Boolean(pending) || expired}
               >
                 {pending === "verify" ? "Verifying…" : "Verify and sign in"}
@@ -374,7 +382,7 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
                 type="submit"
                 size="lg"
                 fullWidth
-                className={styles.primary}
+
                 disabled={Boolean(pending)}
               >
                 {pending === "name" ? "Saving…" : "Continue"}
@@ -401,6 +409,11 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
           </p>
         )}
       </div>
+      <footer className={styles.legal}>
+        <Link href={routes.privacy}>Privacy Policy</Link>
+        <span aria-hidden>·</span>
+        <Link href={routes.terms}>Terms of Use</Link>
+      </footer>
     </section>
   );
 }

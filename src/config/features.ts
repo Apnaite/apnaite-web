@@ -4,11 +4,18 @@
  */
 
 /**
- * Sign-in (phone code). Off until the API can send codes by SMS or WhatsApp: hosts then create,
- * edit and share invitations with their private edit link. Set NEXT_PUBLIC_SIGN_IN=on to show
- * the Sign in links and the /login page.
+ * Sign in with Google: the OAuth client ID, the same as the API's GOOGLE_CLIENT_ID. Not a secret.
  */
-export const signInEnabled = process.env.NEXT_PUBLIC_SIGN_IN === "on";
+export const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "";
+
+/** Sign-in with a phone code. Off until the API can send codes by SMS or WhatsApp. */
+export const phoneSignInEnabled = process.env.NEXT_PUBLIC_SIGN_IN === "on";
+
+/**
+ * Shows the Sign in links and the /login page when there is at least one way to sign in.
+ * Without one, hosts create, edit and share invitations with their private edit link.
+ */
+export const signInEnabled = googleClientId !== "" || phoneSignInEnabled;
 
 /**
  * "Use my audio" in the video studio: the host's own song instead of a catalogue soundtrack.

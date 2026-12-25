@@ -20,7 +20,7 @@ export async function DesignSample({
   if (!template) return <ExistingPreview>{children}</ExistingPreview>;
   return (
     <>
-      <RecordDesignView design={template.id} />
+      <RecordDesignView slug={slug} design={template.id} />
       <SampleUse id={template.id} slug={slug} title={template.title} format={format} />
       <TemplateMusic value={template.audioTracks}>{children}</TemplateMusic>
     </>

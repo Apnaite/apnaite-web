@@ -291,7 +291,7 @@ export function CardEditor({
         !review && sheetStyles.root,
       )}
     >
-      {!existing && <RecordDesignView design={templateId} />}
+      {!existing && <RecordDesignView slug={design.id} design={templateId} />}
       <header className={cn(!review && sheetStyles.top)}>
         <Button href={routes.twoPageInvitations} variant="link" className="min-h-10">
           <ArrowLeft aria-hidden /> All designs

@@ -35,6 +35,10 @@ development login, every code is `111111` (the API's `DEV_OTP_CODE`); the code i
 printed in the backend terminal. The API's Swagger docs also open at
 http://localhost:3000/api/docs.
 
+Google sign-in shows on `/login` when `NEXT_PUBLIC_GOOGLE_CLIENT_ID` is set, here and as the API's
+`GOOGLE_CLIENT_ID`. The backend README has the Google Cloud steps. The phone form also needs
+`NEXT_PUBLIC_SIGN_IN=on`.
+
 Set `APNAITE_API_ORIGIN` to the hosted API origin when building for deployment, and include
 the frontend's origin in the backend's `FRONTEND_ORIGINS`.
 

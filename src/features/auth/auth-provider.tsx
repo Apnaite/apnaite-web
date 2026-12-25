@@ -1,5 +1,7 @@
 "use client";
 
+import { rememberTemplate } from "./login-template";
+
 import { identifyAccount } from "@/lib/analytics";
 import {
   createContext,
@@ -19,6 +21,7 @@ import {
   logout,
   saveProfile,
   startAnonymous,
+  verifyGoogle,
   verifyOtp,
   type AuthUser,
 } from "./api";
@@ -35,6 +38,7 @@ type AuthContextValue = Session & {
    */
   ensureAccount: () => Promise<{ created: boolean }>;
   signInWithCode: (phone: string, code: string) => Promise<void>;
+  signInWithGoogle: (credential: string) => Promise<void>;
   updateName: (name: string) => Promise<void>;
   signOut: () => Promise<void>;
 };
@@ -149,6 +153,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [setUser],
   );
 
+  const signInWithGoogle = useCallback(
+    async (credential: string) => {
+      const { user } = await verifyGoogle(credential);
+      setUser(user);
+    },
+    [setUser],
+  );
+
   const updateName = useCallback(
     async (name: string) => {
       const startedAt = revision.current;
@@ -171,12 +183,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       if (!(error instanceof AuthError && error.status === 401)) throw error;
     }
+    rememberTemplate(null);
     setUser(null);
   }, [setUser]);
 
   const value = useMemo(
-    () => ({ ...session, refreshSession, ensureAccount, signInWithCode, updateName, signOut }),
-    [session, refreshSession, ensureAccount, signInWithCode, updateName, signOut],
+    () => ({
+      ...session,
+      refreshSession,
+      ensureAccount,
+      signInWithCode,
+      signInWithGoogle,
+      updateName,
+      signOut,
+    }),
+    [session, refreshSession, ensureAccount, signInWithCode, signInWithGoogle, updateName, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
