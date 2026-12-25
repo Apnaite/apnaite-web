@@ -12,7 +12,7 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import { routes } from "@/config/routes";
 import type { BloomInvitation } from "../bloom/content";
 import { scheduleTime, weddingCalendar, weddingDateLabel } from "../bloom/calendar";

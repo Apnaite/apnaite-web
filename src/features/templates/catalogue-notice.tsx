@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import { routes } from "@/config/routes";
 
 export function CatalogueNotice({ unavailable = false }: { unavailable?: boolean }) {

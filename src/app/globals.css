@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../styles/theme.css";
+@import "../styles/feedback.css";
 
 /*
  * Base styles only. Colours come from src/styles/theme.css; don't add any here.

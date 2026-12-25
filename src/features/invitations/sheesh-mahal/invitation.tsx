@@ -2,7 +2,7 @@
 
 import { ArrowUpRight, ChevronDown, Pause, Play } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { routes } from "@/config/routes";

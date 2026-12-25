@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import { Container } from "@/components/layout";
 
 type Item = { title: string; text: React.ReactNode };

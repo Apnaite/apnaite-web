@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowRight, CalendarPlus, MapPin, Music2, RotateCcw, VolumeX, X } from "lucide-react";
 
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import { routes } from "@/config/routes";
 import { scheduleTime, weddingCalendar } from "../bloom/calendar";
 import type { BloomInvitation } from "../bloom/content";

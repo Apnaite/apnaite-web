@@ -3,7 +3,7 @@
 import { track as trackEvent } from "@/lib/analytics";
 import { ArrowRight, ArrowUpRight, Play, Square } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import { routes } from "@/config/routes";
 import { useCallback, useEffect, type CSSProperties, useRef, useState } from "react";
 

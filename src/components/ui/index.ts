@@ -7,9 +7,11 @@ export { Card, CardDescription, CardFooter, CardHeader, CardMedia, CardTitle } f
 export { Dialog } from "./dialog";
 export { Field, Input, Label, Select, Textarea } from "./form";
 export { IconTile } from "./icon-tile";
+export { Link } from "./link";
 export { ListRow } from "./list-row";
 export { NumberStepper } from "./number-stepper";
 export { ProgressBar, ProgressLegend, type ProgressSegment, type ProgressTone } from "./progress";
 export { Separator } from "./separator";
+export { Skeleton } from "./skeleton";
 export { StatTile } from "./stat-tile";
 export { Eyebrow, Heading, Highlight, Text } from "./typography";

@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowDown, CalendarDays, MapPin, RotateCcw } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import { useState, type CSSProperties } from "react";
 import { weddingCalendar, weddingDateLabel, scheduleDay, scheduleTime } from "../bloom/calendar";
 import type { BloomInvitation } from "../bloom/content";

@@ -2,7 +2,7 @@
 
 import { track } from "@/lib/analytics";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import { useState } from "react";
 
 import { Button, Heading } from "@/components/ui";

@@ -1,7 +1,7 @@
 import { routes } from "@/config/routes";
 import { track, type TemplateAction } from "@/lib/analytics";
 import { Bookmark, Heart, PencilLine, Play, Send } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 
 import { likeDescription, LikeCount } from "./like-count";

@@ -2,7 +2,7 @@
 
 import { MessageCircle, Minus, Plus } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import { useId, useState, type FormEvent } from "react";
 
 import { scheduleDay } from "../bloom/calendar";
