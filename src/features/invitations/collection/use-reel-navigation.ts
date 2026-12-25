@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import { createWheelSteps } from "./wheel-steps";
+
 export function useReelNavigation(start: number, count: number) {
   const dialog = useRef<HTMLDialogElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
@@ -23,53 +25,14 @@ export function useReelNavigation(start: number, count: number) {
     const stage = viewport.current!;
     if (count < 2) return;
 
-    // A fresh swipe can start while the trackpad is still sending momentum from
-    // the last one. A timer reset on every event would swallow the new swipe.
-    let lastWheel = -Infinity;
-    let lastStep = -Infinity;
-    let previousTick = false;
-    let peak = 0;
-    let low = Infinity;
-    let distance = 0;
-    let advanced = false;
+    const wheelStep = createWheelSteps();
     function wheel(event: WheelEvent) {
       if (event.ctrlKey || event.metaKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX))
         return;
       event.preventDefault();
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1;
-      const delta = event.deltaY * unit;
-      const size = Math.abs(delta);
-      const gap = event.timeStamp - lastWheel;
-      const sinceStep = event.timeStamp - lastStep;
-      const reversing = distance * delta < 0;
-      const fresh = gap >= 140;
-      if (!fresh && reversing && size < 5) return; // trackpad jitter
-
-      // Recognise spaced wheel ticks, a renewed push after the speed dipped,
-      // and sustained scrolling. A single fading fling only crosses one slide.
-      const tick = gap >= 80 && size >= 32;
-      const repeatedTick = previousTick && tick && size >= peak * 0.95;
-      previousTick = tick;
-      const push = sinceStep >= 85 && low < peak * 0.7 && size >= Math.max(low * 1.8, low + 5);
-      const held = sinceStep >= 380 && size >= Math.max(6, peak * 0.75);
-      if (fresh || reversing || (advanced && (repeatedTick || push || held))) {
-        distance = 0;
-        advanced = false;
-        peak = 0;
-        low = Infinity;
-      }
-      lastWheel = event.timeStamp;
-      peak = Math.max(peak, size);
-      if (advanced) {
-        low = size === peak ? size : Math.min(low, size);
-        return;
-      }
-      distance += delta;
-      if (Math.abs(distance) >= 32) {
-        advanced = true;
-        lastStep = event.timeStamp;
-        move(Math.sign(distance));
-      }
+      const step = wheelStep(event.deltaY * unit, event.timeStamp);
+      if (step) move(step);
     }
 
     function key(event: KeyboardEvent) {
