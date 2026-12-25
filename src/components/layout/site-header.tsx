@@ -1,4 +1,4 @@
-import { Menu, X } from "lucide-react";
+import { Menu } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -8,14 +8,16 @@ import { AccountAction } from "@/features/auth/account-action";
 import { cn } from "@/lib/utils";
 
 import { Container } from "./container";
+import { PhoneMenu } from "./phone-menu";
 
 const navLinkClasses =
   "inline-flex min-h-11 items-center text-sm font-bold text-foreground/90 underline-offset-[5px] transition-colors hover:text-foreground hover:underline";
 
 type SiteHeaderProps = {
   /**
-   * solid:   dark bar, for normal pages. Collapses to a ☰ menu on phones.
-   * overlay: transparent, drawn over a hero photo. Links move to a second row on phones.
+   * solid:   dark bar, for normal pages.
+   * overlay: transparent, drawn over a hero photo.
+   * Both collapse to a ☰ menu on phones.
    */
   variant?: "solid" | "overlay";
   /** Main call to action on the right. None by default. */
@@ -35,19 +37,29 @@ export function SiteHeader({
   // Renders nothing for a visitor with no account while sign-in is switched off.
   const account = showSignIn ? <AccountAction className={navLinkClasses} /> : null;
 
+  const phoneLinks = (
+    <>
+      {mainNav.map((link) => (
+        <li key={link.href}>
+          <Link href={link.href} className={cn(navLinkClasses, "flex")}>
+            {link.label}
+          </Link>
+        </li>
+      ))}
+      {account && <li className="empty:hidden">{account}</li>}
+    </>
+  );
+
   if (variant === "overlay") {
     return (
       <header
         className={cn(
-          "scope-inverse relative z-10 grid w-full grid-cols-2 items-center gap-x-3 gap-y-1 px-[18px] pt-3.5 md:grid-cols-[1fr_auto_1fr] md:gap-6 md:px-[clamp(22px,5vw,80px)] md:py-5",
+          "scope-inverse relative z-10 grid min-h-16 w-full grid-cols-[1fr_auto] items-center gap-3 px-[18px] md:grid-cols-[1fr_auto_1fr] md:gap-6 md:px-[clamp(22px,5vw,80px)] md:py-5",
           className,
         )}
       >
         <Logo />
-        <nav
-          aria-label="Main"
-          className="col-span-2 row-start-2 justify-self-center md:col-span-1 md:row-start-auto"
-        >
+        <nav aria-label="Main" className="hidden md:block">
           <ul className="flex gap-[clamp(16px,4vw,54px)]">
             {mainNav.map((link) => (
               <li key={link.href}>
@@ -59,9 +71,17 @@ export function SiteHeader({
             {account && <li className="empty:hidden">{account}</li>}
           </ul>
         </nav>
-        <span className="col-start-2 row-start-1 flex items-center gap-6 justify-self-end md:col-start-3">
-          {action}
-        </span>
+        <span className="hidden items-center gap-6 justify-self-end md:flex">{action}</span>
+        <PhoneMenu
+          icon={
+            <svg viewBox="0 0 22 10" stroke="currentColor" strokeWidth="1.5" className="w-[22px]">
+              <path d="M0 1h22M0 9h22" />
+            </svg>
+          }
+        >
+          {phoneLinks}
+          {action && <li className="pt-2">{action}</li>}
+        </PhoneMenu>
       </header>
     );
   }
@@ -88,32 +108,10 @@ export function SiteHeader({
           </span>
         </nav>
 
-        {/* Phone: native <details> menu, works without JavaScript */}
-        <details className="group md:hidden">
-          <summary
-            aria-label="Menu"
-            className="grid size-10 cursor-pointer list-none place-items-center rounded-md text-foreground hover:bg-inverse-hover [&::-webkit-details-marker]:hidden"
-          >
-            <Menu aria-hidden className="size-5 group-open:hidden" />
-            <X aria-hidden className="hidden size-5 group-open:block" />
-          </summary>
-          <nav
-            aria-label="Main"
-            className="absolute inset-x-0 top-16 z-50 border-b border-border bg-inverse shadow-popover"
-          >
-            <Container as="ul" className="flex flex-col gap-1 py-4">
-              {mainNav.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className={cn(navLinkClasses, "flex")}>
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-              {account && <li className="empty:hidden">{account}</li>}
-              {action && <li className="pt-2">{action}</li>}
-            </Container>
-          </nav>
-        </details>
+        <PhoneMenu icon={<Menu className="size-5" />}>
+          {phoneLinks}
+          {action && <li className="pt-2">{action}</li>}
+        </PhoneMenu>
       </Container>
     </header>
   );

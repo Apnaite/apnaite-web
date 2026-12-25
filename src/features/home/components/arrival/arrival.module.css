@@ -564,3 +564,233 @@
 .arrival[data-fan="covered"] .stage > :is(header, .arrivalCard, .trigger) {
   visibility: hidden;
 }
+
+/* ---------------------------------------- Phone first screen ([data-phone]) */
+/*
+ * No scroll animation: the courtyard at night, three real designs in palace arches, one gold
+ * button and the steps. Same width as PHONE_QUERY in ../../use-phone.ts.
+ */
+
+.picks,
+.steps,
+.lotus {
+  display: none;
+}
+
+@media (width < 48rem) {
+  .arrival[data-phone] .stage {
+    min-height: 100svh;
+    background: var(--palette-night-950);
+    /* The door in the logo */
+    --accent: var(--palette-gold-400);
+    --arch-border: var(--palette-teal-950);
+    --arch-shadow: drop-shadow(0 14px 18px rgb(0 0 0 / 0.5));
+  }
+
+  .arrival[data-phone] .media {
+    /* Only the hidden gate and flower layers need it. */
+    container-type: normal;
+  }
+
+  .arrival[data-phone] :is(.interior, .fxLayer) {
+    display: none;
+  }
+
+  /* A fixed size, so the lights always hang behind the words and the designs. */
+  .arrival[data-phone] .approach {
+    left: calc(50% - 525px);
+    width: 1050px;
+    max-width: none;
+    height: 700px;
+  }
+
+  .arrival[data-phone] .shade {
+    height: 700px;
+    background: linear-gradient(
+      rgb(9 28 32 / 0.86),
+      rgb(9 28 32 / 0.6) 28%,
+      rgb(9 28 32 / 0.18) 54%,
+      rgb(9 28 32 / 0.75) 80%,
+      var(--palette-night-950)
+    );
+  }
+
+  .arrival[data-phone] .stage summary {
+    color: var(--palette-gold-400);
+  }
+
+  .arrival[data-phone] .copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: 14px;
+    margin-block: 0;
+    padding: 6px 20px 20px;
+    /* Whatever the words, button and steps leave over, within reason. */
+    --pick-height: clamp(190px, 100svh - 414px, 322px);
+  }
+
+  .lotus {
+    display: block;
+    flex: none;
+    color: var(--palette-gold-400);
+  }
+
+  .arrival[data-phone] .copy h1 {
+    max-width: none;
+    font-size: clamp(1.6rem, 8.8vw, 2.75rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  .arrival[data-phone] .copy h1 em {
+    /* Room for the tails of the letters, which the gradient would cut off. */
+    padding-bottom: 0.12em;
+    background: linear-gradient(
+      100deg,
+      var(--palette-gold-500) 15%,
+      var(--palette-gold-200) 50%,
+      var(--palette-gold-500) 85%
+    );
+    background-clip: text;
+    color: transparent;
+    text-shadow: none;
+  }
+
+  .arrival[data-phone] .copy p {
+    max-width: 32ch;
+    margin-top: 0;
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+
+  .arrival[data-phone] .copyAction {
+    width: 100%;
+    max-width: 440px;
+    height: 56px;
+    margin: 0 auto;
+    /* Above the shadow of the designs. */
+    position: relative;
+    z-index: 2;
+    overflow: hidden;
+    border-radius: 4px;
+    background: linear-gradient(
+      100deg,
+      var(--palette-gold-500),
+      var(--palette-gold-200) 48%,
+      var(--palette-gold-500)
+    );
+    font-size: 1.0625rem;
+  }
+
+  .arrival[data-phone] .copyAction::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 1px solid rgb(16 47 51 / 0.4);
+    border-radius: 2px;
+  }
+
+  .picks {
+    display: block;
+    position: relative;
+    height: var(--pick-height);
+    margin: 8px -20px;
+  }
+
+  .picks li {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 1;
+    height: 100%;
+    aspect-ratio: 178 / 316;
+    transform: translateX(-50%);
+  }
+
+  /* The side windows are smaller and stand a little further back. */
+  .picks li:nth-child(n + 2) {
+    z-index: 0;
+    transform-origin: bottom;
+    transform: translate(calc(-50% + var(--side) * min(63%, 50vw - 37.5% - 12px)), -5%) scale(0.75);
+  }
+
+  .picks li:nth-child(2) {
+    --side: -1;
+  }
+
+  .picks li:nth-child(3) {
+    --side: 1;
+  }
+
+  .picks a {
+    display: block;
+    height: 100%;
+  }
+
+  .steps {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    counter-reset: step;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .steps li {
+    counter-increment: step;
+  }
+
+  .steps li::before {
+    content: counter(step);
+    margin-right: 6px;
+    color: var(--palette-gold-400);
+    font: italic 500 1.0625rem/1 var(--font-serif);
+  }
+}
+
+/* Small phones: the designs need the room more than the ornament does. */
+@media (width < 48rem) and (max-height: 640px) {
+  .arrival[data-phone] .lotus {
+    display: none;
+  }
+}
+
+/* One pass of light over the gold button, and a slow glow in the lamps behind. */
+@media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+  .arrival[data-phone] .copyAction::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 38%,
+      rgb(255 255 255 / 0.6) 50%,
+      transparent 62%
+    );
+    transform: translateX(-100%);
+    animation: shine 1.4s 1.2s ease-in-out;
+  }
+
+  .arrival[data-phone] .media::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 480px;
+    background: radial-gradient(ellipse 80% 55% at 50% 62%, rgb(255 196 110 / 0.2), transparent);
+    animation: glow 4s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes shine {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes glow {
+  from {
+    opacity: 0.15;
+  }
+}

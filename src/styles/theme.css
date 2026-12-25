@@ -42,6 +42,17 @@
   --palette-stone-200: #d5dfd1; /* borders, dividers */
   --palette-stone-500: #899d82; /* input borders, hover borders */
 
+  /* Gold: the palace look of the phone homepage */
+  --palette-gold-800: #7a6536; /* small text on ivory */
+  --palette-gold-700: #a97f35; /* lines on ivory */
+  --palette-gold-600: #b98a3d; /* edges of a gold line */
+  --palette-gold-500: #d0a65a; /* gold button */
+  --palette-gold-400: #d9b76e; /* icons and numbers on dark */
+  --palette-gold-300: #d9c9a0; /* dividers on ivory */
+  --palette-gold-200: #f3dfa8; /* shine */
+  --palette-ivory-100: #f7f1e1; /* paper */
+  --palette-night-950: #0b2226; /* courtyard at night */
+
   /* Sage: soft green bands */
   --palette-sage-100: #e7eddf; /* "See it in action" band */
   --palette-sage-200: #dce7d2; /* illustration backgrounds */

@@ -9,3 +9,4 @@ export { OpenSampleButton } from "./components/sample-dialog/open-sample-button"
 export { SampleDialogProvider } from "./components/sample-dialog/sample-dialog";
 export { SampleRsvpSection } from "./components/sample-rsvp-section";
 export { underTheLightsScene, weddingHouseScene } from "./content";
+export { phoneDesigns } from "./phone-designs";

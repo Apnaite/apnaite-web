@@ -1,0 +1,43 @@
+/* The gold palace look of the phone homepage. Colours come from the gold palette in theme.css. */
+
+.arch {
+  display: block;
+  position: relative;
+}
+
+.arch svg {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: var(--arch-shadow);
+}
+
+.goldEdge {
+  stop-color: var(--palette-gold-600);
+}
+
+.goldShine {
+  stop-color: var(--palette-gold-200);
+}
+
+/* The band between the two gold lines */
+.border {
+  stroke: var(--arch-border);
+}
+
+.picture {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background: var(--arch-border);
+}
+
+/* No `display` here: the first screen hides it on desktop. */
+.lotus {
+  width: 150px;
+  height: 20px;
+  margin-inline: auto;
+}

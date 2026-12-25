@@ -10,6 +10,7 @@ import {
   PlanSection,
   SampleDialogProvider,
   SampleRsvpSection,
+  phoneDesigns,
   weddingHouseScene,
 } from "@/features/home";
 
@@ -19,6 +20,7 @@ import {
  */
 export default async function HomePage() {
   const templates = await getCatalogue();
+  const phone = templates && phoneDesigns(templates);
   return (
     <SampleDialogProvider>
       <a
@@ -30,8 +32,11 @@ export default async function HomePage() {
       <ArrivalHero
         scene={weddingHouseScene}
         header={<SiteHeader variant="overlay" action={null} />}
+        phonePicks={phone?.picks}
       />
-      {templates && <InvitationShowcase templates={templates} />}
+      {templates && phone && (
+        <InvitationShowcase templates={templates} phoneGallery={phone.gallery} />
+      )}
       <InvitationOccasions />
       <HostReviews />
       <HowItWorksSection />

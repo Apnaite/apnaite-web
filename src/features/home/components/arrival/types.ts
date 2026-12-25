@@ -16,6 +16,8 @@ export type ArrivalScene = {
   description: string;
   /** Label of the button under the description. It opens the list of designs. */
   createInvitation?: string;
+  /** Phones skip the scroll animation: other words, three designs and the steps. */
+  phone?: { photo: string; description: string; action: string; steps: string[] };
   /** Card that fades in once the camera has arrived. */
   arrival: { label?: string; title: string; description: string; createInvitation?: string };
   /** Label of the scroll button for each phase of the animation. */
