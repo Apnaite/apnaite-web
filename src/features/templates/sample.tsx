@@ -1,3 +1,4 @@
+import { SampleUse } from "./sample-use";
 import { TemplateMusic } from "@/features/invitations/components/music-context";
 import type { ReactNode } from "react";
 import { RecordDesignView } from "@/features/dashboard/record-view";
@@ -20,6 +21,7 @@ export async function DesignSample({
   return (
     <>
       <RecordDesignView design={template.id} />
+      <SampleUse id={template.id} slug={slug} title={template.title} format={format} />
       <TemplateMusic value={template.audioTracks}>{children}</TemplateMusic>
     </>
   );

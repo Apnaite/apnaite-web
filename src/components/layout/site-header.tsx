@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Logo } from "@/components/brand/logo";
+import { routes } from "@/config/routes";
 import { mainNav } from "@/config/navigation";
 import { AccountAction } from "@/features/auth/account-action";
 import { cn } from "@/lib/utils";
@@ -41,7 +42,12 @@ export function SiteHeader({
     <>
       {mainNav.map((link) => (
         <li key={link.href}>
-          <Link href={link.href} className={cn(navLinkClasses, "flex")}>
+          <Link
+            href={
+              link.href === routes.catalogue("header") ? routes.catalogue("phone_menu") : link.href
+            }
+            className={cn(navLinkClasses, "flex")}
+          >
             {link.label}
           </Link>
         </li>

@@ -29,6 +29,10 @@ export default function PrivacyPage() {
           text: "When you create an MP4, we process your details and any music you select from your device. We delete the temporary export and uploaded audio after the request finishes. Download the file to keep a copy.",
         },
         {
+          title: "Website analytics",
+          text: "We use Amplitude to understand which designs people explore, how they create and share invitations, and which campaigns bring visitors here. Amplitude uses a browser identifier and, after sign-in, an internal account ID. We save the first and most recent campaign tags and advertising click IDs in browser local storage and send them to Amplitude as user properties. They persist across visits until sign-out or site data is cleared. We record actions such as opening a template reel or choosing WhatsApp to share a guest link. We exclude invitation text, private links, phone numbers and reply contents from these events.",
+        },
+        {
           title: "Device and network information",
           text: "We record IP addresses and browser information when you create an account or start a session. We use them to manage access and limit abuse. Our service providers may process this information to operate the website and its sign-in features.",
         },

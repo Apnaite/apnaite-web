@@ -1,3 +1,5 @@
+import { routes } from "@/config/routes";
+import { track, type TemplateAction } from "@/lib/analytics";
 import { Bookmark, Heart, PencilLine, Play, Send } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
@@ -72,7 +74,7 @@ export function TapSurface({
   );
 }
 
-function ShareDesign({ item }: { item: Item }) {
+function ShareDesign({ item, context }: { item: Item; context: () => TemplateAction }) {
   const [feedback, setFeedback] = useState<string>();
   useEffect(() => {
     if (!feedback) return;
@@ -81,8 +83,14 @@ function ShareDesign({ item }: { item: Item }) {
   }, [feedback]);
 
   async function share() {
-    const link = new URL("/invitations/all", window.location.origin);
-    link.searchParams.set("preview", item.templateId);
+    const link = new URL(
+      routes.templateReel(item.templateId, "shared_reel"),
+      window.location.origin,
+    );
+    track("Clicked Template Share", {
+      ...context(),
+      via: typeof navigator.share === "function" ? "native" : "copy",
+    });
     const data = { title: item.title + " · Apnaite", url: link.href };
     if (navigator.share) {
       try {
@@ -119,6 +127,7 @@ export function ReelActions({
   liked,
   total,
   toggle,
+  context,
   shortlist,
 }: {
   item: Item;
@@ -126,6 +135,7 @@ export function ReelActions({
   liked: boolean;
   total: number;
   toggle: () => void;
+  context: () => TemplateAction;
   shortlist: ReturnType<typeof useShortlist>;
 }) {
   const { templateId, title, kind } = item;
@@ -144,11 +154,22 @@ export function ReelActions({
             {title}
           </h2>
           {kind === "video" ? (
-            <a href={item.design.video} target="_blank" rel="noopener" aria-label="Open video">
+            <a
+              onClick={() => track("Opened Template", context())}
+              href={item.design.video}
+              target="_blank"
+              rel="noopener"
+              aria-label="Open video"
+            >
               Open
             </a>
           ) : (
-            <Link href={item.design.guest} prefetch={false} aria-label="Open invitation">
+            <Link
+              onClick={() => track("Opened Template", context())}
+              href={item.design.guest}
+              prefetch={false}
+              aria-label="Open invitation"
+            >
               Open
             </Link>
           )}
@@ -168,6 +189,7 @@ export function ReelActions({
           <LikeCount total={total} />
         </button>
         <Link
+          onClick={() => track("Clicked Use", context())}
           href={item.design.editor}
           prefetch={false}
           aria-label={kind === "video" ? "Use this video" : "Use this design"}
@@ -175,14 +197,14 @@ export function ReelActions({
           <PencilLine aria-hidden />
           Use
         </Link>
-        <ShareDesign item={item} />
+        <ShareDesign item={item} context={context} />
         <button
           type="button"
           title={saved ? "Remove from shortlist" : "Add to shortlist"}
           aria-label={"Shortlist " + title}
           aria-pressed={saved}
           disabled={shortlist.loading || shortlist.failed || shortlist.saving.includes(templateId)}
-          onClick={() => shortlist.toggle(templateId)}
+          onClick={() => shortlist.toggle(templateId, context())}
         >
           <Bookmark aria-hidden fill={saved ? "currentColor" : "none"} />
           {saved ? "Saved" : "Save"}

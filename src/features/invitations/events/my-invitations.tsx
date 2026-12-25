@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { Check, Copy, ExternalLink, PenLine } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
@@ -33,6 +34,7 @@ function CopyLinkButton({ url }: { url: string }) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(url);
+      track("Copied Guest Link", { source: "dashboard" });
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {

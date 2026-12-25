@@ -53,6 +53,6 @@ export function enabledDesigns<T extends { id: string; title: string }>(
   );
   return designs.flatMap((design) => {
     const row = bySlug.get(design.id);
-    return row ? [{ ...design, title: row.title }] : [];
+    return row ? [{ ...design, title: row.title, templateId: row.id }] : [];
   });
 }

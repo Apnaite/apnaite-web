@@ -1,5 +1,6 @@
 "use client";
 
+import { track as trackEvent } from "@/lib/analytics";
 import { ArrowRight, ArrowUpRight, Play, Square } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,7 +12,7 @@ import { CardCover } from "../two-page/cover";
 import type { InvitationTemplate } from "./content";
 import styles from "./template-grid.module.css";
 
-type Design = InvitationTemplate | CardDesign;
+type Design = (InvitationTemplate | CardDesign) & { templateId: string };
 
 const AUTO_ADVANCE_MS = 5200;
 const SIDE_CARDS = 2;
@@ -29,6 +30,15 @@ export function TemplateGrid({
   templates: readonly Design[];
   collection?: { href: string; label: string };
 }) {
+  function recordUse(design: Design) {
+    trackEvent("Clicked Use", {
+      source: collection ? "home_carousel" : "invitations_animated",
+      template_id: design.templateId,
+      template_name: design.title,
+      template_slug: design.id,
+      template_type: "occasion" in design ? "paper" : "animated",
+    });
+  }
   const root = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLUListElement>(null);
   const picker = useRef<HTMLDivElement>(null);
@@ -352,7 +362,10 @@ export function TemplateGrid({
               <div className={styles.artwork}>
                 <Link
                   className={styles.previewLink}
-                  href={routes.templateReel(design.id)}
+                  href={routes.templateReel(
+                    design.id,
+                    collection ? "home_carousel" : "invitations_animated",
+                  )}
                   prefetch={false}
                   aria-label={`Open ${design.title} invitation`}
                   tabIndex={tabIndex}
@@ -423,7 +436,10 @@ export function TemplateGrid({
                 <div className={styles.caption}>
                   <h3>
                     <Link
-                      href={routes.templateReel(design.id)}
+                      href={routes.templateReel(
+                        design.id,
+                        collection ? "home_carousel" : "invitations_animated",
+                      )}
                       prefetch={false}
                       tabIndex={tabIndex}
                     >
@@ -431,6 +447,7 @@ export function TemplateGrid({
                     </Link>
                   </h3>
                   <Link
+                    onClick={() => recordUse(design)}
                     href={design.editor}
                     className={styles.create}
                     aria-label={`Use this design: ${design.title}`}
@@ -447,13 +464,14 @@ export function TemplateGrid({
       {collection ? (
         <div className={styles.featured}>
           <h3>
-            <Link href={routes.templateReel(featuredDesign.id)} prefetch={false}>
+            <Link href={routes.templateReel(featuredDesign.id, "home_carousel")} prefetch={false}>
               {featuredDesign.title}
             </Link>
           </h3>
           <div className={styles.actions}>
             <Link
               className={styles.create}
+              onClick={() => recordUse(featuredDesign)}
               href={featuredDesign.editor}
               aria-label={`Use this design: ${featuredDesign.title}`}
             >

@@ -40,7 +40,7 @@ export default async function InvitationsPage() {
                   </Text>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Button href={routes.allInvitations} shape="pill">
+                  <Button href={routes.catalogue("invitations")} shape="pill">
                     See every invitation <ArrowRight aria-hidden />
                   </Button>
                   {animated.length > 0 && (

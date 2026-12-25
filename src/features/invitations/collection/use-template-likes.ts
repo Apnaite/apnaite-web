@@ -1,9 +1,15 @@
+import { track, type TemplateAction } from "@/lib/analytics";
 import { useEffect, useRef, useState } from "react";
 
 import { signedInHint, useAuth } from "@/features/auth/auth-provider";
 
 const endpoint = "/api/me/likes";
-type Change = { id: string; enabled: boolean };
+type Change = {
+  id: string;
+  enabled: boolean;
+  context?: TemplateAction;
+  via?: "button" | "double_tap";
+};
 type Likes = {
   owner?: string;
   saved?: string[];
@@ -62,7 +68,12 @@ export function useTemplateLikes() {
     else liked.delete(id);
   }
 
-  async function save(id: string, enabled: boolean) {
+  async function save(
+    id: string,
+    enabled: boolean,
+    context?: TemplateAction,
+    via: Change["via"] = "button",
+  ) {
     setList((state) => ({
       ...state,
       edits: { ...state.edits, [id]: enabled },
@@ -71,9 +82,11 @@ export function useTemplateLikes() {
     const running = pending.current.get(id);
     if (running) {
       running.enabled = enabled;
+      running.context = context;
+      running.via = via;
       return;
     }
-    const change = { id, enabled };
+    const change: Change = { id, enabled, context, via };
     pending.current.set(id, change);
     let previous = list.edits[id];
     try {
@@ -82,12 +95,15 @@ export function useTemplateLikes() {
       // without a late response overwriting the newest tap.
       while (pending.current.get(id) === change) {
         const target = change.enabled;
+        const action = change.context;
+        const method = change.via;
         const response = await fetch(endpoint + "/" + encodeURIComponent(id), {
           method: target ? "PUT" : "DELETE",
           credentials: "include",
         });
         if (!response.ok) throw new Error("Like could not be saved.");
         if (pending.current.get(id) !== change) return;
+        if (target && action) track("Liked Template", { ...action, via: method });
         const header = response.headers.get("X-Template-Likes");
         if (header !== null && /^\d+$/.test(header)) {
           setList((state) => ({
@@ -113,7 +129,12 @@ export function useTemplateLikes() {
 
   function retry() {
     if (list.failedWrite) {
-      void save(list.failedWrite.id, list.failedWrite.enabled);
+      void save(
+        list.failedWrite.id,
+        list.failedWrite.enabled,
+        list.failedWrite.context,
+        list.failedWrite.via,
+      );
       return;
     }
     void refreshSession().then(() => setRevision((n) => n + 1));
@@ -132,9 +153,9 @@ export function useTemplateLikes() {
       const previous = snapshot?.enabled ?? list.saved?.includes(id) ?? false;
       return Math.max(0, (snapshot?.count ?? initial) + Number(liked.has(id)) - Number(previous));
     },
-    toggle: (id: string) => void save(id, !liked.has(id)),
-    like: (id: string) => {
-      if (!liked.has(id)) void save(id, true);
+    toggle: (id: string, context?: TemplateAction) => void save(id, !liked.has(id), context),
+    like: (id: string, context: TemplateAction) => {
+      if (!liked.has(id)) void save(id, true, context, "double_tap");
     },
     error,
     retry,

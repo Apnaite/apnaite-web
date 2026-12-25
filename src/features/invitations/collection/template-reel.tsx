@@ -1,5 +1,6 @@
 "use client";
 
+import { landingSource, track, templateAction, type TemplateAction } from "@/lib/analytics";
 import { Volume2, VolumeX, X } from "lucide-react";
 import { useEffect, useRef, useState, type RefObject } from "react";
 
@@ -251,6 +252,7 @@ function Clip({
 export function TemplateReel({
   items,
   start,
+  source,
   onClose,
   shortlist,
   likes,
@@ -258,6 +260,7 @@ export function TemplateReel({
   likes: ReturnType<typeof useTemplateLikes>;
   items: Item[];
   start: number;
+  source?: TemplateAction["source"];
   onClose: () => void;
   shortlist: ReturnType<typeof useShortlist>;
 }) {
@@ -267,7 +270,25 @@ export function TemplateReel({
   const index = ((position % items.length) + items.length) % items.length;
   const item = items[index];
   const art = item.kind === "paper" ? item.design.artwork : item.design.poster;
-  const like = () => likes.like(item.templateId);
+  // Count a landing once. Swiping changes action metadata without consuming extra events.
+  const entry = items[start];
+  const landed = useRef(false);
+  useEffect(() => {
+    if (landed.current) return;
+    landed.current = true;
+    track("Opened Reel", templateAction(entry, source ?? landingSource(true)));
+  }, [entry, source]);
+  function context(): TemplateAction {
+    return {
+      ...templateAction(item, "reel"),
+      reel_source: source ?? landingSource(true),
+      entry_template_id: entry.templateId,
+      entry_template_name: entry.title,
+      entry_template_slug: entry.design.id,
+      reel_position: index + 1,
+    };
+  }
+  const like = () => likes.like(item.templateId, context());
   const saveError = shortlist.failed || shortlist.writeError;
   return (
     <dialog ref={dialog} className={styles.reel} aria-labelledby="preview-title" onCancel={onClose}>
@@ -327,7 +348,8 @@ export function TemplateReel({
                     art={art}
                     total={likes.count(item.templateId, item.likeCount)}
                     liked={likes.liked.includes(item.templateId)}
-                    toggle={() => likes.toggle(item.templateId)}
+                    context={context}
+                    toggle={() => likes.toggle(item.templateId, context())}
                     shortlist={shortlist}
                   />
                 )}

@@ -1,4 +1,5 @@
 "use client";
+import { track, templateAction } from "@/lib/analytics";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -54,7 +55,7 @@ function Header({ editing = false }) {
   return (
     <header className={s.header}>
       <Logo />
-      <Link href={editing ? path : "/invitations/all"}>
+      <Link href={editing ? path : routes.catalogue("video_gallery")}>
         <ArrowLeft size={16} />
         {editing ? "Video invitations" : "All invitations"}
       </Link>
@@ -124,7 +125,13 @@ export function Gallery({ templates }: { templates: CatalogueTemplate[] }) {
               <span className={s.description}>{design.description}</span>
               <span className={s.title}>{title}</span>
             </button>
-            <Link className={s.action} href={design.editor}>
+            <Link
+              className={s.action}
+              onClick={() =>
+                track("Clicked Use", templateAction(available[index], "video_gallery"))
+              }
+              href={design.editor}
+            >
               Use this video <ArrowUpRight size={17} />
             </Link>
           </article>
@@ -133,6 +140,7 @@ export function Gallery({ templates }: { templates: CatalogueTemplate[] }) {
       </section>
       {preview !== undefined && (
         <TemplateReel
+          source="video_gallery"
           shortlist={shortlist}
           likes={likes}
           items={available}
@@ -675,7 +683,16 @@ function Export({
     },
     [output],
   );
+  const videoProperties = {
+    source: "video_editor",
+    template_id: templateId,
+    template_slug: film.slug,
+    template_name: film.name,
+    template_type: "video",
+  } as const;
   async function generate() {
+    track("Started Video Export", videoProperties);
+    let completed = false;
     setBusy(true);
     setError("");
     const abort = new AbortController();
@@ -724,10 +741,15 @@ function Export({
       const file = new File([await response.blob()], film.slug + ".mp4", {
         type: "video/mp4",
       });
-      if (!abort.signal.aborted) setOutput({ file, url: URL.createObjectURL(file) });
+      if (!abort.signal.aborted) {
+        setOutput({ file, url: URL.createObjectURL(file) });
+        completed = true;
+        track("Exported Video", videoProperties);
+      }
     } catch {
       if (!abort.signal.aborted) setError("Could not prepare your video. Please retry.");
     } finally {
+      if (!completed && !abort.signal.aborted) track("Failed Video Export", videoProperties);
       setBusy(false);
     }
   }
@@ -737,7 +759,12 @@ function Export({
       {issue && <p role="alert">{issue}</p>}
       {output ? (
         <>
-          <a className={s.action} download={output.file.name} href={output.url}>
+          <a
+            className={s.action}
+            onClick={() => track("Clicked Video Download", videoProperties)}
+            download={output.file.name}
+            href={output.url}
+          >
             <Download size={17} />
             Download MP4
           </a>
@@ -747,6 +774,7 @@ function Export({
               onClick={async () => {
                 try {
                   await navigator.share({ files: [output.file] });
+                  track("Shared Video", videoProperties);
                 } catch {
                   setError("You can also share the downloaded file.");
                 }

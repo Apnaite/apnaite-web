@@ -28,7 +28,7 @@ export function PlanSection() {
         {planPanel.title} <Highlight>{planPanel.highlight}</Highlight>
       </Heading>
       <p className="mx-auto mt-4 mb-7 max-w-[42ch] leading-relaxed">{planPanel.description}</p>
-      <Button href={routes.allInvitations} shape="pill" variant="accent" size="lg">
+      <Button href={routes.catalogue("home_plan")} shape="pill" variant="accent" size="lg">
         {planPanel.action}
         <ArrowUpRight aria-hidden />
       </Button>

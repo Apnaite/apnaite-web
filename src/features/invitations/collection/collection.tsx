@@ -1,5 +1,6 @@
 "use client";
 
+import { track, templateAction, type TemplateAction } from "@/lib/analytics";
 import {
   ArrowUpRight,
   ChevronLeft,
@@ -42,7 +43,7 @@ function BookmarkButton({
   item: Item;
   saved: boolean;
   disabled: boolean;
-  toggle: (id: string) => void;
+  toggle: () => void;
 }) {
   return (
     <button
@@ -51,7 +52,7 @@ function BookmarkButton({
       disabled={disabled}
       aria-pressed={saved}
       aria-label={"Shortlist " + item.title}
-      onClick={() => toggle(item.templateId)}
+      onClick={toggle}
     >
       <Bookmark size={20} aria-hidden fill={saved ? "currentColor" : "none"} />
     </button>
@@ -60,7 +61,12 @@ function BookmarkButton({
 
 function UseDesign({ item }: { item: Item }) {
   return (
-    <Link prefetch={false} className={styles.use} href={item.design.editor}>
+    <Link
+      prefetch={false}
+      className={styles.use}
+      href={item.design.editor}
+      onClick={() => track("Clicked Use", templateAction(item, "catalogue_featured"))}
+    >
       {item.kind === "video" ? "Use this video" : "Use this design"}{" "}
       <ArrowUpRight size={17} aria-hidden />
     </Link>
@@ -217,7 +223,9 @@ export function InvitationCollection({
   const format = formats.includes(selected) ? selected : "all";
   const [query, setQuery] = useState("");
   const [shortlist, setShortlist] = useState(false);
-  const [preview, setPreview] = useState<{ items: Item[]; start: number } | undefined>(() => {
+  const [preview, setPreview] = useState<
+    { items: Item[]; start: number; source?: TemplateAction["source"] } | undefined
+  >(() => {
     if (!initialPreview) return;
     const results = items.filter((item) => format === "all" || item.kind === format);
     const start = results.findIndex(
@@ -252,7 +260,7 @@ export function InvitationCollection({
       </div>
     )
   );
-  function reaction(item: Item) {
+  function reaction(item: Item, source: TemplateAction["source"]) {
     const liked = likes.liked.includes(item.templateId);
     const total = likes.count(item.templateId, item.likeCount);
     const description = likeDescription(total, item.starterLikes);
@@ -264,19 +272,19 @@ export function InvitationCollection({
         aria-pressed={liked}
         aria-label={"Like " + item.title}
         title={description}
-        onClick={() => likes.toggle(item.templateId)}
+        onClick={() => likes.toggle(item.templateId, templateAction(item, source))}
       >
         <Heart aria-hidden size={16} fill={liked ? "currentColor" : "none"} />
         <LikeCount total={total} />
       </button>
     );
   }
-  const bookmark = (item: Item) => (
+  const bookmark = (item: Item, source: TemplateAction["source"]) => (
     <BookmarkButton
       item={item}
       saved={saved.includes(item.templateId)}
       disabled={loading || failed || saving.includes(item.templateId)}
-      toggle={toggle}
+      toggle={() => toggle(item.templateId, templateAction(item, source))}
     />
   );
   const q = query.toLowerCase().trim();
@@ -295,10 +303,11 @@ export function InvitationCollection({
     }))
     .filter((lane) => lane.items.length);
   // Freeze the result order while browsing, even if a bookmark is removed in the shortlist.
-  function openPreview(item: Item) {
+  const gridSource = shortlist ? "catalogue_shortlist" : q ? "catalogue_search" : "catalogue_grid";
+  function openPreview(item: Item, source: TemplateAction["source"] = "catalogue_featured") {
     const results = shown.flatMap((lane) => lane.items);
     const start = results.indexOf(item);
-    if (start !== -1) setPreview({ items: results, start });
+    if (start !== -1) setPreview({ items: results, start, source });
   }
 
   const featured = featuredItems(items, format);
@@ -325,7 +334,13 @@ export function InvitationCollection({
       <header className={styles.header}>
         <Logo size="md" className={styles.logo} />
         {formats.includes("video") && (
-          <Link href="/invitations/videos" className={styles.videos}>
+          <Link
+            href="/invitations/videos"
+            className={styles.videos}
+            onClick={() =>
+              track("Clicked Format Tab", { source: "catalogue_header", format: "video" })
+            }
+          >
             <Clapperboard size={17} aria-hidden />
             Videos
           </Link>
@@ -347,7 +362,7 @@ export function InvitationCollection({
           featured={featured}
           previewing={!!preview}
           onPreview={openPreview}
-          reaction={reaction}
+          reaction={(item) => reaction(item, "catalogue_featured")}
           actions={(item) => {
             return (
               <div className={styles.actions}>
@@ -360,7 +375,7 @@ export function InvitationCollection({
                   Preview
                 </button>
                 <UseDesign item={item} />
-                {bookmark(item)}
+                {bookmark(item, "catalogue_featured")}
               </div>
             );
           }}
@@ -374,7 +389,10 @@ export function InvitationCollection({
                 key={f}
                 aria-pressed={format === f}
                 type="button"
-                onClick={() => setFormat(f)}
+                onClick={() => {
+                  setFormat(f);
+                  track("Clicked Format Tab", { source: "catalogue", format: f });
+                }}
               >
                 {filters[f]}
                 {f === "video" && (
@@ -407,12 +425,12 @@ export function InvitationCollection({
                 item={item}
                 controls={
                   <>
-                    {reaction(item)}
-                    {bookmark(item)}
+                    {reaction(item, gridSource)}
+                    {bookmark(item, gridSource)}
                   </>
                 }
                 previewing={!!preview}
-                open={() => openPreview(item)}
+                open={() => openPreview(item, gridSource)}
               />
             ))}
           </Shelf>

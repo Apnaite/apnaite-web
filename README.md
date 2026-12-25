@@ -184,3 +184,54 @@ Icons come from [lucide-react](https://lucide.dev/icons): `import { Users } from
 **Dark areas:** anything inside `Section tone="inverse"` or `Card variant="inverse"` gets the
 `scope-inverse` class and switches text, borders and highlights to light colours by itself.
 White cards placed inside switch back (`scope-default`). You never pick colours by hand.
+
+## Amplitude analytics
+
+Set `NEXT_PUBLIC_AMPLITUDE_API_KEY` to the public key for Apnaite's US project before building.
+Use a separate project for testing or omit the key to disable analytics. Never use a secret key.
+The browser initializes once on demand. Autocapture is disabled and replay sampling is set to zero.
+Keep replay disabled in Amplitude as well. The event list and allowed properties live in
+`src/lib/analytics.ts`.
+
+| Event                                                     | Trigger                                                                                                                             |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Viewed Home Page                                          | Landing on `/`                                                                                                                      |
+| Viewed Catalogue                                          | Landing on `/invitations/all`, including a deep link with a preview. Includes `format` and `has_preview`.                           |
+| Clicked Format Tab                                        | Selection of all, animated, paper or video. The separate Videos link uses `catalogue_header`.                                       |
+| Opened Reel                                               | Once per reel opening, with the entry template. Swipes do not fire events.                                                          |
+| Liked Template, Shortlisted Template                      | Successful like or save. Removal and failed writes are excluded.                                                                    |
+| Clicked Template Share, Opened Template                   | Reel share or open click. Share records intent even if cancelled.                                                                   |
+| Clicked Use                                               | A Use link in the reel, homepage, catalogue, sample, gallery or dashboard. Direct editor visits and continuing drafts are excluded. |
+| Previewed Invitation, Created Invitation                  | A customized preview becomes available or the API creates a guest link.                                                             |
+| Copied Guest Link, Started WhatsApp Share                 | A successful copy or a WhatsApp click. Delivery is unknown.                                                                         |
+| Started Video Export, Exported Video, Failed Video Export | Export starts, returns a file or fails. Aborts are excluded from failures.                                                          |
+| Clicked Video Download, Shared Video                      | Download click or resolved native share. File delivery is unknown.                                                                  |
+
+Every event includes `source`. A catalogue link carries a fixed `from` label such as
+`home_hero`, `home_picks`, `header`, `dashboard_saved` or `shared_reel`. This label identifies
+the placement encoded in the link. Copying the address can preserve the original label.
+Unknown labels are discarded. External and direct visits use campaign or referrer information
+when available, without sending the URL.
+
+For reel conversions, compare `Opened Reel` → `Clicked Use` with the latter filtered to
+`source = reel`. Group by `reel_source` and `entry_template_name` to see what brought people
+in, then by `template_name` to see which design they chose. Reel actions carry the entry ID,
+slug and name, plus the active template ID, slug, name, type and one-based list position.
+A single reel opening can lead to several actions. Use unique users when comparing conversion.
+Guest opens, RSVP actions, draft autosaves and sign-in steps generate no custom events.
+
+### Campaign attribution
+
+For example, use `/?utm_source=instagram&utm_medium=paid_social&utm_campaign=palace_launch&utm_content=reel_04`.
+The browser reads approved marketing fields from any page, including query-only navigation.
+See `src/lib/campaign.ts` for the full list of supported UTMs, ad IDs, placements and click IDs.
+Use public campaign labels only. Never put personal details, phone numbers or private keys in them.
+
+- `initial_utm_source`, `initial_utm_campaign` and other `initial_*` properties use Amplitude's set-once operation.
+- `utm_source`, `utm_campaign` and the other current user and event properties reflect the latest tagged visit.
+  A new campaign replaces the full set. A direct visit preserves it. An untagged Instagram referral can also set the source.
+- `source` continues to identify the in-app placement. No additional product events are emitted for attribution.
+- The local storage record `apnaite:campaign:v1` persists across sessions on the same origin.
+  With blocked storage, attribution lasts for the current page and client-side navigation.
+  A verified sign-in reapplies attribution to the account. Logout resets the Amplitude identity and clears local attribution.
+  This does not erase historical reports or existing profile properties in Amplitude.

@@ -14,7 +14,7 @@ export function PhonePicks({ picks }: { picks: PhonePick[] }) {
       {picks.map((pick) => (
         <li key={pick.id}>
           <Link
-            href={routes.templateReel(pick.id)}
+            href={routes.templateReel(pick.id, "home_picks")}
             prefetch={false}
             aria-label={`Open ${pick.title} invitation`}
           >

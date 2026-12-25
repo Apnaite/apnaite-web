@@ -281,7 +281,7 @@ function Qatra({
           )}
           {sample && (
             <nav className={s.sample}>
-              <Link href={routes.allInvitations}>All designs</Link>
+              <Link href={routes.catalogue("sample")}>All designs</Link>
               <Link href={qatraDesign.editor}>Use this design ↗</Link>
             </nav>
           )}
