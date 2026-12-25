@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -34,7 +35,10 @@ export function PhoneGallery({ gallery }: { gallery: Gallery }) {
               key={group.format}
               type="button"
               aria-pressed={group.format === current.format}
-              onClick={() => setFormat(group.format)}
+              onClick={() => {
+                track("Clicked Format Tab", { source: "home_gallery", format: group.format });
+                setFormat(group.format);
+              }}
             >
               {phoneHome.formats[group.format].filter}
             </button>
@@ -43,7 +47,11 @@ export function PhoneGallery({ gallery }: { gallery: Gallery }) {
         <ul className="mt-7 grid grid-cols-2 items-start gap-x-7 gap-y-7 px-1.5 text-center">
           {current.items.map((item) => (
             <li key={item.templateId}>
-              <Link href={routes.templateReel(item.design.id)} prefetch={false} className="block">
+              <Link
+                href={routes.templateReel(item.design.id, "home_gallery")}
+                prefetch={false}
+                className="block"
+              >
                 <ArchFrame shape="short">
                   {item.kind === "paper" ? (
                     <span className={styles.paper}>
@@ -82,9 +90,7 @@ export function PhoneGallery({ gallery }: { gallery: Gallery }) {
         )}
       >
         <Button
-          href={
-            routes.allInvitations + (current.format === "all" ? "" : `?format=${current.format}`)
-          }
+          href={routes.catalogue("home_gallery", current.format)}
           size="lg"
           fullWidth
           className={cn(styles.seeAll, "h-14 text-base font-extrabold")}

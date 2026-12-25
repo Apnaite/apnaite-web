@@ -1,3 +1,4 @@
+import { track, type TemplateAction } from "@/lib/analytics";
 import { useEffect, useRef, useState } from "react";
 
 import { signedInHint, useAuth } from "@/features/auth/auth-provider";
@@ -117,7 +118,7 @@ export function useShortlist(items: Item[]) {
 
   const failed = current?.failed || status === "unavailable";
   const saved = current?.ids ?? [];
-  async function toggle(id: string) {
+  async function toggle(id: string, context?: TemplateAction) {
     if (loading || failed || pending.current.has(id)) return;
     if (!owner) setFirstWrites((n) => n + 1);
     pending.current.add(id);
@@ -127,6 +128,7 @@ export function useShortlist(items: Item[]) {
     try {
       await ensureAccount();
       await request(remove ? "DELETE" : "PUT", id);
+      if (!remove && context) track("Shortlisted Template", context);
       if (owner) {
         setSnapshot((list) => {
           if (list?.owner !== owner) return list;

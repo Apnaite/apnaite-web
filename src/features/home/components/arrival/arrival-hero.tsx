@@ -164,7 +164,7 @@ export function ArrivalHero({ scene, header, phonePicks = [] }: ArrivalHeroProps
           {phone && phonePicks.length > 0 && <PhonePicks picks={phonePicks} />}
           {scene.createInvitation && (
             <Button
-              href={routes.allInvitations}
+              href={routes.catalogue("home_hero")}
               variant="accent"
               size="lg"
               shape="pill"
@@ -210,7 +210,7 @@ export function ArrivalHero({ scene, header, phonePicks = [] }: ArrivalHeroProps
           <Text className="mt-3 max-w-[36ch]">{scene.arrival.description}</Text>
           {createInvitation && (
             <Button
-              href={routes.allInvitations}
+              href={routes.catalogue("home_arrival")}
               variant="accent"
               size="lg"
               className={cn(styles.arrivalAction, "mt-5 font-extrabold")}

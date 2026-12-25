@@ -1,5 +1,6 @@
 "use client";
 
+import { track, type TemplateAction } from "@/lib/analytics";
 import {
   ArrowUpRight,
   Bookmark,
@@ -248,16 +249,18 @@ function Group({
 
 /** Editor URLs use slugs. Previews open the template reel by catalogue UUID. */
 function dashboardDesign({ templateId, templateSlug: slug, templateTitle: title }: TemplateRef) {
-  const sample = routes.templateReel(templateId);
+  const sample = routes.templateReel(templateId, "dashboard_viewed");
   const film = films.find((item) => item.slug === slug);
   if (film) {
     const editor = "/invitations/videos?film=" + encodeURIComponent(film.slug);
-    return { title, image: art(film, 1), editor, sample };
+    return { slug, kind: "video" as const, title, image: art(film, 1), editor, sample };
   }
   const entry = findDesign(slug);
   return (
     entry && {
       title,
+      slug,
+      kind: entry.kind === "card" ? ("paper" as const) : ("animated" as const),
       image: previewImage(entry),
       editor: routes.customizeInvitation(slug),
       sample,
@@ -341,6 +344,7 @@ function DraftRow({ draft, onDelete }: { draft: DraftSummary; onDelete: () => Pr
 }
 
 function DesignCard({
+  analytics,
   title,
   editor,
   sample,
@@ -348,6 +352,7 @@ function DesignCard({
   note,
   action,
 }: {
+  analytics: TemplateAction;
   title: string;
   editor: string;
   sample: string;
@@ -391,6 +396,7 @@ function DesignCard({
         </Text>
       </div>
       <Button
+        onClick={() => track("Clicked Use", analytics)}
         href={editor}
         size="sm"
         variant="outline"
@@ -637,9 +643,19 @@ export function Dashboard({ templates }: { templates: CatalogueTemplate[] | null
             {visible.map(({ templateId, title, kind, design }) => (
               <DesignCard
                 key={templateId}
+                analytics={{
+                  source: isSaved ? "dashboard_saved" : "dashboard_liked",
+                  template_id: templateId,
+                  template_slug: design.id,
+                  template_name: title,
+                  template_type: kind,
+                }}
                 title={title}
                 editor={design.editor}
-                sample={routes.templateReel(templateId)}
+                sample={routes.templateReel(
+                  templateId,
+                  isSaved ? "dashboard_saved" : "dashboard_liked",
+                )}
                 note={designLabels[kind]}
                 cover={
                   kind === "paper" ? (
@@ -678,7 +694,7 @@ export function Dashboard({ templates }: { templates: CatalogueTemplate[] | null
                 ? "Tap Save on a preview or add a design to your shortlist to find it here."
                 : "Tap the heart or double-tap a preview to find it here."}
             </Text>
-            <Button href={routes.allInvitations} shape="pill">
+            <Button href={routes.catalogue("dashboard")} shape="pill">
               Browse designs
             </Button>
           </Panel>
@@ -700,6 +716,13 @@ export function Dashboard({ templates }: { templates: CatalogueTemplate[] | null
           {viewedList.map((view) => (
             <DesignCard
               key={view.templateId}
+              analytics={{
+                source: "dashboard_viewed",
+                template_id: view.templateId,
+                template_slug: view.slug,
+                template_name: view.title,
+                template_type: view.kind,
+              }}
               title={view.title}
               editor={view.editor}
               sample={view.sample}

@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Eye, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
@@ -561,6 +562,11 @@ export function BloomEditor({
       const { origin, hostname } = window.location;
       const url = await createInvitationUrl(origin, design.guest, details, validateBloomInvitation);
       if (revision.current !== submitted) return;
+      track("Previewed Invitation", {
+        source: "editor",
+        template_id: templateId,
+        template_slug: design.id,
+      });
       setReview({
         url,
         frameUrl: url,

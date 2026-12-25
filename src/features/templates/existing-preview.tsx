@@ -18,7 +18,10 @@ export function ExistingPreview({ children }: { children: ReactNode }) {
   return (
     <main id="main" className="mx-auto max-w-xl px-6 py-24 text-center">
       <h1 className="font-serif text-3xl text-primary">This sample is unavailable</h1>
-      <Link className="mt-6 inline-block font-semibold underline" href={routes.allInvitations}>
+      <Link
+        className="mt-6 inline-block font-semibold underline"
+        href={routes.catalogue("unavailable_sample")}
+      >
         See available designs
       </Link>
     </main>

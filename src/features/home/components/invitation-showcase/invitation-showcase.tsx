@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { useEffect } from "react";
 
 import { enabledDesigns, type CatalogueTemplate } from "@/features/templates/catalogue";
@@ -69,19 +70,28 @@ export function InvitationShowcase({
               className={`${styles.formats} mt-[clamp(0.875rem,2.2svh,1.5rem)] flex flex-wrap items-center justify-center gap-3`}
             >
               <a
-                href={`${routes.allInvitations}?format=animated`}
+                href={routes.catalogue("home_formats", "animated")}
+                onClick={() =>
+                  track("Clicked Format Tab", { source: "home_formats", format: "animated" })
+                }
                 className="shadow-soft inline-flex min-h-11 items-center rounded-full border border-border-strong bg-inverse px-6 text-sm font-bold text-inverse-foreground transition-transform hover:-translate-y-0.5"
               >
                 {invitationShowcase.formats.animated}
               </a>
               <a
-                href={`${routes.allInvitations}?format=paper`}
+                href={routes.catalogue("home_formats", "paper")}
+                onClick={() =>
+                  track("Clicked Format Tab", { source: "home_formats", format: "paper" })
+                }
                 className={`${styles.desktopOnly} hover:bg-muted inline-flex min-h-11 items-center rounded-full border border-border bg-surface px-6 text-sm font-bold text-foreground transition-colors`}
               >
                 {invitationShowcase.formats.paper}
               </a>
               <a
-                href={routes.allInvitations}
+                href={routes.catalogue("home_formats")}
+                onClick={() =>
+                  track("Clicked Format Tab", { source: "home_formats", format: "all" })
+                }
                 className={`${styles.allDesigns} inline-flex min-h-11 items-center px-3 text-sm font-bold text-accent-text underline decoration-accent/50 underline-offset-4 transition-colors hover:text-foreground`}
               >
                 <span className={styles.mobileOnly}>{invitationShowcase.formats.all}</span>
@@ -95,7 +105,7 @@ export function InvitationShowcase({
               <TemplateGrid
                 templates={featured}
                 collection={{
-                  href: `${routes.allInvitations}?format=animated`,
+                  href: routes.catalogue("home_carousel", "animated"),
                   label: invitationShowcase.seeAll,
                 }}
               />

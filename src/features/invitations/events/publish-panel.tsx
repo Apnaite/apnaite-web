@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { Check, KeyRound, Link2, MessageCircle, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
@@ -28,6 +29,7 @@ function CopyField({ label, value, hint }: { label: string; value: string; hint?
   async function copy() {
     try {
       await navigator.clipboard.writeText(value);
+      if (label === "Guest link") track("Copied Guest Link", { source: "publish" });
       setStatus("Copied.");
     } catch {
       input.current?.focus();
@@ -174,6 +176,7 @@ export function PublishPanel({ publishing, content, shareMessage, isLocal, onDel
       )}
       {messageEditor}
       <Button
+        onClick={() => track("Started WhatsApp Share", { source: "publish" })}
         href={"https://wa.me/?text=" + encodeURIComponent(message)}
         prefetch={false}
         target="_blank"

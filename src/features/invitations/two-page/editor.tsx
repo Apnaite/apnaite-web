@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 
@@ -244,6 +245,12 @@ export function CardEditor({
       const isLocal = /^(localhost|127(?:\.\d{1,3}){3}|0\.0\.0\.0|\[::1\])$/.test(hostname);
       // Keep the draft and the separate guest preview in sync after a review edit.
       if (review) setDraft((previous) => ({ ...previous, music: details.music }));
+      if (!review)
+        track("Previewed Invitation", {
+          source: "editor",
+          template_id: templateId,
+          template_slug: design.id,
+        });
       setReview({ details, url, isLocal });
     } catch {
       setError({ message: "The invitation link couldn’t be created. Please try again." });

@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { useRef, useState } from "react";
 
 import { useAuth } from "@/features/auth/auth-provider";
@@ -79,6 +80,7 @@ export function usePublishing(
         // shows in their dashboard. If that fails it still works through its private edit link.
         await ensureAccount().catch(() => undefined);
         const created = await createEvent(templateId, content);
+        track("Created Invitation", { source: "editor", template_id: templateId });
         setSaved({ ...created, content: key });
         setDeleted(false);
       }

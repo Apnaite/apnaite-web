@@ -400,7 +400,7 @@ function Lake({
         </button>
         {sample && !editing && (
           <nav className={s.sample} aria-label="Sample invitation">
-            <Link href={routes.allInvitations}>All designs</Link>
+            <Link href={routes.catalogue("sample")}>All designs</Link>
             <Link href={kashtiDesign.editor}>Use this design ↗</Link>
           </nav>
         )}

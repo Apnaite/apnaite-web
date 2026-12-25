@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { Link2, MessageCircle, Plus, RefreshCw, Search, Trash2, UserPlus } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 
@@ -133,6 +134,7 @@ function CopyLinkButton({ linkToken, label = "Copy link" }: { linkToken: string;
   async function copy() {
     try {
       await navigator.clipboard.writeText(guestUrl(linkToken));
+      track("Copied Guest Link", { source: "guest_list" });
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -662,7 +664,10 @@ function GuestRow({
               target="_blank"
               rel="noopener noreferrer"
               size="sm"
-              onClick={() => void run(() => api.markSent(guest.id))}
+              onClick={() => {
+                track("Started WhatsApp Share", { source: "guest_list" });
+                void run(() => api.markSent(guest.id));
+              }}
             >
               <MessageCircle aria-hidden /> Send on WhatsApp
             </Button>

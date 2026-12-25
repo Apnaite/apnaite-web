@@ -1,5 +1,6 @@
 "use client";
 
+import { identifyAccount } from "@/lib/analytics";
 import {
   createContext,
   useCallback,
@@ -76,6 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refreshing = useRef<Promise<void> | null>(null);
 
   const setUser = useCallback((user: AuthUser | null) => {
+    identifyAccount(user?.type === "REGISTERED" ? user.id : null);
     revision.current++;
     setSession(user ? { status: "signed-in", user } : { status: "signed-out", user: null });
   }, []);
@@ -87,11 +89,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // A slow /me response must not undo a login or logout that already succeeded.
     const check = getProfile()
       .then(({ user }) => {
-        if (revision.current === startedAt) setSession({ status: "signed-in", user });
+        if (revision.current !== startedAt) return;
+        identifyAccount(user.type === "REGISTERED" ? user.id : null);
+        setSession({ status: "signed-in", user });
       })
       .catch((error: unknown) => {
         if (revision.current !== startedAt) return;
         if (error instanceof AuthError && error.status === 401) {
+          identifyAccount(null);
           setSession({ status: "signed-out", user: null });
         } else {
           setSession((current) => (current.user ? current : { status: "unavailable", user: null }));
