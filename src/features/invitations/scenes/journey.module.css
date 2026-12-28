@@ -1,0 +1,2622 @@
+@font-face {
+  font-family: Journey;
+  src: url("/fonts/rambagh-palace/cormorant-garamond.woff2");
+  font-display: swap;
+}
+.journey {
+  --arch: 50% 50% 0 0 / 38% 38% 0 0;
+  --wash: color-mix(in srgb, var(--foil) 14%, var(--paper));
+  --edge: color-mix(in srgb, var(--foil) 60%, transparent);
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 clamp(1.05rem, 1.6vw, 1.28rem)/1.58 var(--font-serif);
+  overflow: clip;
+}
+.journey :is(h2, h3) {
+  font:
+    500 clamp(3rem, 7vw, 6rem)/1 Journey,
+    var(--font-serif);
+  letter-spacing: -0.04em;
+  margin: 0.25em auto;
+}
+.journey h3 {
+  font-size: clamp(2.3rem, 4vw, 4rem);
+}
+.journey :is(p, strong) {
+  display: block;
+  max-width: 39ch;
+  margin: 0.65em auto;
+  text-wrap: pretty;
+}
+.journey svg {
+  margin: auto;
+  flex: none;
+}
+.journey small {
+  display: block;
+  font: 750 0.7rem/1.6 var(--font-sans);
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 1.4rem auto 0.75rem;
+}
+.journey button,
+.button {
+  cursor: pointer;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: var(--ink);
+  color: var(--paper);
+  font: 650 0.86rem/1.4 var(--font-sans);
+  border-radius: 3rem;
+  padding: 0.95rem 1.55rem;
+  margin: 0.75rem 0.15rem 0;
+  min-height: 46px;
+  transition: filter 0.25s;
+}
+.button:hover {
+  filter: brightness(1.12);
+}
+.letter i {
+  color: var(--gold);
+  font-family: var(--font-serif);
+  font-size: 0.62em;
+}
+.seal {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--paper);
+  border: 4px double var(--foil);
+  margin: 0 auto;
+}
+.clock > div {
+  display: flex;
+  justify-content: center;
+  margin: 2rem auto 0;
+  max-width: 720px;
+}
+.clock span {
+  width: 25%;
+  font: 600 clamp(0.6rem, 1.5vw, 0.85rem) var(--font-sans);
+  letter-spacing: 0.08em;
+}
+.clock span + span {
+  border-left: 1px solid var(--edge);
+}
+.clock b {
+  display: block;
+  font:
+    500 clamp(2rem, 7.4vw, 5.8rem)/1 Journey,
+    serif;
+  margin-bottom: 0.6rem;
+}
+.copy p,
+.row,
+.reply p {
+  font: 500 1rem/1.65 var(--font-sans);
+}
+.copy em {
+  font-weight: 750;
+  color: var(--gold);
+}
+.gallery > div {
+  display: flex;
+  gap: 2%;
+  max-width: 960px;
+  margin: 3rem auto 0;
+  align-items: center;
+}
+.gallery > div > div {
+  width: 32%;
+  aspect-ratio: 2/3;
+  background: center/cover;
+  border-radius: var(--arch);
+  outline: 1px solid var(--edge);
+  outline-offset: 4px;
+}
+.gallery > div > div:nth-child(2) {
+  aspect-ratio: 1/1.8;
+}
+.venue h3 {
+  margin-top: 2rem;
+  border-top: 1px solid var(--edge);
+  padding-top: 2rem;
+}
+.reply label {
+  display: block;
+  text-align: left;
+  font: 650 0.88rem var(--font-sans);
+  margin: 1.5rem 0;
+}
+.reply input,
+.reply textarea {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--edge);
+  background: #fff9;
+  border-radius: 6px;
+  padding: 0.8rem;
+  margin-top: 0.45rem;
+  font-size: 1rem;
+}
+.row,
+.row span {
+  display: flex;
+  align-items: center;
+  text-align: left;
+}
+.row {
+  border-bottom: 1px solid var(--edge);
+  padding: 1rem 0;
+}
+.row span:first-child {
+  display: block;
+  flex: 1;
+  padding-right: 0.4rem;
+  font-weight: 700;
+}
+.row small {
+  letter-spacing: 0;
+  margin: 0;
+  text-transform: none;
+}
+.row button {
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+}
+.row button:disabled {
+  opacity: 0.4;
+}
+.row strong {
+  width: 2rem;
+  text-align: center;
+}
+.message {
+  white-space: pre-wrap;
+}
+.photos label {
+  position: relative;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.photos input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.photos label:focus-within {
+  outline: 3px solid var(--gold);
+}
+.journey {
+  --face: var(--ink);
+  --accent: var(--gold);
+  --surface: color-mix(in srgb, var(--paper) 96%, transparent);
+  --rule: var(--foil);
+  --padding: clamp(1.5rem, 5vw, 4rem);
+  --round: 0px;
+  --shade: #24140872;
+  --wash: color-mix(in srgb, var(--foil) 14%, var(--paper));
+  isolation: isolate;
+  position: relative;
+  display: flow-root;
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  margin-bottom: -100lvh;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--ink);
+  pointer-events: none;
+}
+.landscape,
+.second,
+.stage::after,
+.prop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.landscape,
+.second {
+  background: var(--art) center/cover;
+  transform: scale(calc(1.04 + 0.14 * var(--travel, 0)));
+  transition: opacity 1.45s ease-in-out;
+}
+.second {
+  background-image: var(--other, var(--art));
+  opacity: 0;
+  transform: scale(1.12) translateX(calc(4% - var(--travel, 0) * 8%));
+}
+.stage:is([data-act="story"], [data-act="vows"], [data-act="venue"], [data-act="photos"]) .second {
+  opacity: 1;
+}
+.stage::after {
+  content: "";
+  background: linear-gradient(to bottom, var(--shade), transparent 42%, var(--shade));
+  transition: background-color 1.25s ease-in-out;
+}
+.stage[data-act="finale"]::after {
+  background-color: #15152080;
+}
+.effects {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100lvh;
+  display: block;
+  margin-bottom: -100lvh;
+  z-index: 1;
+  pointer-events: none;
+  mask-image:
+    linear-gradient(90deg, black, transparent 16% 84%, black),
+    linear-gradient(black, transparent 15% 84%, black);
+}
+.journey:is(
+    [data-theme="train"],
+    [data-theme="lake"],
+    [data-theme="fort"],
+    [data-theme="ayodhya"],
+    [data-theme="lakshmi"]
+  )
+  .effects {
+  z-index: -1;
+  mask-image: none;
+}
+.stage[data-paused] * {
+  animation-play-state: paused !important;
+}
+.prop {
+  background: center/contain no-repeat;
+  transform-origin: center top;
+}
+.journey :is(.letter, .story, .function, .venue article, .reply, .photos, .contact) {
+  width: min(87%, 680px);
+  margin: 16svh auto;
+  position: relative;
+  color: var(--face);
+  background: var(--surface);
+  border-radius: var(--round);
+  box-shadow: 0 14px 74px #160b1326;
+  padding: var(--padding);
+  border: 1px solid var(--rule);
+}
+.journey :is(.letter, .reply) {
+  margin-top: 24svh;
+}
+.journey small,
+.copy em,
+.letter i {
+  color: var(--accent);
+}
+.journey .button {
+  background: var(--face);
+  color: var(--surface-solid, var(--paper));
+}
+.journey :is(.clock, .gallery, footer) {
+  color: #fff6df;
+  text-shadow: 0 2px 14px #0009;
+}
+.journey :is(.clock, .gallery, footer) small {
+  color: inherit;
+}
+.clock,
+.gallery {
+  padding: 4.5rem 6%;
+  background: color-mix(in srgb, var(--ink) 88%, transparent);
+  margin: 16svh 0;
+}
+.portrait {
+  display: grid;
+  place-items: center;
+  margin: 0 auto 2rem;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  width: 8rem;
+  aspect-ratio: 1;
+  font:
+    500 2.6rem Journey,
+    serif;
+  outline: 1px solid var(--rule);
+  outline-offset: 0.4rem;
+}
+.portrait i {
+  font-size: 1.5rem;
+}
+
+.journey .function {
+  padding: 0;
+  overflow: hidden;
+  margin-block: 15svh;
+}
+.picture {
+  background: var(--art) center/cover;
+  position: relative;
+  height: clamp(13rem, 36svh, 30rem);
+}
+.picture span {
+  position: absolute;
+  left: 1.5rem;
+  bottom: 1rem;
+  color: white;
+  text-shadow: 0 2px 10px #0009;
+  font:
+    500 2.5rem Journey,
+    serif;
+}
+.copy {
+  padding: clamp(1.6rem, 5vw, 3.4rem) 7%;
+}
+.journey .reply {
+  padding-inline: clamp(1.2rem, 5vw, 3.5rem);
+}
+.reply input,
+.reply textarea {
+  color: #271522;
+  background: #fffdf1;
+}
+.journey footer {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 9rem 6%;
+}
+.journey footer svg {
+  margin: 0;
+}
+.journey footer .button,
+.journey .gallery .button {
+  background: var(--paper);
+  color: var(--ink);
+  text-shadow: none;
+}
+.journey .photos,
+.journey .contact {
+  margin-block: 7svh;
+}
+.journey .contact {
+  margin-bottom: 20svh;
+}
+@media (max-width: 720px) {
+  .landscape {
+    background-image: var(--hall-phone);
+  }
+  .gallery > div {
+    gap: 4%;
+  }
+  .gallery > div > div {
+    width: 30.66%;
+    outline-offset: 2px;
+  }
+  .journey h2 {
+    font-size: clamp(2.4rem, 11vw, 3.9rem);
+  }
+  .row button {
+    width: 38px;
+    height: 38px;
+  }
+}
+/* Ocean breeze, strings of jasmine and asymmetrical shoreline. */
+.journey[data-theme="jasmine"] {
+  --other: url("/images/invitation-templates/scenes/konkan-tide.webp");
+  --round: 5rem 1rem;
+  --shade: #113e385f;
+}
+.journey[data-theme="jasmine"] .prop {
+  background-image: var(--foreground);
+  width: 22%;
+  height: 68%;
+  left: -5%;
+  animation: sway 5.4s ease-in-out infinite alternate;
+}
+.journey[data-theme="jasmine"] .prop + .prop {
+  left: auto;
+  right: -4%;
+  animation-delay: -3s;
+  height: 49%;
+}
+.journey[data-theme="jasmine"] :is(.letter, .story, .function, .venue article) {
+  text-align: left;
+  margin-left: 6%;
+  padding-block: 4rem;
+}
+.journey[data-theme="jasmine"] :is(.story, .function:nth-of-type(even)) {
+  margin-left: auto;
+  margin-right: 6%;
+  border-radius: 1rem 5rem;
+}
+.journey[data-theme="jasmine"] .function {
+  padding: 0;
+}
+.journey[data-theme="jasmine"]
+  :is(.letter, .story, .function, .venue)
+  :is(h2, h3, p, small, strong, svg, .seal) {
+  margin-inline: 0;
+}
+.journey[data-theme="jasmine"] .picture {
+  border-radius: 0 0 70% 0 / 0 0 28% 0;
+}
+.journey[data-theme="jasmine"] .gallery > div > div {
+  border-radius: 10rem 10rem 0 0;
+}
+.journey[data-theme="jasmine"] .clock {
+  border-radius: 50% 50% 0 0/18% 18% 0 0;
+}
+/* A night on Dal Lake. The framed reflections drift in opposite directions. */
+.journey[data-theme="lake"] {
+  --other: url("/images/invitation-templates/scenes/chand-bagh.webp");
+  --surface: #142f3bec;
+  --face: #fff5df;
+  --accent: #e5c595;
+  --surface-solid: #102941;
+  --round: 50% 50% 1rem 1rem / 5rem 5rem 1rem 1rem;
+  --shade: #12293780;
+}
+.journey[data-theme="lake"] .prop {
+  background-image: url("/images/invitation-templates/scenes/shikara-lake-lotus.webp");
+  inset: auto auto 0 -8%;
+  width: 35%;
+  height: 28%;
+  animation: drift 5s infinite alternate ease-in-out;
+}
+.journey[data-theme="lake"] .prop + .prop {
+  left: auto;
+  right: -6%;
+  bottom: 6%;
+  animation-delay: -3s;
+}
+.journey[data-theme="lake"] :is(.letter, .story, .venue article, .reply, .photos, .contact) {
+  padding-top: 5rem;
+}
+.journey[data-theme="lake"] .picture {
+  width: 80%;
+  height: clamp(12rem, 28vw, 20rem);
+  margin: 3rem auto 0;
+  border-radius: 50%;
+  border: 4px double #edc08c;
+}
+.journey[data-theme="lake"] .picture span {
+  left: 50%;
+  translate: -50%;
+  white-space: nowrap;
+  font-size: 1.5rem;
+}
+.journey[data-theme="lake"] .gallery > div > div {
+  border-radius: 50%;
+  aspect-ratio: 3/5;
+  animation: drift 5s infinite alternate;
+}
+.journey[data-theme="lake"] .gallery > div > div:nth-child(2) {
+  animation-delay: -3s;
+}
+.journey[data-theme="lake"] .clock {
+  background: linear-gradient(transparent, #071e32 25% 75%, transparent);
+}
+/* Railway stationery with perforations and a moving platform. */
+.journey[data-theme="train"] {
+  --other: url("/images/invitation-templates/scenes/pink-city-post.webp");
+  --round: 5px;
+  --shade: #1829218f;
+  --surface: #f6ecd7;
+}
+.journey[data-theme="train"] .prop {
+  background-image: url("/images/invitation-templates/scenes/palace-express-post.webp");
+  width: 24%;
+  left: -10%;
+  transform: translateX(calc(110vw - var(--travel, 0) * 154vw));
+}
+.journey[data-theme="train"] .prop + .prop {
+  transform: translateX(calc(185vw - var(--travel, 0) * 205vw));
+}
+.journey[data-theme="train"]
+  :is(.letter, .story, .function, .reply, .venue article, .photos, .contact) {
+  outline: 1px dashed var(--gold);
+  outline-offset: -11px;
+  border: 3px double var(--ink);
+}
+.journey[data-theme="train"] :is(h2, h3) {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 4vw, 3.6rem);
+}
+.journey[data-theme="train"] :is(.button, small, .clock span) {
+  font-family: monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  border-radius: 3px;
+}
+.journey[data-theme="train"] .clock b {
+  font: 500 clamp(1.7rem, 6vw, 4rem) monospace;
+  background: #10251f;
+  color: #fbd895;
+  margin-inline: 3px;
+  border: 1px solid #cda264;
+}
+.journey[data-theme="train"] .function {
+  width: min(91%, 960px);
+  display: grid;
+  grid-template-columns: 34% 1fr;
+}
+.journey[data-theme="train"] .picture {
+  height: 100%;
+  border-right: 3px dashed #fbdda4;
+}
+.journey[data-theme="train"] .picture span {
+  font: 700 1rem monospace;
+  background: #13342c;
+  padding: 0.7rem;
+}
+.journey[data-theme="train"] .gallery > div > div {
+  border-radius: 7px;
+  border: 6px solid #fff2ca;
+  aspect-ratio: 4/5;
+}
+.journey[data-theme="train"] .gallery > div {
+  border-block: 7px dotted var(--foil);
+  padding-block: 1.7rem;
+}
+@media (max-width: 660px) {
+  .journey[data-theme="train"] .function {
+    display: block;
+  }
+  .journey[data-theme="train"] .picture {
+    height: 9rem;
+    border: 0;
+    border-bottom: 3px dashed var(--paper);
+  }
+}
+/* Snow comes past the cedars, between near and distant ridges. */
+.journey[data-theme="pine"] {
+  --other: url("/images/invitation-templates/scenes/blue-hour.webp");
+  --round: 1.7rem;
+  --surface: #f2fbffec;
+  --shade: #172b3c85;
+}
+.journey[data-theme="pine"] .prop {
+  width: 44%;
+  left: -22%;
+  background-image: var(--foreground);
+  transform: translateX(calc(23% - var(--travel, 0) * 32%));
+}
+.journey[data-theme="pine"] .prop + .prop {
+  left: auto;
+  right: -25%;
+  scale: -1 1;
+}
+.journey[data-theme="pine"] :is(.letter, .story, .function, .photos, .venue article) {
+  border: 1px solid white;
+  box-shadow: inset 0 3px 12px #fff;
+}
+.journey[data-theme="pine"] .function {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.journey[data-theme="pine"] .picture {
+  clip-path: polygon(0 13%, 23% 30%, 38% 18%, 49% 30%, 68% 0, 100% 28%, 100% 100%, 0 100%);
+  height: 14rem;
+}
+.journey[data-theme="pine"] .gallery > div > div {
+  border: 5px solid white;
+  border-bottom-width: 16px;
+  border-radius: 0;
+  rotate: -6deg;
+}
+.journey[data-theme="pine"] .gallery > div > div:nth-child(2) {
+  rotate: 6deg;
+}
+.journey[data-theme="pine"] :is(h2, h3) {
+  font-style: italic;
+}
+/* Fort of Stars is an open night sky rather than a paper programme. */
+.journey[data-theme="fort"] {
+  --surface: #191f36eb;
+  --face: #fff2d6;
+  --accent: #e9ce98;
+  --surface-solid: #211537;
+  --other: url("/images/invitation-templates/jaipur/night.webp");
+  --shade: #10162dc2;
+}
+.journey[data-theme="fort"] .prop {
+  background: var(--foreground) center bottom/100% auto no-repeat;
+  bottom: -7%;
+  top: auto;
+}
+.journey[data-theme="fort"] .prop + .prop {
+  display: none;
+}
+.journey[data-theme="fort"] :is(.letter, .story, .function, .venue article, .photos, .contact) {
+  width: 100%;
+  padding: 6rem 7%;
+  background: linear-gradient(transparent, #170e30ea 15% 85%, transparent);
+  box-shadow: none;
+  border: 0;
+}
+.journey[data-theme="fort"] .picture {
+  width: min(60vw, 320px);
+  height: auto;
+  aspect-ratio: 1;
+  margin: auto;
+  clip-path: polygon(
+    50% 0,
+    65% 13%,
+    86% 14%,
+    87% 35%,
+    100% 50%,
+    87% 65%,
+    86% 86%,
+    65% 87%,
+    50% 100%,
+    35% 87%,
+    14% 86%,
+    13% 65%,
+    0 50%,
+    13% 35%,
+    14% 14%,
+    35% 13%
+  );
+}
+.journey[data-theme="fort"] .picture span {
+  display: none;
+}
+.journey[data-theme="fort"] .copy {
+  padding-bottom: 0;
+}
+.journey[data-theme="fort"] .gallery > div > div {
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+.journey[data-theme="fort"] .gallery > div > div:nth-child(2) {
+  translate: 0 -16%;
+}
+/* The lotus opens at the foot of the blessing. */
+.journey[data-theme="lakshmi"] {
+  --surface: #fcf2e4;
+  --shade: #54242382;
+  --round: 50% 50% 1rem 1rem / 6rem 6rem 1rem 1rem;
+  --other: url("/images/invitation-templates/scenes/lotus-dawn.webp");
+}
+.journey[data-theme="lakshmi"] :is(.letter, .story, .venue article, .reply, .photos, .contact) {
+  padding-top: 5.4rem;
+  outline: 3px double var(--foil);
+  outline-offset: -12px;
+}
+.journey[data-theme="lakshmi"] .seal {
+  box-shadow:
+    0 0 0 7px var(--paper),
+    0 0 0 8px var(--foil),
+    0 0 0 14px #efce9e;
+}
+.journey[data-theme="lakshmi"] .function {
+  padding: 2rem 0 0;
+  border: 5px double #c29762;
+}
+.journey[data-theme="lakshmi"] .picture {
+  width: min(52vw, 255px);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  margin: auto;
+  box-shadow:
+    0 0 0 5px var(--paper),
+    0 0 0 6px var(--foil),
+    0 0 0 13px #f4dcac;
+  background-position: center 18% !important;
+}
+.journey[data-theme="lakshmi"] .picture span {
+  display: none;
+}
+.journey[data-theme="lakshmi"] .clock {
+  background: linear-gradient(120deg, #67162a, #803444, #4c0c24);
+  border-block: 6px double #d7a451;
+}
+.journey[data-theme="lakshmi"] .gallery > div > div {
+  border-radius: 60% 60% 8px 8px;
+}
+.journey[data-theme="lakshmi"] .gallery > div > div:first-child {
+  rotate: -12deg;
+  transform-origin: bottom right;
+}
+.journey[data-theme="lakshmi"] .gallery > div > div:last-child {
+  rotate: 12deg;
+  transform-origin: bottom left;
+}
+/* Kedar trail */
+.journey[data-theme="kedar"] {
+  --other: url("/images/invitation-templates/scenes/kedar-yatra-sanctum.webp");
+  --surface: #172f3df2;
+  --surface-solid: #082139;
+  --face: #fff7e4;
+  --accent: #f0c898;
+  --shade: #192e4094;
+  --round: 3px;
+}
+.journey[data-theme="kedar"] :is(.letter, .story, .venue article, .photos, .contact) {
+  background: linear-gradient(135deg, #152e40, #304a58f5);
+  border: 0;
+  border-left: 3px solid #da9b5d;
+  text-align: left;
+}
+.journey[data-theme="kedar"]
+  :is(.letter, .story, .venue, .copy, .photos, .contact)
+  :is(svg, h2, h3, p, strong, small, .portrait, .seal) {
+  margin-inline: 0;
+}
+
+.journey[data-theme="kedar"] .function {
+  width: min(80%, 550px);
+  margin-left: 13%;
+  text-align: left;
+  overflow: visible;
+}
+.journey[data-theme="kedar"] .function::before {
+  content: "";
+  position: absolute;
+  left: calc(-6vw - 9px);
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  background: #ffe3a9;
+  border-radius: 50%;
+  box-shadow: 0 0 16px 5px #ff972c;
+}
+.journey[data-theme="kedar"] .picture {
+  height: 12rem;
+}
+.journey[data-theme="kedar"] .picture span {
+  font: 600 0.86rem var(--font-sans);
+  background: #132947;
+  padding: 0.5rem 1rem;
+}
+.journey[data-theme="kedar"] .gallery > div > div {
+  border-radius: 0;
+  aspect-ratio: 3/5;
+}
+.journey[data-theme="kedar"] .gallery > div > div:nth-child(2) {
+  translate: 0 -12%;
+}
+.journey[data-theme="kedar"] .gallery > div > div:last-child {
+  translate: 0 -24%;
+}
+.journey[data-theme="kedar"] .gallery > div {
+  margin-top: 6rem;
+}
+/* Swing hung from the canopy, with a flower garland of portraits. */
+.journey[data-theme="vrindavan"] {
+  --round: 3rem;
+  --shade: #593e394c;
+  --surface: #fff7eaf5;
+  --other: url("/images/invitation-templates/scenes/mor-bagh.webp");
+}
+.journey[data-theme="vrindavan"] .prop {
+  background-image: url("/images/invitation-templates/scenes/vrindavan-jhula-swing.webp");
+  width: min(68vw, 44svh);
+  height: min(85vw, 55svh);
+  top: -3%;
+  transition: height 1.3s ease-in-out;
+  left: 50%;
+  translate: -50% 0;
+  animation: sway 3.8s infinite alternate ease-in-out;
+}
+.journey[data-theme="vrindavan"] .prop + .prop {
+  display: none;
+}
+.journey[data-theme="vrindavan"] .stage[data-act="finale"] .prop {
+  height: 40svh;
+}
+.journey[data-theme="vrindavan"] .letter {
+  margin-top: 48svh;
+}
+.journey[data-theme="vrindavan"] :is(.letter, .function, .story, .venue article) {
+  border: 5px solid #fffbf4;
+  outline: 1px solid var(--foil);
+  background: radial-gradient(ellipse at top, #f1d8cd, #fbf6eb 65%);
+}
+.journey[data-theme="vrindavan"] .function {
+  overflow: visible;
+  margin-block: 35svh 18svh;
+}
+.journey[data-theme="vrindavan"] .picture {
+  width: min(63%, 275px);
+  height: auto;
+  aspect-ratio: 1.25;
+  margin: -7rem auto 0;
+  border-radius: 50% 50% 20% 20%;
+  border: 6px solid #fff7e5;
+  transform-origin: 50% -5rem;
+  animation: sway 5.4s ease-in-out alternate infinite;
+}
+.journey[data-theme="vrindavan"] .picture::before,
+.journey[data-theme="vrindavan"] .picture::after {
+  content: "";
+  position: absolute;
+  top: -6rem;
+  height: 6rem;
+  width: 5px;
+  background: repeating-linear-gradient(#e69a6d 0 4px, #ffe7a2 4px 7px);
+  left: 30%;
+}
+.journey[data-theme="vrindavan"] .picture::after {
+  left: 70%;
+}
+.journey[data-theme="vrindavan"] .gallery > div > div {
+  border-radius: 50%;
+  aspect-ratio: 0.8;
+  animation: sway 4.6s infinite alternate ease-in-out;
+  transform-origin: top;
+}
+.journey[data-theme="vrindavan"] .gallery > div > div:nth-child(2) {
+  translate: 0 16%;
+  animation-delay: -2s;
+}
+.journey[data-theme="vrindavan"] footer {
+  justify-content: flex-end;
+  padding-bottom: 10svh;
+}
+/* Khatu's velvet curtains part around the silver shrine. */
+.journey[data-theme="khatu"] {
+  --art: url("/images/invitation-templates/scenes/khatu-shyam-darshan.webp");
+  --hall-phone: var(--art);
+  --other: url("/images/invitation-templates/scenes/khatu-shyam.webp");
+  --surface: #491e2bf5;
+  --face: #fff4e4;
+  --surface-solid: #49202d;
+  --accent: #f5ccb2;
+  --rule: #e0d8d2;
+  --shade: #30131b80;
+}
+.journey[data-theme="khatu"] .prop {
+  background: url("/images/invitation-templates/scenes/khatu-shyam-curtain.webp") left center/200%
+    100%;
+  width: 46%;
+  transform: translateX(-73%);
+  transition: transform 1.2s;
+}
+.journey[data-theme="khatu"] .prop + .prop {
+  left: auto;
+  right: 0;
+  scale: -1 1;
+}
+.journey[data-theme="khatu"]
+  .stage:is([data-act="vows"], [data-act="story"], [data-act="finale"])
+  .prop {
+  transform: translateX(-96%);
+}
+.journey[data-theme="khatu"]
+  :is(.letter, .story, .function, .venue article, .reply, .photos, .contact) {
+  outline: 3px double #ddd1cb;
+  outline-offset: -10px;
+  border-radius: 1rem;
+}
+.journey[data-theme="khatu"] :is(.letter, .function, .venue article) {
+  border-radius: 50% 50% 1rem 1rem / 6rem 6rem 1rem 1rem;
+  padding-top: 4.5rem;
+}
+.journey[data-theme="khatu"] .picture {
+  width: 68%;
+  margin: auto;
+  height: clamp(12rem, 35svh, 25rem);
+  border: 5px double #e9dcd5;
+  border-radius: 50% 50% 0 0;
+}
+.journey[data-theme="khatu"] .gallery > div > div {
+  border-radius: 50% 50% 0 0;
+  border: 4px double #eee;
+}
+.journey[data-theme="khatu"] .clock span {
+  border: 1px solid #f1ddcf;
+  border-radius: 50% 50% 0 0;
+  padding-block: 1rem;
+  margin: 0 0.25rem;
+}
+/* A procession down the ghats to the lights on the water. */
+.journey[data-theme="ayodhya"] {
+  --other: url("/images/invitation-templates/scenes/ram-mandir-hall.webp");
+  --surface: #faf0dbfa;
+  --shade: #5c2e186f;
+  --round: 0;
+  --rule: #c68226;
+}
+.journey[data-theme="ayodhya"] .prop {
+  background: repeating-conic-gradient(from 0deg, #ffdf780c 0deg 5deg, transparent 6deg 12deg);
+  width: 125vmax;
+  height: 125vmax;
+  left: 50%;
+  top: 15%;
+  translate: -50% -50%;
+  transform-origin: center;
+  mask-image: radial-gradient(closest-side, black 12%, transparent);
+  animation: sun 110s linear infinite;
+}
+.journey[data-theme="ayodhya"] .prop + .prop {
+  display: none;
+}
+.journey[data-theme="ayodhya"]
+  :is(.letter, .function, .story, .venue article, .photos, .contact, .reply) {
+  box-shadow:
+    0 7px #a56e3f,
+    0 13px #d8b783,
+    0 19px #7d4627;
+  outline: 1px solid var(--rule);
+  outline-offset: -10px;
+}
+.journey[data-theme="ayodhya"] .function {
+  width: min(86%, 820px);
+  margin-inline: auto;
+}
+.journey[data-theme="ayodhya"] .function:nth-of-type(even) {
+  margin-left: 10%;
+}
+.journey[data-theme="ayodhya"] .function:nth-of-type(odd) {
+  margin-right: 10%;
+}
+.journey[data-theme="ayodhya"] .picture {
+  height: clamp(12rem, 33svh, 24rem);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 80%,
+    85% 80%,
+    85% 90%,
+    72% 90%,
+    72% 100%,
+    28% 100%,
+    28% 90%,
+    15% 90%,
+    15% 80%,
+    0 80%
+  );
+}
+.journey[data-theme="ayodhya"] .picture span {
+  left: 50%;
+  translate: -50%;
+  bottom: 10%;
+}
+.journey[data-theme="ayodhya"] .gallery > div > div {
+  border-radius: 0;
+  border: 4px double #dfa853;
+}
+.journey[data-theme="ayodhya"] .gallery > div > div:nth-child(2) {
+  translate: 0 -2rem;
+}
+@keyframes sway {
+  from {
+    transform: rotate(-2.8deg);
+  }
+  to {
+    transform: rotate(2.8deg);
+  }
+}
+@keyframes drift {
+  from {
+    transform: translate(-4%, 0) rotate(-4deg);
+  }
+  to {
+    transform: translate(5%, 10px) rotate(2deg);
+  }
+}
+@keyframes sun {
+  to {
+    rotate: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* Give the portraits and temple art their own space above the text. */
+.journey[data-theme="lakshmi"] .landscape,
+.journey[data-theme="khatu"] .landscape {
+  background-size: auto 54%;
+  background-repeat: no-repeat;
+  background-position: center top;
+  mask-image: linear-gradient(black 0 33%, transparent 55%);
+  transform: none;
+}
+.journey[data-theme="khatu"] .landscape {
+  background-size: cover;
+  background-position: center 30%;
+  height: 55%;
+  mask-image: linear-gradient(black 70%, transparent);
+}
+.journey:is([data-theme="lakshmi"], [data-theme="khatu"], [data-theme="vrindavan"]) .letter {
+  margin-top: 48svh;
+}
+.journey:is([data-theme="lakshmi"], [data-theme="khatu"]) footer {
+  justify-content: flex-end;
+  padding-bottom: 14svh;
+}
+.journey[data-theme="lakshmi"] .letter {
+  background: linear-gradient(140deg, #fdf5e8, #f1d8be);
+  padding-top: 3rem;
+}
+.journey[data-theme="lakshmi"] .letter h2 {
+  font-style: italic;
+}
+.journey[data-theme="vrindavan"] .letter {
+  background: linear-gradient(transparent, #f7e8db 17% 83%, transparent);
+  width: 100%;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  padding-block: 7rem;
+}
+.journey[data-theme="vrindavan"] .letter h2 {
+  color: #883f52;
+  font-style: italic;
+}
+.journey[data-theme="vrindavan"] .prop {
+  height: 38svh;
+}
+.journey[data-theme="vrindavan"] .stage[data-act="finale"] .prop {
+  height: 33svh;
+}
+.journey[data-theme="fort"] .letter h2 {
+  color: #ffdd93;
+  letter-spacing: 0.02em;
+}
+.journey[data-theme="pine"] .letter {
+  width: min(92%, 810px);
+  margin-left: auto;
+  margin-right: 0;
+  border-radius: 8rem 0 0 1rem;
+  text-align: right;
+  padding-inline: 12% 8%;
+  background: linear-gradient(120deg, #ffffffcf, #f0f5f5);
+}
+.journey[data-theme="pine"] .letter :is(p, strong) {
+  margin-right: 0;
+}
+.journey[data-theme="pine"] .letter::before {
+  content: "";
+  display: block;
+  height: 5rem;
+  background: var(--foreground) center/contain no-repeat;
+  width: 5rem;
+  margin-left: auto;
+}
+.journey[data-theme="jasmine"] .letter {
+  border-radius: 50% 50% 0 0/5rem 5rem 0 0;
+  padding-top: 6rem;
+}
+.journey[data-theme="jasmine"] .letter h2 {
+  font-style: italic;
+}
+.journey[data-theme="train"] .letter::after {
+  content: "";
+  height: 28px;
+  width: 52%;
+  display: block;
+  margin: 2rem auto 0;
+  background: repeating-linear-gradient(
+    90deg,
+    #1e392e 0 1px,
+    transparent 1px 3px,
+    #1e392e 3px 5px,
+    transparent 5px 7px,
+    #1e392e 7px 11px,
+    transparent 11px 12px
+  );
+}
+.journey[data-theme="train"] .letter small {
+  font-size: 0.87rem;
+}
+.journey[data-theme="lake"] .letter {
+  background: linear-gradient(#092d42f5, #0c293ae0);
+  border-radius: 50% 50% 0 0/9rem 9rem 0 0;
+}
+.journey[data-theme="lake"] .letter h2 {
+  color: #ffdb9f;
+}
+.journey[data-theme="ayodhya"] .letter {
+  padding-top: 6rem;
+  border-radius: 9rem 9rem 0 0;
+  background: linear-gradient(#efd3a6, #fbf0dc);
+}
+.journey[data-theme="ayodhya"] .letter h2 {
+  color: #9b3710;
+}
+.journey:is(
+    [data-theme="fort"],
+    [data-theme="pine"],
+    [data-theme="vrindavan"],
+    [data-theme="train"],
+    [data-theme="kedar"]
+  )
+  .seal {
+  display: none;
+}
+.journey .stage[data-act="finale"] ~ footer {
+  text-shadow:
+    0 2px 6px #190c01,
+    0 2px 21px #190c01;
+}
+.journey .gallery {
+  overflow: clip;
+}
+@media (min-width: 850px) {
+  .journey[data-theme="lakshmi"] .landscape,
+  .journey[data-theme="khatu"] .landscape {
+    background-position: left center;
+    background-size: contain;
+    width: 50%;
+    height: 100%;
+    mask-image: linear-gradient(90deg, black 70%, transparent);
+  }
+  .journey:is([data-theme="lakshmi"], [data-theme="khatu"])
+    :is(.letter, .story, .function, .venue article, .reply, .photos, .contact) {
+    width: 45%;
+    margin: 19svh 5% 19svh auto;
+  }
+  .journey:is([data-theme="lakshmi"], [data-theme="khatu"]) footer {
+    justify-content: center;
+    padding-left: 48%;
+  }
+  .journey[data-theme="vrindavan"] .prop {
+    left: 23%;
+    height: 60svh;
+  }
+  .journey[data-theme="vrindavan"]
+    :is(.letter, .story, .function, .venue article, .photos, .contact, .reply) {
+    width: 44%;
+    margin-left: auto;
+    margin-right: 7%;
+  }
+  .journey[data-theme="vrindavan"] .letter {
+    margin-top: 15svh;
+    border-radius: 50% 50% 2rem 2rem/10rem 10rem 2rem 2rem;
+    background: #fff2e8;
+  }
+  .journey[data-theme="vrindavan"] footer {
+    padding-left: 45%;
+    justify-content: center;
+  }
+  .journey[data-theme="pine"] .letter {
+    padding-left: 5%;
+  }
+  .journey[data-theme="lake"] :is(.letter, .venue article, .function:nth-child(odd)) {
+    margin-left: 8%;
+    width: min(60%, 600px);
+  }
+  .journey[data-theme="lake"] :is(.story, .function:nth-child(even)) {
+    margin-right: 8%;
+    width: min(60%, 600px);
+  }
+}
+.journey[data-theme="khatu"] [data-act="vows"] .picture {
+  background-position: center !important;
+}
+.journey[data-theme="lakshmi"] [data-act="vows"] .picture {
+  background-size: 100% auto;
+  background-repeat: no-repeat;
+  background-position: center !important;
+  background-color: #ffefda;
+}
+.journey[data-theme="lakshmi"] [data-act="vows"] .picture span {
+  display: none;
+}
+.journey[data-theme="fort"] [data-act="vows"] .picture {
+  background-position: center 20% !important;
+}
+.journey[data-theme="lake"] [data-act="dance"] .picture {
+  background-position: center 22% !important;
+}
+.journey[data-theme="vrindavan"] [data-act="dance"] .picture {
+  background-color: #fff2df;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+.journey[data-theme="khatu"] .function .picture span {
+  display: none;
+}
+/* The slot stays in document flow. Only its contents travel. */
+.passage {
+  position: relative;
+  pointer-events: none;
+}
+.frame {
+  display: grid;
+  align-content: center;
+  position: relative;
+  min-height: 100lvh;
+  isolation: isolate;
+  padding-block: 5svh;
+}
+.journey[data-theme]
+  .passage
+  .frame
+  :is(.letter, .story, .function, .venue article, .gallery, .clock, .reply, .photos, .contact) {
+  margin-block: 0;
+}
+.frame:has(footer) {
+  padding: 0;
+}
+.journey .frame .copy small:first-of-type {
+  margin-top: 0.45rem;
+  font-size: 0.62rem;
+}
+.frame .copy small + strong {
+  margin-block: 0.2em;
+}
+.frame .copy h3 + small {
+  margin-block: 0.6rem;
+}
+.frame .copy p {
+  line-height: 1.4;
+  margin-block: 0.45rem;
+}
+.frame .copy {
+  padding-block: 1.35rem 1.65rem;
+}
+.frame .function {
+  align-self: center;
+}
+.journey[data-theme] .frame :is(.clock, .gallery) {
+  padding-block: 3.5rem;
+}
+.frame footer {
+  text-shadow:
+    0 1px 4px #170e08cc,
+    0 2px 15px #140510;
+  background: radial-gradient(ellipse at center, #15121b52, transparent 70%);
+}
+.journey .frame .gallery > div {
+  max-width: min(89vw, 64svh);
+}
+/* Tide rising over the entire beach, with two layers of foam. */
+.journey[data-theme="jasmine"]
+  .frame
+  :is(.letter, .story, .function, .venue article, .gallery, .clock) {
+  width: 100%;
+  margin-inline: 0;
+  max-width: none;
+  background: linear-gradient(#f4ecdcdb, #fbf6eb 26% 82%, #d7e6d8bb);
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  color: var(--ink);
+  text-shadow: none;
+  padding-block: 4rem;
+  mask-image: linear-gradient(transparent, #000 3rem calc(100% - 3rem), transparent);
+}
+.journey[data-theme="jasmine"] .frame .function {
+  padding-top: 0;
+}
+.journey[data-theme="jasmine"] .frame .picture {
+  height: 36svh;
+  width: 100%;
+  margin: 0;
+  clip-path: ellipse(79% 99% at 38% 0);
+  border: 0;
+}
+.journey[data-theme="jasmine"] .frame .picture span {
+  bottom: 18%;
+  left: 12%;
+}
+.journey[data-theme="jasmine"] .frame .gallery .button {
+  background: var(--ink);
+  color: var(--paper);
+}
+/* The shikara bow belongs to the viewer. The banks slide past behind it. */
+.boat {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(43vw, 25svh);
+  aspect-ratio: 1.5;
+  background: url(/images/invitation-templates/scenes/shikara-lake-foreground.webp) center/contain
+    no-repeat;
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+  bottom: -1.1rem;
+  pointer-events: none;
+  animation: bob 6.5s ease-in-out infinite alternate;
+}
+.journey[data-theme="lake"] .frame {
+  padding-block: 4svh 16svh;
+}
+.journey[data-theme="lake"]
+  .frame
+  :is(.letter, .story, .function, .venue article, .photos, .contact) {
+  background: radial-gradient(ellipse, #112e38 36%, #112e38dc 62%, transparent 77%);
+  width: 100%;
+  box-shadow: none;
+  border: none;
+  border-radius: 0;
+  padding: 3rem 9%;
+}
+.journey[data-theme="lake"] .frame .function {
+  padding-block: 0 2rem;
+  background: linear-gradient(transparent, #102c38f5 26% 87%, transparent);
+}
+.journey[data-theme="lake"] .frame .picture {
+  width: min(68vw, 40svh);
+  height: 21svh;
+  margin: 0 auto;
+  border-radius: 100% 100% 0 0/200% 200% 0 0;
+  border-bottom: 0;
+  box-shadow: 0 14px 18px -10px #f7c788;
+}
+.journey[data-theme="lake"] .frame .copy {
+  padding-inline: 0;
+}
+.journey[data-theme="lake"] .frame:has(footer) {
+  padding: 0;
+}
+@media (min-width: 850px) {
+  .journey[data-theme="lake"]
+    .passage
+    .frame
+    :is(.letter, .story, .function, .venue article, .photos, .contact) {
+    width: min(68%, 880px);
+    margin-inline: 0 auto;
+  }
+  .journey[data-theme="lake"]
+    .passage:nth-child(even)
+    .frame
+    :is(.letter, .story, .function, .venue article, .photos, .contact) {
+    margin-inline: auto 0;
+  }
+}
+/* Rails run continuously under successive tickets. */
+.journey[data-theme="train"] .frame::after {
+  content: "";
+  position: absolute;
+  bottom: 2.5svh;
+  inset-inline: 0;
+  height: 18px;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 8px,
+    #d7ba85 8px 11px,
+    transparent 11px 20px
+  );
+  border-block: 2px solid #d7ba85;
+  transform: perspective(150px) rotateX(54deg);
+  pointer-events: none;
+}
+.journey[data-theme="train"] .frame :is(.gallery, .clock) {
+  width: min(96%, 950px);
+  margin: auto;
+  border: 5px double #d7ba85;
+  background: #1a3930;
+}
+.journey[data-theme="train"] .frame .portrait {
+  border-radius: 0;
+  width: 60%;
+  height: 5rem;
+  font-family: monospace;
+  transform: rotate(-5deg);
+}
+/* Snowbound photographic prints. */
+.journey[data-theme="pine"]
+  .frame
+  :is(.story, .function, .venue article, .gallery, .photos, .contact) {
+  border: 10px solid #fff;
+  border-radius: 0;
+  background: #f5f7f5;
+  color: #173242;
+  text-shadow: none;
+  box-shadow:
+    0 18px 38px #04192d5c,
+    6px 6px #c0cece,
+    12px 12px white;
+}
+.journey[data-theme="pine"] .frame .gallery {
+  width: min(89%, 850px);
+  margin: auto;
+}
+.journey[data-theme="pine"] .frame .gallery .button {
+  background: #173242;
+  color: white;
+}
+.journey[data-theme="pine"] .frame .function {
+  flex-direction: column;
+}
+.journey[data-theme="pine"] .frame .picture {
+  height: 28svh;
+  clip-path: none;
+}
+.journey[data-theme="pine"] .frame .picture span {
+  bottom: auto;
+  top: 0;
+  left: auto;
+  right: 0;
+  background: #fff;
+  color: #183044;
+  padding: 0.4rem 1rem;
+  font-style: italic;
+}
+.journey[data-theme="pine"] .frame .gallery > div {
+  margin: 2rem auto 0;
+  gap: 0;
+}
+.journey[data-theme="pine"] .frame .gallery > div > div {
+  flex: none;
+  width: 38%;
+  margin-inline: -2.33%;
+  box-shadow: 0 8px 18px #03263545;
+}
+/* Celestial dial. */
+.orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(132vw, 92svh);
+  overflow: visible;
+  stroke: #ecd4ac;
+  stroke-width: 0.65;
+  fill: none;
+  z-index: -1;
+}
+.orbit path:first-of-type {
+  stroke-dasharray: 1;
+}
+.journey[data-theme="fort"]
+  .frame
+  :is(.letter, .story, .function, .clock, .gallery, .venue article, .photos, .contact) {
+  padding-block: 2.5rem;
+  background: radial-gradient(ellipse closest-side, #10172c 25%, #171c36e3 80%, transparent 130%);
+  text-shadow: 0 2px 6px #000;
+}
+.journey[data-theme="fort"] .frame .picture {
+  width: min(48vw, 28svh);
+}
+.journey[data-theme="fort"] .frame .function .copy {
+  padding-inline: 0;
+}
+.journey[data-theme="fort"] .stage::after {
+  background: #13183288;
+}
+/* Nine petals fan out behind the blessing. */
+.bloom {
+  position: absolute;
+  bottom: 5%;
+  width: min(95%, 780px);
+  left: 50%;
+  translate: -50%;
+  height: 61%;
+  pointer-events: none;
+  z-index: -1;
+}
+.bloom i {
+  position: absolute;
+  bottom: 0;
+  left: 31%;
+  width: 38%;
+  height: 100%;
+  border-radius: 65% 65% 90% 90% / 80% 80% 35% 35%;
+
+  background:
+    linear-gradient(90deg, transparent 48%, #fff5df2e, transparent 52%),
+    radial-gradient(ellipse at bottom, #99394a, #db8a86 53%, #f8dbc1 90%);
+  box-shadow:
+    inset 0 0 0 5px #edbb8e,
+    inset 0 0 25px #b9505e;
+  transform-origin: 50% 100%;
+}
+.journey[data-theme="lakshmi"] .frame .function .picture {
+  width: min(44vw, 24svh);
+}
+.journey:is([data-theme="lakshmi"], [data-theme="khatu"]) .frame:has(.letter) {
+  padding-top: 39svh;
+}
+@media (min-width: 850px) {
+  .bloom {
+    width: 50%;
+    left: 72%;
+  }
+  .journey:is([data-theme="lakshmi"], [data-theme="khatu"]) .frame:has(.letter) {
+    padding-top: 5svh;
+  }
+  .journey:is([data-theme="lakshmi"], [data-theme="khatu"]) .frame :is(.clock, .gallery) {
+    margin-inline: auto 4%;
+    width: 47%;
+  }
+}
+/* The route is drawn through each stop as the reader climbs. */
+.route {
+  position: absolute;
+  left: 0;
+  width: 14%;
+  height: 100%;
+  top: 0;
+  overflow: visible;
+  fill: none;
+  stroke: #f5d199;
+}
+.route path {
+  stroke-dasharray: 1;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+.route circle {
+  fill: #fff;
+}
+.journey[data-theme="kedar"]
+  .passage
+  .frame
+  :is(.letter, .story, .function, .gallery, .clock, .venue article, .photos, .contact, .reply) {
+  margin-inline: 14% auto;
+  width: min(81%, 715px);
+}
+.journey[data-theme="kedar"] .frame .function::before {
+  display: none;
+}
+.journey[data-theme="kedar"] .frame .portrait {
+  border-radius: 0;
+  clip-path: polygon(0 100%, 50% 0, 100% 100%);
+  background: #eeb577;
+  color: #0a2035;
+  padding-top: 2rem;
+}
+.journey[data-theme="kedar"] .frame .copy {
+  padding-inline: 8%;
+}
+@media (min-width: 920px) {
+  .route {
+    left: 43%;
+  }
+  .journey[data-theme="kedar"]
+    .passage
+    .frame
+    :is(.letter, .story, .function, .gallery, .clock, .venue article, .photos, .contact, .reply) {
+    width: 41%;
+    margin-inline: auto 3%;
+  }
+  .journey[data-theme="kedar"]
+    .passage:nth-child(even)
+    .frame
+    :is(.letter, .story, .function, .gallery, .clock, .venue article, .photos, .contact, .reply) {
+    margin-inline: 3% auto;
+  }
+}
+/* A suspended seat with marigold chains. */
+.journey[data-theme="vrindavan"] .frame {
+  padding-top: 26svh;
+}
+.journey[data-theme="vrindavan"] .frame::before {
+  content: "";
+  position: absolute;
+  inset: 0 16% 35%;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 7px 9px, #fff7bb 15%, #d48a3b 65%, transparent 75%) left/16px 21px
+      repeat-y,
+    radial-gradient(ellipse 7px 9px, #fff7bb 15%, #d48a3b 65%, transparent 75%) right/16px 21px
+      repeat-y;
+  pointer-events: none;
+}
+.journey[data-theme="vrindavan"] .frame:has(footer) {
+  padding: 0;
+}
+.journey[data-theme="vrindavan"] .frame:has(footer)::before {
+  display: none;
+}
+.journey[data-theme="vrindavan"] .frame .letter {
+  padding-block: 4.5rem;
+}
+@media (min-width: 850px) {
+  .journey[data-theme="vrindavan"] .frame::before {
+    inset-inline: 55% 10%;
+  }
+}
+/* Stage and temple thresholds. */
+.journey[data-theme="khatu"] .frame .picture {
+  height: 23svh;
+}
+.journey[data-theme="khatu"] .frame .function {
+  padding-top: 2rem;
+}
+.journey[data-theme="khatu"] .stage .prop {
+  display: none;
+}
+.doors {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  perspective: 1300px;
+  z-index: 3;
+  overflow: clip;
+}
+
+.doors i {
+  position: absolute;
+  inset: 0 50% 0 0;
+  background: url(/images/invitation-templates/scenes/ram-mandir-doors.webp) left center/200% 100%;
+  transform-origin: left;
+  transform: rotateY(93deg);
+  backface-visibility: hidden;
+}
+.doors i + i {
+  inset: 0 0 0 50%;
+  background-position: right;
+  transform-origin: right;
+  transform: rotateY(-93deg);
+}
+.journey[data-theme="ayodhya"] .frame .function {
+  margin-inline: auto;
+}
+.journey[data-theme="khatu"] .doors i {
+  background-image: url(/images/invitation-templates/scenes/khatu-shyam-curtain.webp);
+  transform: scaleX(0.035);
+  border-inline: 2px solid #cfa96f;
+}
+@media (prefers-reduced-motion: reduce) {
+  .doors {
+    display: none;
+  }
+}
+.journey[data-theme="pine"] .frame {
+  transform-origin: 25% 95%;
+}
+.journey[data-theme="vrindavan"] .frame {
+  transform-origin: 50% 0;
+}
+.journey[data-theme="lake"] .landscape {
+  transform: scale(1.33) translateX(calc(12% - 24% * var(--travel, 0)));
+}
+.journey[data-theme="lakshmi"] .frame:has(.letter) .bloom {
+  height: 52%;
+}
+.journey[data-theme="lakshmi"] .frame:has(footer) .bloom {
+  bottom: -12%;
+  filter: brightness(0.63);
+}
+.journey[data-theme="lake"] .frame footer {
+  justify-content: flex-start;
+  padding-top: 20svh;
+}
+.journey[data-theme="lake"] footer h2::after {
+  content: attr(data-reflection);
+  display: block;
+  height: 0.58em;
+  transform: scaleY(-1);
+  opacity: 0.35;
+  mask-image: repeating-linear-gradient(0deg, #000 0 2px, transparent 2px 4px);
+  filter: blur(1px);
+}
+.journey[data-theme="train"] .frame footer {
+  background: radial-gradient(ellipse closest-side, #061913b3, transparent);
+  font-family: monospace;
+}
+.journey[data-theme="train"] footer h2 {
+  border: 4px double #ffe6ac;
+  background: #113d33;
+  padding: 0.42em 1em;
+  transform: rotate(-2.8deg);
+  text-transform: uppercase;
+  font: 600 clamp(1.5rem, 5vw, 4rem) monospace;
+}
+.journey[data-theme="pine"] footer {
+  justify-content: flex-end;
+  padding-bottom: 12svh;
+}
+.journey[data-theme="pine"] footer h2 {
+  font-size: clamp(4rem, 11vw, 9rem);
+  transform: rotate(-7deg);
+}
+.journey[data-theme="jasmine"] footer {
+  align-items: flex-start;
+  text-align: left;
+  justify-content: flex-end;
+  padding: 0 8% 16svh;
+  background: linear-gradient(transparent 30%, #0f3b49ba);
+}
+.journey[data-theme="jasmine"] footer :is(p, h2, small) {
+  margin-inline: 0;
+}
+.journey[data-theme="kedar"] footer {
+  align-items: start;
+  text-align: left;
+  padding-inline: 17% 5%;
+}
+.journey[data-theme="kedar"] footer :is(p, h2, small) {
+  margin-inline: 0;
+}
+.journey[data-theme="kedar"] [data-act="finale"] .route {
+  left: 0;
+  height: 50%;
+}
+.journey[data-theme="vrindavan"] .frame footer {
+  background: linear-gradient(transparent 18%, #49273724 42%, #40202da8 88%);
+}
+.journey[data-theme="ayodhya"] .frame footer {
+  background: linear-gradient(#38211496, #4026156b 36%, transparent 75%);
+  justify-content: flex-start;
+  padding-top: 14svh;
+}
+.journey[data-theme="ayodhya"] footer h2 {
+  color: #ffe5a9;
+  font-style: italic;
+}
+/* A moving frame can reach beyond its slot. Empty parts never catch taps. */
+.passage .frame > :is(section, article, form, footer, .photos, .contact, .reply) {
+  pointer-events: auto;
+}
+.passage[data-act="reply"] {
+  z-index: 1;
+}
+.journey[data-theme="train"] .frame .copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding-inline: 9%;
+}
+.journey[data-theme="train"] .frame .copy > * {
+  margin-inline: 0;
+}
+.journey[data-theme="train"] .frame .copy small:first-child,
+.journey[data-theme="train"] .frame .copy small:first-of-type {
+  padding-block: 0.4rem;
+  border-block: 2px solid currentColor;
+  width: 100%;
+}
+.journey[data-theme="train"] .frame .copy strong {
+  font-family: monospace;
+  order: -1;
+  font-size: 1.5rem;
+  margin: 0;
+  letter-spacing: 0.1em;
+}
+.journey[data-theme="fort"] .frame .copy h3 {
+  font-style: italic;
+  color: #ffe19e;
+  font-size: clamp(2.7rem, 7vw, 5rem);
+}
+.journey[data-theme="lake"] .frame .copy h3 {
+  font-size: clamp(2.6rem, 6vw, 5.2rem);
+  color: #f7d6a0;
+}
+.journey[data-theme="pine"] .frame .copy {
+  text-align: right;
+}
+.journey[data-theme="pine"] .frame .copy p {
+  margin-right: 0;
+}
+.journey[data-theme="ayodhya"] .frame .copy h3 {
+  color: #92481f;
+  font-weight: 600;
+}
+.journey[data-theme="khatu"] .frame .copy h3 {
+  letter-spacing: 0.04em;
+  font-style: italic;
+}
+.journey[data-theme="vrindavan"] .frame .copy h3 {
+  color: #883f52;
+  font-style: italic;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journey[data-theme] .passage[data-backstage]:not([data-act="reply"]) .frame > * {
+    pointer-events: none;
+  }
+}
+
+@keyframes bob {
+  from {
+    transform: translate3d(-5%, 4px, 0) rotate(-2.2deg);
+  }
+  to {
+    transform: translate3d(5%, -4px, 0) rotate(2.2deg);
+  }
+}
+/* Keep the illustrated edges clear of text. The scenery spans the entire invitation. */
+.journey:is(
+    [data-theme="temple"],
+    [data-theme="haveli"],
+    [data-theme="saffron"],
+    [data-theme="alpine"],
+    [data-theme="silk"]
+  )
+  .effects {
+  mask-image: none;
+  z-index: -1;
+}
+.journey:is([data-theme="temple"], [data-theme="haveli"]) .effects {
+  z-index: 1;
+}
+.journey:is([data-theme="saffron"], [data-theme="alpine"], [data-theme="silk"]) {
+  --hall-phone: var(--art);
+}
+.journey:is(
+    [data-theme="temple"],
+    [data-theme="haveli"],
+    [data-theme="saffron"],
+    [data-theme="alpine"],
+    [data-theme="silk"]
+  )
+  .frame {
+  grid-template-columns: minmax(0, 1fr);
+}
+.colonnade,
+.arcade,
+.spindles,
+.cloudBank,
+.sashes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.colonnade,
+.arcade,
+.cloudBank {
+  z-index: -1;
+}
+.colonnade i,
+.arcade i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: min(36svh, 33vw);
+  background: var(--pier) center/100% 100% no-repeat;
+  left: 0;
+  translate: -35% 0;
+}
+.colonnade i + i,
+.arcade i + i {
+  left: auto;
+  right: 0;
+  translate: 35% 0;
+  scale: -1 1;
+}
+.journey:is(
+    [data-theme="temple"],
+    [data-theme="saffron"],
+    [data-theme="alpine"],
+    [data-theme="silk"]
+  )
+  :is(.gallery, .clock, footer) {
+  color: var(--face);
+  text-shadow: none;
+}
+.journey:is(
+    [data-theme="saffron"],
+    [data-theme="alpine"],
+    [data-theme="silk"],
+    [data-theme="temple"]
+  )
+  :is(footer, .gallery)
+  .button {
+  background: var(--face);
+  color: var(--surface-solid, var(--paper));
+  text-shadow: none;
+}
+.journey:is(
+    [data-theme="temple"],
+    [data-theme="haveli"],
+    [data-theme="saffron"],
+    [data-theme="alpine"],
+    [data-theme="silk"]
+  )
+  .frame
+  :is(.gallery, .clock) {
+  margin-inline: auto;
+  width: min(86%, 740px);
+}
+.journey:is(
+    [data-theme="saffron"],
+    [data-theme="alpine"],
+    [data-theme="silk"],
+    [data-theme="temple"]
+  )
+  .frame
+  footer {
+  min-height: 0;
+  background: none;
+  padding: 3rem 6%;
+}
+.journey:is(
+    [data-theme="temple"],
+    [data-theme="haveli"],
+    [data-theme="saffron"],
+    [data-theme="alpine"],
+    [data-theme="silk"]
+  )
+  .frame
+  .clock
+  b {
+  font-size: clamp(1.8rem, 7.2vw, 4.5rem);
+  font-variant-numeric: tabular-nums;
+}
+.journey:is(
+    [data-theme="temple"],
+    [data-theme="haveli"],
+    [data-theme="saffron"],
+    [data-theme="alpine"],
+    [data-theme="silk"]
+  )
+  .frame
+  .clock
+  span {
+  font-size: clamp(0.53rem, 1.95vw, 0.82rem);
+}
+.journey:is(
+    [data-theme="temple"],
+    [data-theme="haveli"],
+    [data-theme="saffron"],
+    [data-theme="alpine"],
+    [data-theme="silk"]
+  )
+  .reply {
+  width: min(89%, 610px);
+  padding: 2.2rem clamp(1rem, 5vw, 3rem);
+}
+.journey:is(
+    [data-theme="temple"],
+    [data-theme="haveli"],
+    [data-theme="saffron"],
+    [data-theme="alpine"],
+    [data-theme="silk"]
+  )
+  .reply
+  h2 {
+  font-size: clamp(2.45rem, 5vw, 4.1rem);
+}
+/* Devalaya. Carved columns frame luminous brass and a kolam. */
+.journey[data-theme="temple"] {
+  --face: #fff3db;
+  --surface-solid: #421e12;
+  --accent: #f5cb80;
+  --rule: #dba25780;
+  --surface: linear-gradient(130deg, #321708f7, #461e0dee);
+  --shade: #281205ad;
+}
+.journey[data-theme="temple"] .stage::after {
+  background: radial-gradient(ellipse at center, #24110699 10%, #2d120840 75%);
+}
+.journey[data-theme="temple"] .frame {
+  padding: 8svh 0 12svh;
+}
+.journey[data-theme="temple"]
+  .frame
+  :is(.letter, .story, .venue article, .function, .clock, .gallery, footer, .contact, .photos) {
+  width: min(84%, 760px);
+  margin-inline: auto;
+  border: 0;
+  box-shadow: none;
+  background: linear-gradient(transparent, #281208ed 15%, #271007f2 80%, transparent);
+  text-shadow: 0 2px 9px #200b03;
+  padding: clamp(3.4rem, 7svh, 6rem) 5%;
+}
+.journey[data-theme="temple"] .frame .copy {
+  padding: 0;
+}
+.journey[data-theme="temple"] .frame :is(.function, .clock, .gallery, footer) {
+  padding-inline: 4%;
+}
+.journey[data-theme="temple"]
+  .frame
+  :is(.letter, .story, .venue article, .function, footer)
+  :is(h2, h3) {
+  color: #ffe3a6;
+  font-size: clamp(2.6rem, 5.6vw, 5.2rem);
+  font-style: italic;
+}
+.journey[data-theme="temple"] .frame .letter h2 {
+  font-style: normal;
+}
+.journey[data-theme="temple"] .button {
+  border-radius: 5px;
+  background: linear-gradient(105deg, #e3b867, #ffe7ad, #e2b365);
+  text-shadow: none;
+}
+.journey[data-theme="temple"] .seal {
+  background: none;
+  border: 0;
+  width: auto;
+  height: auto;
+}
+.journey[data-theme="temple"] .kolam {
+  margin: auto;
+  display: block;
+  width: min(24vw, 13svh);
+  color: var(--accent);
+}
+.journey[data-theme="temple"] .frame .gallery > div > div {
+  border: 3px double var(--foil);
+  border-radius: 50% 50% 0 0/22% 22% 0 0;
+}
+.journey[data-theme="temple"] .portrait {
+  width: 6.5rem;
+  rotate: 45deg;
+  border-radius: 25%;
+}
+.journey[data-theme="temple"] .portrait span {
+  rotate: -45deg;
+}
+/* Gulmohar. Each balcony turns in from the opposite side of the courtyard. */
+.journey[data-theme="haveli"] {
+  --surface: #fdf1e5;
+  --face: #602638;
+  --accent: #92482e;
+  --shade: #4b153237;
+  --round: 46% 46% 0.6rem 0.6rem/6rem 6rem 0.6rem 0.6rem;
+  --other: url(/images/invitation-templates/jaipur/palace.webp);
+}
+.journey[data-theme="haveli"] .frame {
+  padding: 12svh 0 5svh;
+}
+.journey[data-theme="haveli"]
+  .frame
+  :is(.letter, .story, .venue article, .function, .photos, .contact) {
+  width: min(80%, 580px);
+  background: linear-gradient(140deg, #fff8ed, #f9e4d7);
+  outline: 1px solid #c98f6a;
+  outline-offset: -0.55rem;
+  box-shadow:
+    0 0 0 4px #f6d1b2,
+    0 0 0 6px #bd835e,
+    0 1.6rem 3rem #4e142955;
+  padding: 4.6rem 6% 2.5rem;
+}
+.journey[data-theme="haveli"] .frame :is(.story, .letter, .function, .photos, .contact) h2 {
+  font-style: italic;
+}
+.journey[data-theme="haveli"] .frame article.function {
+  padding: 0;
+  overflow: hidden;
+}
+.journey[data-theme="haveli"] .frame .picture {
+  height: clamp(9rem, 25svh, 24rem);
+  border-bottom: 5px double #c18b56;
+}
+.journey[data-theme="haveli"] .frame .picture span {
+  font:
+    500 1.3rem Journey,
+    serif;
+  background: #712940cf;
+  padding: 0.25rem 0.7rem;
+  border-radius: 50%;
+}
+.journey[data-theme="haveli"] .frame .copy {
+  padding: 1.2rem 8% 1.8rem;
+}
+.journey[data-theme="haveli"] .frame .copy h3 {
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  font-style: italic;
+  color: #8e2c4a;
+}
+.journey[data-theme="haveli"] .frame .copy p {
+  font-size: 0.95rem;
+}
+.journey[data-theme="haveli"] .frame .copy .button {
+  padding-inline: 1.05rem;
+}
+.journey[data-theme="haveli"] .frame :is(.clock, .gallery) {
+  background: #55263de6;
+  border-block: 3px double #ffddaa;
+}
+.journey[data-theme="haveli"] .frame .gallery > div > div {
+  outline-color: #efb581;
+}
+.journey[data-theme="haveli"] .frame .reply {
+  border-radius: 1rem;
+  border: 5px double var(--foil);
+}
+.journey[data-theme="haveli"] .frame footer {
+  background: radial-gradient(ellipse closest-side, #581a35d9 34%, transparent 100%);
+}
+.arcade i {
+  width: min(28svh, 24vw);
+  translate: -25% 0;
+}
+.arcade i + i {
+  translate: 25% 0;
+}
+@media (min-width: 900px) {
+  .journey[data-theme="haveli"] .frame :is(.letter, .story, .venue article, .photos, .contact) {
+    padding-inline: 3.3rem;
+  }
+  .journey[data-theme="haveli"] .frame article.function {
+    display: grid;
+    grid-template-columns: 40% 60%;
+    width: min(76%, 950px);
+    border-radius: 12rem 1rem 1rem 1rem;
+  }
+  .journey[data-theme="haveli"] .frame .picture {
+    height: 100%;
+    border-bottom: 0;
+    border-right: 4px double #c18b56;
+  }
+  .journey[data-theme="haveli"] .frame .copy {
+    padding: 3.2rem 8%;
+  }
+}
+/* Kesar Baraat. The painting above the brass rollers leaves the road clear below. */
+.journey[data-theme="saffron"] {
+  --face: #762916;
+  --accent: #91421d;
+  --surface: #fff1d3;
+  --shade: transparent;
+  --rule: #b0612b;
+  --round: 0;
+}
+.journey[data-theme="saffron"] .stage {
+  background: #f4d8a0;
+}
+.journey[data-theme="saffron"] .landscape {
+  background-size: 100% 145%;
+  background-position: center top;
+  transform: none;
+}
+.journey[data-theme="saffron"] .stage::after {
+  background: linear-gradient(transparent 72%, #d5994944);
+  border-bottom: 10px double #ac582d;
+}
+.journey:is([data-theme="saffron"], [data-theme="alpine"], [data-theme="silk"])
+  .stage[data-act]
+  .second {
+  display: none;
+}
+.journey[data-theme="saffron"] .frame {
+  padding: 15svh 0 max(110px, 16svh);
+  justify-items: center;
+}
+.journey[data-theme="saffron"] .frame > :not(.spindles) {
+  grid-area: 1/1;
+  width: min(81%, 640px);
+  margin-inline: auto;
+  padding: clamp(2rem, 6svh, 4rem) clamp(1.12rem, 5vw, 3rem);
+  background:
+    linear-gradient(90deg, #e0ab65, transparent 5% 95%, #e0ab65),
+    linear-gradient(#c6813f, #f7dfb3 7%, #fff2d6 25% 76%, #f5d59f 93%, #c58145);
+  color: var(--face);
+  border: 0;
+  border-inline: 3px double #ac592d;
+  box-shadow: none;
+}
+.journey[data-theme="saffron"] .frame :is(.venue article, .copy) {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  width: 100%;
+  margin-inline: auto;
+}
+.journey[data-theme="saffron"]
+  .frame
+  :is(.letter, .function, .clock, .story, .venue, .gallery, footer)
+  :is(h2, h3) {
+  font-family: AtelierRoman, serif;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  font-size: clamp(1.85rem, 5.4vw, 3.7rem);
+}
+.journey[data-theme="saffron"] .frame .copy p {
+  font-size: clamp(0.92rem, 2vw, 1.05rem);
+}
+.journey[data-theme="saffron"] .frame .gallery > div > div {
+  border-radius: 0.25rem;
+  outline: 2px solid #ad5c32;
+  rotate: -4deg;
+}
+.journey[data-theme="saffron"] .frame .gallery > div > div:nth-child(2) {
+  rotate: 5deg;
+}
+.journey[data-theme="saffron"] .frame .button {
+  border-radius: 0;
+  outline: 1px solid #e9bc73;
+  outline-offset: -5px;
+}
+.journey[data-theme="saffron"] .frame .reply {
+  width: min(90%, 660px);
+}
+.ordinal {
+  font:
+    600 1.3rem AtelierRoman,
+    serif;
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  justify-content: center;
+  color: #a3501e;
+}
+.ordinal::before,
+.ordinal::after {
+  content: "";
+  border-block: 1px solid #bb7439;
+  width: 21%;
+  height: 5px;
+}
+.spindles {
+  position: relative;
+  grid-area: 1/1;
+  align-self: stretch;
+  justify-self: center;
+  width: min(91%, 724px);
+  z-index: 1;
+}
+.spindles i {
+  position: absolute;
+  inset: 0;
+}
+.spindles i::before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: clamp(16px, 2.6svh, 25px);
+  top: 0;
+  translate: 0 -50%;
+  left: 0;
+  border-radius: 12px;
+  background:
+    linear-gradient(
+      90deg,
+      #843611,
+      #dda13d 2%,
+      #a44816 4%,
+      transparent 5% 95%,
+      #8a4116 96%,
+      #f7c768 98%,
+      #8e441e
+    ),
+    linear-gradient(#672708, #c38131 22%, #fee79d 38%, #c07a29 62%, #8a3d0b 83%, #59230a);
+  box-shadow: 0px 4px 7px #69371742;
+}
+.spindles i + i::before {
+  top: 100%;
+}
+@media (min-width: 850px) {
+  .journey[data-theme="saffron"] .landscape {
+    background-size: auto 150%;
+    background-repeat: repeat-x;
+  }
+}
+/* Blue Hour. Open watercolour sky, with a ridge and two translucent banks of fog. */
+.journey[data-theme="alpine"] {
+  --face: #183d54;
+  --accent: #345873;
+  --surface: #f4f8feee;
+  --shade: transparent;
+}
+.journey[data-theme="alpine"] .stage {
+  background: #c4d7eb;
+}
+.journey[data-theme="alpine"] .landscape {
+  background-size: 100% 100%;
+  transform: scale(1.09) translateX(calc(3.8% - var(--travel, 0) * 7%));
+  transform-origin: center bottom;
+}
+.journey[data-theme="alpine"] .stage::after {
+  background: linear-gradient(transparent, #e9f3fb77 28% 58%, transparent 77%);
+}
+.journey[data-theme="alpine"] .frame {
+  padding: 10svh 0 26svh;
+}
+.journey[data-theme="alpine"] .frame:has(.reply) {
+  padding-block: 7svh;
+}
+.journey[data-theme="alpine"] .frame .story {
+  padding-block: 3rem;
+}
+.journey[data-theme="alpine"] .frame footer h2 {
+  font-size: clamp(4.8rem, 13vw, 8rem);
+}
+.journey[data-theme="alpine"] .stage[data-act="finale"]::after {
+  background: linear-gradient(#1d386455, #d9e6fc33 28% 52%, #4059933b 88%);
+}
+.cloudBank b {
+  position: absolute;
+  left: -6%;
+  top: -14svh;
+  width: 112%;
+  height: 42svh;
+  background: var(--art) center bottom/100% 109svh no-repeat;
+  mask-image: linear-gradient(transparent, #000 28% 66%, transparent);
+  opacity: 0;
+}
+@media (min-aspect-ratio: 1/1) {
+  .cloudBank b {
+    background-size: 100% 160svh;
+    background-position: center 86%;
+  }
+}
+.journey[data-theme="alpine"]
+  .frame
+  :is(.letter, .story, .function, .gallery, .venue article, .photos, .clock, .contact, footer) {
+  width: min(94%, 860px);
+  padding: 4.5rem 6%;
+  box-shadow: none;
+  border: 0;
+  background: linear-gradient(transparent, #e7f0fb8a 17%, #e8f2fde6 70%, transparent);
+  margin-inline: auto;
+}
+.journey[data-theme="alpine"] .frame .copy {
+  padding: 0;
+}
+.journey[data-theme="alpine"] .frame :is(h2, h3) {
+  font:
+    400 clamp(3.6rem, 10vw, 7.5rem)/0.98 AtelierScript,
+    Journey,
+    serif;
+  letter-spacing: normal;
+  margin: 0.23em auto;
+}
+.journey[data-theme="alpine"] .frame .reply {
+  border-radius: 1.1rem;
+  border: 1px solid #fff;
+  background: #f1f7fbf5;
+}
+.journey[data-theme="alpine"] .frame .copy p {
+  max-width: 37ch;
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+}
+.journey[data-theme="alpine"] .frame .story .portrait {
+  width: auto;
+  height: auto;
+  aspect-ratio: auto;
+  border: 0;
+  outline: 0;
+  font:
+    400 4rem AtelierScript,
+    serif;
+  margin: 0 auto;
+}
+.journey[data-theme="alpine"] .seal {
+  color: var(--face);
+  background: none;
+  border: 0;
+}
+.journey[data-theme="alpine"] .frame .gallery > div > div {
+  border-radius: 46% 54% 44% 56%/35% 39% 61% 65%;
+  border: 5px solid white;
+  outline: 0;
+  box-shadow: 0 9px 24px #163a5a30;
+}
+.journey[data-theme="alpine"] .frame .gallery > div > div:nth-child(2) {
+  translate: 0 10%;
+  border-radius: 53% 47% 60% 40%/52% 40% 60% 48%;
+}
+.cloudBank i {
+  position: absolute;
+  left: -28%;
+  width: 145%;
+  height: 48%;
+  top: 20%;
+  background: radial-gradient(ellipse closest-side, #eef6feec, transparent);
+}
+.cloudBank i + i {
+  top: 45%;
+  left: -10%;
+  height: 35%;
+  background: radial-gradient(ellipse closest-side, #f7fbffe3, transparent);
+}
+@media (min-aspect-ratio: 1/1) {
+  .journey[data-theme="alpine"] .landscape {
+    background-size: 100% 154%;
+    background-position: center bottom;
+  }
+  .journey[data-theme="alpine"]
+    .frame
+    :is(.letter, .story, .function, .gallery, .venue article, .photos, .clock, .contact, footer) {
+    background: radial-gradient(
+      ellipse closest-side,
+      #e9f1fdef 30%,
+      #e5f1fcad 70%,
+      transparent 140%
+    );
+  }
+}
+/* Gulab Silk. Rose satin crosses a folded letter on the bias. */
+.journey[data-theme="silk"] {
+  --surface: #fbede8;
+  --face: #62182f;
+  --accent: #8c374d;
+  --shade: transparent;
+  --rule: #ae6064;
+}
+.journey[data-theme="silk"] .stage {
+  background: #f1d3cd;
+}
+.journey[data-theme="silk"] .landscape {
+  background-size: 100% 100%;
+  transform: scale(calc(1.015 + var(--travel, 0) * 0.065));
+}
+.journey[data-theme="silk"] .stage::after {
+  background: linear-gradient(115deg, #7716340f, transparent 35%, #fff6ee38 55%, transparent 70%);
+}
+.journey[data-theme="silk"]
+  .frame
+  :is(.letter, .story, .function, .gallery, .venue article, .photos, .clock, .contact, footer) {
+  width: min(83%, 630px);
+  margin-inline: auto;
+  padding: 3rem clamp(1.5rem, 5vw, 3rem);
+  background: linear-gradient(130deg, #fff8f1eb, #f9e5e1eb);
+  border: 1px solid #ac626b;
+  outline: 1px solid #bc8080;
+  outline-offset: -0.65rem;
+  box-shadow: none;
+}
+.journey[data-theme="silk"] .frame article.function {
+  padding: 0 1.5rem 2.3rem;
+  text-align: left;
+  outline: none;
+  border: none;
+  background: linear-gradient(transparent 2%, #fbedebf5 35% 92%, transparent 100%);
+}
+.journey[data-theme="silk"] .frame .picture {
+  width: 76%;
+  height: clamp(10rem, 24svh, 17rem);
+  margin-inline: -1.5rem auto;
+  border-radius: 0 10rem 10rem 0;
+  border: 4px solid #fff6ef;
+}
+.journey[data-theme="silk"] .frame .picture span {
+  font:
+    italic clamp(2.6rem, 12vw, 4rem)/1 Journey,
+    serif;
+  white-space: nowrap;
+  left: calc(100% + 0.9rem);
+  bottom: 0;
+  color: var(--face);
+  text-shadow: none;
+}
+.journey[data-theme="silk"] .frame .copy {
+  padding: 1.4rem 0 0;
+}
+.journey[data-theme="silk"] .frame .copy :is(h3, p, small, strong) {
+  margin-inline: 0;
+}
+.journey[data-theme="silk"] .frame :is(h2, h3) {
+  font-family: AtelierBook, Journey, serif;
+  font-weight: 500;
+  text-transform: uppercase;
+  font-size: clamp(2.2rem, 4.8vw, 4.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+.journey[data-theme="silk"] .frame h3 {
+  font-size: clamp(2.05rem, 4vw, 3.6rem);
+}
+.journey[data-theme="silk"] .frame .copy p {
+  font-size: 0.95rem;
+}
+.journey[data-theme="silk"] .frame .button {
+  border-radius: 0;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  padding-inline: 1.1rem;
+}
+.journey[data-theme="silk"] .frame .gallery > div > div {
+  border-radius: 100px 100px 0 0;
+  outline-color: #aa7279;
+}
+.journey[data-theme="silk"] .frame footer {
+  background: transparent;
+  border: 0;
+  outline: 0;
+}
+.journey[data-theme="silk"] .frame footer h2 {
+  text-transform: none;
+  font:
+    400 clamp(4.8rem, 10vw, 8rem)/1 AtelierScript,
+    serif;
+}
+.journey[data-theme="silk"] .frame .portrait {
+  border-radius: 0;
+  outline-color: #bf807e;
+  aspect-ratio: auto;
+  width: auto;
+  max-width: 190px;
+  font-style: italic;
+}
+.sashes {
+  overflow: clip;
+  z-index: 2;
+}
+.sashes i {
+  position: absolute;
+  top: 45%;
+  left: -25%;
+  width: 150%;
+  height: 8svh;
+  transform: translateY(62svh);
+  background: linear-gradient(
+    100deg,
+    #65112a,
+    #b43d57 12%,
+    #ffbcc0 24%,
+    #ac3854 35%,
+    #71132b 52%,
+    #ba3659 70%,
+    #f5aab3 80%,
+    #981d3a 94%
+  );
+  box-shadow:
+    inset 0 3px 4px #ffccd17d,
+    inset 0 -4px 8px #500b22aa,
+    0px 9px 13px #63122955;
+  border-block: 1px solid #8c2943;
+}
+.sashes i + i {
+  top: 47%;
+  height: 5svh;
+}
+@media (min-width: 850px) {
+  .journey[data-theme="silk"] .landscape {
+    background-size: 72% 136%;
+    background-repeat: no-repeat;
+    background-position: right top;
+  }
+  .journey[data-theme="silk"] .second {
+    display: block !important;
+    opacity: 1;
+    transform: none;
+    width: 50%;
+    height: 100%;
+    background: var(--art) left bottom/130% 145%;
+    mask-image: linear-gradient(90deg, #000 25%, transparent);
+  }
+  .journey[data-theme="silk"] .frame article.function {
+    display: grid;
+    grid-template-columns: 41% 59%;
+    width: min(84%, 990px);
+    padding: 3rem 0;
+    align-items: center;
+    background: linear-gradient(100deg, transparent, #f9e4e1ef 32% 95%, transparent);
+  }
+  .journey[data-theme="silk"] .frame .copy {
+    padding: 0 10%;
+  }
+  .journey[data-theme="silk"] .frame .picture {
+    height: min(53svh, 510px);
+    margin: auto;
+    width: 95%;
+    border-radius: 12rem 12rem 0 0;
+  }
+  .journey[data-theme="silk"] .frame .picture span {
+    left: 1rem;
+    color: #fff3ef;
+    text-shadow: 0 2px 8px #541023;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sashes,
+  .cloudBank {
+    display: none;
+  }
+}
+
+.journey[data-theme="temple"] .stage[data-act="reply"] + .effects,
+.journey[data-theme="haveli"] .stage[data-act="reply"] + .effects {
+  z-index: -1;
+}
+.journey[data-theme="haveli"] .frame footer {
+  padding: 6rem 14%;
+}
+.journey[data-theme="silk"] .frame .picture span {
+  letter-spacing: -0.05em;
+}
+@media (max-width: 480px) {
+  .journey[data-theme="silk"] .frame .copy h3 {
+    font-size: clamp(1.85rem, 8.5vw, 2.8rem);
+  }
+  .journey[data-theme="alpine"] .frame .copy p {
+    font-size: 1.025rem;
+  }
+  .journey[data-theme="haveli"] .frame .copy {
+    padding-bottom: 2rem;
+  }
+  .journey[data-theme="saffron"] .frame .button {
+    padding-inline: 1rem;
+  }
+}

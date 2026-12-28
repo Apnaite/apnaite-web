@@ -1,0 +1,81 @@
+.stage {
+  position: relative;
+  isolation: isolate;
+  height: 100svh;
+  display: grid;
+  place-items: center;
+  overflow: clip;
+  background: var(--paper);
+}
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: -2rem;
+  z-index: -1;
+  background: var(--art) center/cover;
+  filter: blur(20px);
+  opacity: 0.46;
+}
+/* Keep the original 9:16 illustration and its container-relative lettering in view. */
+.stage > div {
+  width: min(100%, 56.25svh);
+  aspect-ratio: 9/16;
+}
+.stage > div > div {
+  min-height: 0;
+  height: 100%;
+}
+.controls,
+.skip {
+  position: absolute;
+  z-index: 3;
+  bottom: max(5cqw, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+.controls button {
+  position: static;
+  transform: none;
+}
+.controls button:last-child {
+  width: 44px;
+  padding: 0;
+}
+.skip {
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
+  border-radius: 100px;
+  background: var(--paper);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.stage button {
+  cursor: pointer;
+}
+.chapters {
+  display: contents;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-locked] + .chapters {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skip {
+    display: none;
+  }
+}
+
+.stage[data-resting] * {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-locked] .controls {
+    visibility: hidden;
+  }
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { findScene, journeyFor } from "../scenes/content";
 import { track } from "@/lib/analytics";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Eye, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
@@ -129,7 +130,7 @@ function draftFrom(invitation: BloomInvitation): Draft {
 function readDraft(details: unknown, sample: BloomInvitation, occasion: string): Draft | null {
   if (!details || typeof details !== "object" || Array.isArray(details)) return null;
   const saved = details as Record<string, unknown>;
-  const text = (value: unknown) => (typeof value === "string" ? value.slice(0, 300) : "");
+  const text = (value: unknown, max = 300) => (typeof value === "string" ? value.slice(0, max) : "");
   const textPair = (value: unknown): [string, string] =>
     Array.isArray(value) ? [text(value[0]), text(value[1])] : ["", ""];
   const record = (value: unknown) =>
@@ -158,6 +159,8 @@ function readDraft(details: unknown, sample: BloomInvitation, occasion: string):
     mapUrl: text(saved.mapUrl),
     hostPhone: text(saved.hostPhone),
     galleryUrl: text(saved.galleryUrl),
+    storyNote: text(saved.storyNote, 160),
+    travel: text(saved.travel, 320),
     music: readMusic(saved.music),
     family: sample.family
       ? {
@@ -262,6 +265,8 @@ function previewInvitation(draft: Draft, sample: BloomInvitation) {
     galleryUrl: isShareableUrl(galleryUrl) ? galleryUrl : "",
     music: draft.music,
     hostPhone: isPhone(phone) ? phone : "",
+    storyNote: draft.storyNote,
+    travel: draft.travel,
     family: draft.family,
     events: draft.events.map((item, index) => ({
       ...item,
@@ -288,6 +293,7 @@ export function BloomEditor({
   existing?: { published: Published; invitation: BloomInvitation };
   onDeleted?: () => void;
 }) {
+  const journey = !!journeyFor(findScene(design.id));
   const occasion = design.id === "qatra" ? "Engagement" : "Wedding";
   const { recommended, resolve } = useTemplateMusic(design.id);
   const [draft, setDraft] = useState<Draft>(() =>
@@ -899,7 +905,7 @@ export function BloomEditor({
                                 />
                               </Field>
                             </div>
-                            {design.id === "rambagh-palace" && (
+                            {(journey || design.id === "rambagh-palace") && (
                               <Field
                                 label="Additional timings"
                                 hint="Separate each timing with a |."
@@ -963,8 +969,30 @@ export function BloomEditor({
                   </div>
                 )}
                 <details data-step="extras" className={cn(styles.optionalPanel, off("extras"))}>
-                  <summary>RSVP contact and photos</summary>
+                  <summary>
+                    {journey ? "Story, travel, RSVP and photos" : "RSVP contact and photos"}
+                  </summary>
                   <div className={styles.disclosureFields}>
+                    {journey && (
+                      <>
+                        <Field label="Our story">
+                          <Textarea
+                            maxLength={160}
+                            name="story-note"
+                            value={draft.storyNote ?? ""}
+                            onChange={(e) => amend("storyNote", e.currentTarget.value)}
+                          />
+                        </Field>
+                        <Field label="Travel and stay">
+                          <Textarea
+                            maxLength={320}
+                            name="travel"
+                            value={draft.travel ?? ""}
+                            onChange={(e) => amend("travel", e.currentTarget.value)}
+                          />
+                        </Field>
+                      </>
+                    )}
                     <Field
                       label="Host WhatsApp number"
                       hint="Include the country code so guests can reach you."

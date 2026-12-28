@@ -235,6 +235,22 @@
     transform: translate(0, 107cqh) rotate(355deg) rotateY(300deg);
   }
 }
+.skip {
+  position: absolute;
+  z-index: 2;
+  left: 1rem;
+  top: calc(env(safe-area-inset-top) + 5rem);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--cream);
+  background: color-mix(in srgb, var(--tone) 75%, transparent);
+  border: 1px solid #ffffff66;
+  border-radius: 2rem;
+  padding: 0.75rem 1rem;
+  font: 600 0.76rem var(--font-sans);
+  cursor: pointer;
+}
 .enter,
 .actions button,
 .dialog button[aria-label] {
@@ -369,6 +385,7 @@
     visibility: visible;
   }
 }
+.stage[data-resting] *,
 .stage[data-waiting] * {
   animation-play-state: paused !important;
 }
@@ -930,5 +947,22 @@
   }
   :is([data-entry="lakshmi"], [data-entry="kedar"]) .inscription h1[data-long] {
     font-size: min(7.5cqw, 6cqh);
+  }
+}
+
+.chapters {
+  display: contents;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-locked] + .chapters {
+    display: none;
+  }
+  .stage[data-locked] .inscription {
+    overflow: clip;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skip {
+    display: none;
   }
 }

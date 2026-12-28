@@ -8,9 +8,11 @@ import type { BloomInvitation } from "../bloom/content";
 import { InvitationMusic } from "../components/invitation-music";
 import { useInvitationDetails } from "../components/use-invitation-details";
 import { useScrollOpening } from "../components/use-scroll-opening";
+import { Journey } from "./journey";
+import { AtelierJourney } from "./atelier-journey";
 import { Entrance } from "./entrance";
 import { AtelierOpening } from "./atelier";
-import { journeyPlaces, openingHint, widePictureOnly, type Scene } from "./content";
+import { journeyFor, journeyPlaces, openingHint, widePictureOnly, type Scene } from "./content";
 import s from "./scene.module.css";
 
 function Opening({ scene, names }: { scene: Scene; names: string[] }) {
@@ -59,9 +61,16 @@ function Opening({ scene, names }: { scene: Scene; names: string[] }) {
   );
 }
 
-export function SceneInvitation({ scene, saved }: { scene: Scene; saved?: BloomInvitation }) {
+export function SceneInvitation({
+  scene,
+  saved,
+  previewNav,
+}: {
+  scene: Scene;
+  saved?: BloomInvitation;
+  previewNav?: React.ReactNode;
+}) {
   const { invitation, isSample, pending, unsupported } = useInvitationDetails(scene.sample, saved);
-  const [musicSlot, setMusicSlot] = useState<HTMLSpanElement | null>(null);
   const [play, setPlay] = useState(0);
   // The letter starts 350 ms later than the doors. Hold until the last panel clears.
   const holdMs = scene.id === "lotus-dawn" ? 2650 : 2300;
@@ -102,6 +111,18 @@ export function SceneInvitation({ scene, saved }: { scene: Scene; saved?: BloomI
       theme["--foreground"] = "url(" + artRoot + "-foreground.webp)";
     }
   }
+  const place = journeyFor(scene);
+  const journey = place && (
+    <Journey
+      place={place}
+      invitation={invitation}
+      sample={isSample}
+      replay={() => {
+        window.scrollTo({ top: 0, behavior: "instant" });
+        setPlay((v) => v + 1);
+      }}
+    />
+  );
   const celebrations = (
     // Family lines sit at the top of this part, and only once the hosts have written them.
     <section className={s.details} id="celebrations" data-editor-section="functions family">
@@ -167,35 +188,43 @@ export function SceneInvitation({ scene, saved }: { scene: Scene; saved?: BloomI
   return (
     <main
       className={s.world}
-      data-entry={scene.entry?.place}
+      data-entry={place}
       data-scene={scene.id}
       data-motion={scene.art?.motion}
       data-font={scene.art?.font}
       style={theme}
     >
-      <InvitationMusic
-        design={scene.id}
-        choice={invitation.music}
-        sample={isSample}
-        musicSlot={musicSlot}
-      />
+      <InvitationMusic design={scene.id} choice={invitation.music} sample={isSample} />
       {isSample && (
         <header className={s.bar}>
-          <Link href="/invitations#animated-invitations">All designs</Link>
-          <Link href={scene.editor}>Use this design ↗</Link>
+          {previewNav ?? (
+            <>
+              <Link href="/invitations#animated-invitations">All designs</Link>
+              <Link href={scene.editor}>Use this design ↗</Link>
+            </>
+          )}
         </header>
       )}
       {scene.entry ? (
         <Entrance
-          key={play}
+          animationKey={play}
           place={scene.entry.place}
-          musicSlot={setMusicSlot}
           invitation={invitation}
           waiting={waiting}
           replay={() => setPlay((v) => v + 1)}
         >
-          {celebrations}
+          {journey}
         </Entrance>
+      ) : journey ? (
+        <AtelierJourney
+          scene={scene}
+          animationKey={play}
+          waiting={waiting}
+          replay={() => setPlay((v) => v + 1)}
+          invitation={invitation}
+        >
+          {journey}
+        </AtelierJourney>
       ) : (
         <div className={s.book}>
           <section
