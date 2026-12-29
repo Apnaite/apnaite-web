@@ -1,6 +1,7 @@
 import { GardenTrim } from "./garden";
 import { FestivalTrim, FestivalFinale } from "./festival";
 import { Ornament, LastMark } from "./landscapes";
+import { SarayuLamp } from "./ram-mandir";
 import { Scenery } from "./scenery";
 import { Countdown, Reply, Photos, EventCalendar } from "./guest-tools";
 import { Fragment, type ReactNode } from "react";
@@ -52,7 +53,7 @@ const illustrations: Partial<Record<ScrollPlace, [string, string]>> = {
   kedar: ["scenes/kedar-yatra", "scenes/blue-hour"],
   vrindavan: ["jaipur/wedding", "rosewater-folio/programme-sangeet"],
   khatu: ["scenes/khatu-shyam-darshan", "jaipur/sangeet"],
-  ayodhya: ["scenes/ram-mandir-hall", "scenes/deep-ganga"],
+  ayodhya: ["jaipur/rings", "scenes/deep-ganga"],
 };
 const settings: Record<
   ScrollPlace,
@@ -513,7 +514,7 @@ export function Journey({
     kedar: ["six", "two", "four"],
     vrindavan: ["three", "five", "two"],
     khatu: ["one", "four", "three"],
-    ayodhya: ["two", "six", "five"],
+    ayodhya: ["walk", "couple", "moonlight"],
     jasmine: ["three", "one", "five"],
     lake: ["four", "six", "two"],
     train: ["one", "two", "three"],
@@ -525,7 +526,11 @@ export function Journey({
     welcome: (
       <Passage place={place} act="welcome">
         <section data-editor-section="family" className={s.letter}>
-          <div className={s.seal}>{place === "temple" ? <Kolam /> : <Mark size={34} />}</div>
+          {place === "ayodhya" ? (
+            <SarayuLamp />
+          ) : (
+            <div className={s.seal}>{place === "temple" ? <Kolam /> : <Mark size={34} />}</div>
+          )}
           <small>{theme.title}</small>
           {family?.hosts && <p>{family.hosts}</p>}
           <h2>
@@ -581,7 +586,10 @@ export function Journey({
                   aria-label="Illustrated wedding portrait"
                   style={{
                     backgroundImage:
-                      "url(/images/invitation-templates/rambagh-palace/portrait-" + n + ".webp)",
+                      "url(/images/invitation-templates/" +
+                      (place === "ayodhya" ? "jaipur/" : "rambagh-palace/portrait-") +
+                      n +
+                      ".webp)",
                   }}
                 />
               ))}
@@ -654,7 +662,10 @@ export function Journey({
                           ? "center 88%"
                           : "center 42%",
                       }
-                    : { backgroundPosition: ["20% 60%", "center", "80% 55%"][i % 3] }
+                    : {
+                        backgroundPosition:
+                          place === "ayodhya" ? "center" : ["20% 60%", "center", "80% 55%"][i % 3],
+                      }
                 }
               >
                 <span>
@@ -749,6 +760,8 @@ export function Journey({
             <FestivalFinale place={place} />
           ) : isFourthPlace(place) ? (
             <LastMark place={place} />
+          ) : place === "ayodhya" ? (
+            <SarayuLamp />
           ) : place === "temple" ? (
             <Kolam />
           ) : (
@@ -877,7 +890,10 @@ function Passage({
           </div>
         )}
 
-        {(place === "ayodhya" || place === "khatu") && act !== "reply" && (
+        {place === "ayodhya" && act === "date" && (
+          <div className={s.templeSteps} aria-hidden="true" />
+        )}
+        {place === "khatu" && act !== "reply" && (
           <div className={s.doors} aria-hidden="true">
             <i />
             <i />

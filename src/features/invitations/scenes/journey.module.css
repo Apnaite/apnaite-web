@@ -922,75 +922,270 @@
   padding-block: 1rem;
   margin: 0 0.25rem;
 }
-/* A procession down the ghats to the lights on the water. */
+/* Ayodhya. The temple steps and the illustrated invitation scroll away
+   together, uncovering the river under the evening sections. */
 .journey[data-theme="ayodhya"] {
-  --other: url("/images/invitation-templates/scenes/ram-mandir-hall.webp");
-  --surface: #faf0dbfa;
-  --shade: #5c2e186f;
-  --round: 0;
-  --rule: #c68226;
+  --surface: #fff6e3;
+  --face: #4d210f;
+  --accent: #9a4219;
+  --rule: #c18a45;
+  --round: 0.4rem;
+  --shade: #21010f70;
 }
-.journey[data-theme="ayodhya"] .prop {
-  background: repeating-conic-gradient(from 0deg, #ffdf780c 0deg 5deg, transparent 6deg 12deg);
-  width: 125vmax;
-  height: 125vmax;
-  left: 50%;
-  top: 15%;
-  translate: -50% -50%;
-  transform-origin: center;
-  mask-image: radial-gradient(closest-side, black 12%, transparent);
-  animation: sun 110s linear infinite;
+.journey[data-theme="ayodhya"] .frame {
+  grid-template-columns: minmax(0, 1fr);
 }
-.journey[data-theme="ayodhya"] .prop + .prop {
+.journey[data-theme="ayodhya"] .stage {
+  background: #280614;
+}
+.river {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#24041340, #25051068 58%, transparent 85%),
+    url(/images/invitation-templates/scenes/deep-ganga.webp) center bottom/cover;
+  transform-origin: center bottom;
+  transform: scale(calc(1.13 - 0.13 * var(--travel, 0)));
+}
+@media (min-aspect-ratio: 4/5) {
+  .river {
+    background-position: 50% 87%;
+    background-image:
+      linear-gradient(#260411 0%, #280414bd 53%, #2804142b 84%),
+      url(/images/invitation-templates/scenes/deep-ganga.webp);
+  }
+}
+.journey[data-theme="ayodhya"] .effects {
+  top: 76lvh;
+  height: 24lvh;
+  margin-bottom: -24lvh;
+}
+.journey[data-theme="ayodhya"] .passage[data-act="date"]:not(:has(.clock)) {
   display: none;
 }
-.journey[data-theme="ayodhya"]
-  :is(.letter, .function, .story, .venue article, .photos, .contact, .reply) {
-  box-shadow:
-    0 7px #a56e3f,
-    0 13px #d8b783,
-    0 19px #7d4627;
-  outline: 1px solid var(--rule);
-  outline-offset: -10px;
+.journey[data-theme="ayodhya"] [data-act="date"] .frame {
+  overflow: clip;
+  align-content: end;
+  background: #2d0c00;
 }
-.journey[data-theme="ayodhya"] .function {
-  width: min(86%, 820px);
+.templeSteps {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(#2d0c0070, transparent 20% 48%, #350f04df 72%, #310e05 100%),
+    var(--art) center top/cover;
+  transform-origin: center top;
+}
+@media (max-aspect-ratio: 1/1) {
+  .templeSteps {
+    background-position: center;
+    background-image:
+      linear-gradient(#2d0c0070, transparent 18% 50%, #350f04de 72%, #310e05), var(--hall-phone);
+  }
+}
+.journey[data-theme="ayodhya"] .frame .clock {
+  background: none;
+  padding: 2rem 0;
+  width: min(92%, 38rem);
   margin-inline: auto;
 }
-.journey[data-theme="ayodhya"] .function:nth-of-type(even) {
-  margin-left: 10%;
+.journey[data-theme="ayodhya"] .clock small {
+  color: #ffdf9f;
 }
-.journey[data-theme="ayodhya"] .function:nth-of-type(odd) {
-  margin-right: 10%;
+.journey[data-theme="ayodhya"] .clock > div {
+  margin-top: 1.2rem;
 }
-.journey[data-theme="ayodhya"] .picture {
-  height: clamp(12rem, 33svh, 24rem);
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    100% 80%,
-    85% 80%,
-    85% 90%,
-    72% 90%,
-    72% 100%,
-    28% 100%,
-    28% 90%,
-    15% 90%,
-    15% 80%,
-    0 80%
-  );
+.journey[data-theme="ayodhya"] .clock b {
+  font-size: clamp(2.2rem, 10vw, min(5rem, 10svh));
+  font-variant-numeric: tabular-nums;
+}
+.journey[data-theme="ayodhya"] .passage:is([data-act="welcome"], :has(.function)) {
+  background: #fff6e3;
+}
+.journey[data-theme="ayodhya"] .passage:is([data-act="welcome"], :has(.function))::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(/images/invitation-templates/scenes/ram-mandir-hall.webp) center/cover;
+  mask-image:
+    linear-gradient(transparent, black 22% 78%, transparent),
+    linear-gradient(90deg, black, transparent 38% 62%, black);
+  mask-composite: intersect;
+  opacity: 0.24;
+}
+.journey[data-theme="ayodhya"] .frame :is(.letter, .reply, .venue article) {
+  width: min(90%, 39rem);
+  padding: clamp(2rem, 5vw, 3.25rem) clamp(1.6rem, 6vw, 4rem);
+  outline: 1px solid #c59957a6;
+  outline-offset: -0.6rem;
+  box-shadow: 0 1rem 3rem #3c170c24;
+  background: radial-gradient(ellipse, #fffaf0 36%, #f9e6c0);
+}
+.journey[data-theme="ayodhya"] .frame .letter {
+  border-radius: 50% 50% 0.5rem 0.5rem / 8rem 8rem 0.5rem 0.5rem;
+  padding-top: 3rem;
+}
+.journey[data-theme="ayodhya"] .frame :is(.letter, .venue, .reply, .story, .gallery) h2 {
+  font-size: clamp(2.3rem, 8.5vw, 4.25rem);
+  text-wrap: balance;
+}
+.journey[data-theme="ayodhya"] .letter h2 {
+  color: #9b3710;
+}
+.journey[data-theme="ayodhya"] .passage:has(.function) .frame::before {
+  content: "";
+  position: absolute;
+  width: min(50%, 19rem);
+  height: 0.75rem;
+  top: 0;
+  left: 50%;
+  translate: -50% -50%;
+  background:
+    radial-gradient(circle, #aa591b 2px, transparent 2.5px) center / 0.75rem 100% no-repeat,
+    linear-gradient(
+        90deg,
+        transparent,
+        var(--rule) 42%,
+        transparent 42% 58%,
+        var(--rule) 58%,
+        transparent
+      )
+      center / 100% 1px no-repeat,
+    radial-gradient(ellipse, #c68227 32%, transparent 40%) center / 2.6rem 0.24rem no-repeat;
+}
+.journey[data-theme="ayodhya"] .frame .function {
+  width: min(90%, 65rem);
+  margin-inline: auto;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  overflow: visible;
+}
+.journey[data-theme="ayodhya"] .frame .picture {
+  width: min(88%, 25rem);
+  height: clamp(13rem, 31svh, 23rem);
+  margin: 0 auto;
+  border-radius: 50% 50% 0.25rem 0.25rem / 56% 56% 0.25rem 0.25rem;
+  border: 1px solid #fff4c9;
+  outline: 1px solid var(--rule);
+  outline-offset: 0.35rem;
+  box-shadow: 0 1rem 2rem -1rem #77280773;
 }
 .journey[data-theme="ayodhya"] .picture span {
   left: 50%;
-  translate: -50%;
-  bottom: 10%;
+  bottom: 0;
+  translate: -50% 50%;
+  display: grid;
+  place-items: center;
+  width: 3.2rem;
+  aspect-ratio: 1;
+  background: #853614;
+  border-radius: 50%;
+  border: 4px double #f8d18a;
+  font-size: 1.65rem;
+  color: var(--paper);
 }
-.journey[data-theme="ayodhya"] .gallery > div > div {
-  border-radius: 0;
-  border: 4px double #dfa853;
+.journey[data-theme="ayodhya"] .frame .copy {
+  padding: 2.4rem 2% 0;
 }
-.journey[data-theme="ayodhya"] .gallery > div > div:nth-child(2) {
-  translate: 0 -2rem;
+.journey[data-theme="ayodhya"] .frame .copy h3 {
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  text-wrap: balance;
+}
+.journey[data-theme="ayodhya"] .frame .copy p {
+  font: inherit;
+  line-height: 1.4;
+}
+@media (min-width: 850px) {
+  .journey[data-theme="ayodhya"] .frame .function {
+    display: grid;
+    grid-template-columns: 43% 1fr;
+    gap: 6%;
+    align-items: center;
+  }
+  .journey[data-theme="ayodhya"] [data-act="vows"] .function {
+    grid-template-columns: 1fr 43%;
+  }
+  .journey[data-theme="ayodhya"] [data-act="vows"] .picture {
+    order: 1;
+  }
+  .journey[data-theme="ayodhya"] .frame .picture {
+    height: clamp(24rem, 59svh, 34rem);
+    border-radius: 50% 50% 0.25rem 0.25rem / 12rem 12rem 0.25rem 0.25rem;
+  }
+  .journey[data-theme="ayodhya"] .frame .copy {
+    padding: 0;
+  }
+}
+.journey[data-theme="ayodhya"] .frame :is(.story, .gallery, .photos, .contact, footer) {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  color: #fff4d6;
+  text-shadow:
+    0 2px 9px #240110,
+    0 1px 3px #240110;
+}
+.journey[data-theme="ayodhya"] .frame :is(.story, .gallery, .photos, .contact, footer) small {
+  color: #ffdc95;
+}
+.journey[data-theme="ayodhya"] .frame:has(.story, .gallery, footer) {
+  padding-block: 6svh 23svh;
+}
+.journey[data-theme="ayodhya"] .frame .story {
+  padding: 0;
+}
+.journey[data-theme="ayodhya"] .story article svg {
+  display: none;
+}
+.journey[data-theme="ayodhya"] .story .portrait {
+  background: #3e071a88;
+  color: #ffdf9b;
+}
+.journey[data-theme="ayodhya"] .frame .gallery {
+  padding: 2rem 4%;
+}
+.journey[data-theme="ayodhya"] .frame .gallery > div {
+  margin-top: 2rem;
+  gap: 4%;
+  max-width: min(85vw, 77svh);
+}
+.journey[data-theme="ayodhya"] .gallery [role="img"] {
+  width: 30.66%;
+  border: 1px solid #ffe8b9;
+  outline-color: #f6b35f;
+  border-radius: 50% 50% 0.2rem 0.2rem / 30% 30% 0.2rem 0.2rem;
+}
+.journey[data-theme="ayodhya"] .frame .reply {
+  padding-inline: clamp(1.2rem, 5vw, 3rem);
+}
+.journey[data-theme="ayodhya"] .frame:has(.contact, .photos) {
+  min-height: 46svh;
+  padding: 2rem 0;
+}
+.journey[data-theme="ayodhya"] .frame :is(.photos, .contact) {
+  padding: 1.5rem 0;
+}
+.journey[data-theme="ayodhya"] .frame:has(.story, .gallery, .photos, .contact, footer)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse 58% 54% at 50% 44%, #230311a8, transparent);
+}
+.journey[data-theme="ayodhya"] .frame :is(.photos, .contact) .button {
+  color: var(--face);
+  background: var(--paper);
+  text-shadow: none;
+}
+.journey[data-theme="ayodhya"] .frame footer {
+  min-height: 0;
+  padding: 0 6%;
+}
+.journey[data-theme="ayodhya"] footer h2 {
+  color: #ffe5a9;
+  font-style: italic;
 }
 @keyframes sway {
   from {
@@ -1122,14 +1317,6 @@
 }
 .journey[data-theme="lake"] .letter h2 {
   color: #ffdb9f;
-}
-.journey[data-theme="ayodhya"] .letter {
-  padding-top: 6rem;
-  border-radius: 9rem 9rem 0 0;
-  background: linear-gradient(#efd3a6, #fbf0dc);
-}
-.journey[data-theme="ayodhya"] .letter h2 {
-  color: #9b3710;
 }
 .journey:is(
     [data-theme="fort"],
@@ -1631,32 +1818,22 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  perspective: 1300px;
   z-index: 3;
   overflow: clip;
 }
-
 .doors i {
   position: absolute;
   inset: 0 50% 0 0;
-  background: url(/images/invitation-templates/scenes/ram-mandir-doors.webp) left center/200% 100%;
+  background: url(/images/invitation-templates/scenes/khatu-shyam-curtain.webp) left center/200%
+    100%;
   transform-origin: left;
-  transform: rotateY(93deg);
-  backface-visibility: hidden;
+  transform: scaleX(0.035);
+  border-inline: 2px solid #cfa96f;
 }
 .doors i + i {
   inset: 0 0 0 50%;
   background-position: right;
   transform-origin: right;
-  transform: rotateY(-93deg);
-}
-.journey[data-theme="ayodhya"] .frame .function {
-  margin-inline: auto;
-}
-.journey[data-theme="khatu"] .doors i {
-  background-image: url(/images/invitation-templates/scenes/khatu-shyam-curtain.webp);
-  transform: scaleX(0.035);
-  border-inline: 2px solid #cfa96f;
 }
 @media (prefers-reduced-motion: reduce) {
   .doors {
@@ -1736,15 +1913,6 @@
 }
 .journey[data-theme="vrindavan"] .frame footer {
   background: linear-gradient(transparent 18%, #49273724 42%, #40202da8 88%);
-}
-.journey[data-theme="ayodhya"] .frame footer {
-  background: linear-gradient(#38211496, #4026156b 36%, transparent 75%);
-  justify-content: flex-start;
-  padding-top: 14svh;
-}
-.journey[data-theme="ayodhya"] footer h2 {
-  color: #ffe5a9;
-  font-style: italic;
 }
 /* A moving frame can reach beyond its slot. Empty parts never catch taps. */
 .passage .frame > :is(section, article, form, footer, .photos, .contact, .reply) {

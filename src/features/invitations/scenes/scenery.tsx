@@ -51,6 +51,8 @@ export function Scenery({
     let visible = false,
       dirty = true;
     let slots: Slot[] = [];
+    let riverStart = 0;
+    let paintVisible = false;
 
     function measure() {
       const rect = root.getBoundingClientRect();
@@ -59,8 +61,8 @@ export function Scenery({
       // In particular, opening an RSVP field mustn't restart the whole journey.
       start = rect.top + window.scrollY;
       width = view.clientWidth;
-      height = view.clientHeight;
-      travel = Math.max(1, rect.height - height);
+      height = place === "ayodhya" && canvas ? canvas.clientHeight : view.clientHeight;
+      travel = Math.max(1, rect.height - view.clientHeight);
       const old = new Map(slots.map((slot) => [slot.item, slot]));
       slots = Array.from(root.querySelectorAll<HTMLElement>("." + s.passage), (item) => {
         const box = item.getBoundingClientRect();
@@ -85,6 +87,14 @@ export function Scenery({
         return { item, top: box.top - rect.top, height: box.height, motion };
       });
       old.forEach((slot) => slot.motion?.cancel());
+      // The printed pages cover the river. Start the lamps as the first
+      // evening section enters, even if the story or album was omitted.
+      if (place === "ayodhya") {
+        const evening = slots.find(({ item }) =>
+          item.matches('[data-act="story"],[data-act="album"],[data-act="venue"]'),
+        );
+        riverStart = (evening?.top ?? 0) - view.clientHeight;
+      }
       viewport = nextViewport;
       if (!width || !height) return;
       // Keep the canvas within a mobile-sized pixel budget on Retina desktops.
@@ -106,6 +116,7 @@ export function Scenery({
       dirty = false;
       const y = window.scrollY - start;
       target = media.matches ? 0 : clamp(y / travel);
+      paintVisible = !!context && (place !== "ayodhya" || y >= riverStart);
       let chapter = slots[0]?.item.dataset.act || "welcome";
       for (const slot of slots) {
         const top = slot.top - y;
@@ -113,13 +124,13 @@ export function Scenery({
         const p = clamp((viewport - top) / (viewport + slot.height));
         if (p === slot.progress) continue;
         slot.progress = p;
-        // Only the nearer panel can receive taps during a dissolve.
-        const behind = top > viewport * 0.5 || top + slot.height < viewport * 0.5;
-        if (place === "neel") {
-          // The fabric stays in document flow. Leave visible controls interactive
-          // and pause the miniature's decorative loops once it leaves the screen.
+        if (place === "neel" || place === "ayodhya") {
+          // These pages stay in document flow. Keep partially visible controls
+          // interactive, and pause decorations only when completely off screen.
           slot.item.toggleAttribute("data-resting", p === 0 || p === 1);
         } else {
+          // Only the nearer panel can receive taps during a dissolve.
+          const behind = top > viewport * 0.5 || top + slot.height < viewport * 0.5;
           slot.item.toggleAttribute("data-backstage", !!slot.motion && behind);
         }
         slot.motion?.scrub?.(p);
@@ -130,7 +141,7 @@ export function Scenery({
       }
     }
     function draw() {
-      if (!context || !width || !height || isIllustrated(place)) return;
+      if (!paintVisible || !context || !width || !height || isIllustrated(place)) return;
       context.clearRect(0, 0, width, height);
       paint(
         context,
@@ -159,7 +170,7 @@ export function Scenery({
         // The illustrated landscapes use composited CSS motion at rest.
         // Only the canvas scenes need a continuous draw loop.
         draw();
-        if (context || progress !== target) id = requestAnimationFrame(tick);
+        if (paintVisible || progress !== target) id = requestAnimationFrame(tick);
       }
     }
     function scroll() {
@@ -204,6 +215,8 @@ export function Scenery({
       <div className={s.stage} ref={frame} aria-hidden="true">
         {isIllustrated(place) ? (
           children
+        ) : place === "ayodhya" ? (
+          <div className={s.river} />
         ) : isSixthPlace(place) ? (
           <GardenStage place={place} />
         ) : isFifthPlace(place) ? (

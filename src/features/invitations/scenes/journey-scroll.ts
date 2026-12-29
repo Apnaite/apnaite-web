@@ -997,19 +997,65 @@ export function animatePassage(
       move("rotate(24deg)", "rotate(-21deg)", 0.075);
       fade(0.1, 0.59);
       break;
-    case "khatu":
     case "ayodhya": {
+      // The gates open only once, before darshan. Scrub the artwork independently
+      // so guests can read and tap straight through the spaces between sections.
+      const find = (selector: string) => frame.querySelector(selector);
+      const rise = (node: Element | null, start: string, delay = 0) => {
+        track(node, [
+          {
+            offset: edge * delay,
+            transform: start,
+            opacity: 0.35,
+            easing: "cubic-bezier(.22,.65,.3,1)",
+          },
+          { offset: edge * (delay + 0.55), transform: "none", opacity: 1 },
+        ]);
+      };
+      track(find("." + s.templeSteps), [
+        { transform: "scale(1.06)" },
+        { transform: "none", offset: 0.5 },
+        { transform: "scale(1.14)" },
+      ]);
+      frame.querySelectorAll("." + s.clock + " span").forEach((digit, i) => {
+        rise(digit, "translateY(1.5rem)", 0.26 + 0.05 * i);
+      });
+      track(find("[data-rays]"), [
+        { offset: 0, transform: "rotate(-38deg) scale(.4)", opacity: 0 },
+        { offset: edge * 0.82, transform: "none", opacity: 1 },
+        { offset: 1, transform: "rotate(26deg)" },
+      ]);
+      rise(picture, "translateY(2rem) scale(.9)");
+      rise(find("." + s.portrait), "scale(.72)", 0.12);
+      frame.querySelectorAll("[role=img]").forEach((photo, i) => {
+        rise(photo, `translate(${(1 - i) * 24}%,18%) rotate(${(1 - i) * 9}deg)`, 0.14 + 0.09 * i);
+      });
+      rise(
+        find("." + s.venue + " svg, ." + s.photos + " svg"),
+        "translateY(-1rem) scale(.6)",
+        0.12,
+      );
+      rise(find("." + s.contact + " h3, footer h2"), "translateY(1.3rem)", 0.2);
+      break;
+    }
+    case "khatu": {
       pin();
       fade(0.412, 0.505);
-      const temple = place === "ayodhya";
-      if (temple) move("scale(.82)", "scale(.9)", 0.14, frame.lastElementChild);
-      frame.querySelectorAll("." + s.doors + " i").forEach((leaf, index) => {
-        const closed = temple ? "rotateY(0deg)" : "scaleX(1.005)";
-        const open = temple ? `rotateY(${index === 0 ? 104 : -104}deg)` : "scaleX(.035)";
+      frame.querySelectorAll("." + s.doors + " i").forEach((leaf) => {
+        const closed = "scaleX(1.005)";
+        const open = "scaleX(.035)";
         track(leaf, [
-          { offset: edge * 0.47, transform: closed, easing: "cubic-bezier(.35,0,.3,1)" },
+          {
+            offset: edge * 0.47,
+            transform: closed,
+            easing: "cubic-bezier(.35,0,.3,1)",
+          },
           { offset: edge * 0.95, transform: open },
-          { offset: 1 - edge * 0.95, transform: open, easing: "cubic-bezier(.7,0,.65,1)" },
+          {
+            offset: 1 - edge * 0.95,
+            transform: open,
+            easing: "cubic-bezier(.7,0,.65,1)",
+          },
           { offset: 1 - edge * 0.47, transform: closed },
         ]);
       });

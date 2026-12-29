@@ -510,12 +510,14 @@ export function paint(
   if (place === "ayodhya") {
     c.strokeStyle = "#ffcd8577";
     c.lineWidth = 1.5;
-    for (let i = 0; i < (finish ? 32 : 17); i++) {
+    // This canvas covers only the waterline, below the illuminated ghats.
+    const lamps = Math.min(16, Math.ceil(w / 72));
+    for (let i = 0; i < (finish ? lamps * 2 : lamps); i++) {
       const dot = particles[i];
       const x = fract(dot.x + flow * (0.005 + dot.z * 0.007)) * (w + 96) - 48,
-        y = h - 20 - dot.offset * h * 0.18 + 2.4 * Math.sin(t * 1.16 + i);
-      c.globalAlpha = i < 17 ? 1 : finish;
-      diya(c, x, y, 0.55 + dot.offset * 0.65, t + i);
+        y = h - 20 - dot.offset * h * 0.56 + 2.4 * Math.sin(t * 1.16 + i);
+      c.globalAlpha = i < lamps ? 1 : finish;
+      diya(c, x, y, 1.15 - dot.offset * 0.64, t + i);
       c.beginPath();
       for (let j = 0; j < 7; j++) {
         const drift = 3 * Math.sin(t * 2.4 + i + j);

@@ -203,3 +203,35 @@
     animation: none;
   }
 }
+
+.lamp {
+  --wick: #fff0bb;
+  width: clamp(8rem, 22vw, 12rem);
+  color: #a45112;
+}
+footer .lamp {
+  --wick: #822d0b;
+  color: #ffcf79;
+}
+.lamp [data-rays] {
+  transform-origin: 50% 46px;
+  stroke-width: 0.9;
+}
+.flame {
+  transform-origin: 50% 56px;
+  animation: flicker 1.9s ease-in-out infinite alternate;
+}
+[data-resting] .flame {
+  animation-play-state: paused;
+}
+@keyframes flicker {
+  0%,
+  48%,
+  100% {
+    transform: skewX(-4deg) scaleY(0.94);
+  }
+  25%,
+  73% {
+    transform: skewX(6deg) scaleY(1.08);
+  }
+}
