@@ -45,7 +45,13 @@ export const kashtiSample: BloomInvitation = {
   ],
 };
 
-export type Chapter = { section: EditorSection; label: string; scene: number; event?: BloomEvent };
+export type Chapter = {
+  section: EditorSection;
+  label: string;
+  scene: number;
+  event?: BloomEvent;
+  act?: "wishes" | "reply";
+};
 export function chaptersFor(inv: BloomInvitation): Chapter[] {
   // Only build stops for the functions returned for this guest. Artwork is
   // selected by the ceremony, not by its index on the host's full itinerary.
@@ -61,7 +67,8 @@ export function chaptersFor(inv: BloomInvitation): Chapter[] {
   }
   stops.push(
     { section: "venue", scene: 5, label: "The venue" },
-    { section: "extras", scene: 6, label: "RSVP" },
+    { section: "extras", scene: 6, label: "RSVP", act: "reply" },
+    { section: "extras", scene: 6, label: "Guestbook", act: "wishes" },
   );
   return stops;
 }

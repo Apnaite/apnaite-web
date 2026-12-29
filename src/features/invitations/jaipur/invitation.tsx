@@ -25,6 +25,7 @@ const palaceChapters = [
   ["album", "Keepsakes"],
   ["venue", "The venue"],
   ["reply", "RSVP"],
+  ["wishes", "Guestbook"],
   ["photos", "Share photos"],
   ["contact", "Contact the hosts"],
   ["finale", "With love"],

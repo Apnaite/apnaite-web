@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 
 /**
  * The editor shows a design in a frame beside the form (`/i/<design>?editorPreview=1`) and the
@@ -50,6 +50,17 @@ function parentControlsMusic() {
 // The review frame shows the actual guest design. Its parent owns the single music player.
 export function useParentMusic() {
   return useSyncExternalStore(subscribe, parentControlsMusic, () => false);
+}
+
+// The development collection can try saved replies without touching a guest's invitation.
+export const SampleDesignContext = createContext("");
+
+export function useGuestMode(sample: boolean) {
+  const editing = useIsEditorPreview();
+  const reviewing = useParentMusic();
+  const design = useContext(SampleDesignContext);
+  const framed = editing || reviewing;
+  return { framed, preview: sample || framed, sampleDesign: sample && !framed ? design : "" };
 }
 
 function sectionsOf(element: HTMLElement) {

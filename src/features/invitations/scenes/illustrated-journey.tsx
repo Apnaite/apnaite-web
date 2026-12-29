@@ -1,9 +1,10 @@
-import { Dialog } from "@/components/ui/dialog";
-import { Fragment, useState, type ComponentType, type ReactNode } from "react";
-import { MapPin, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
+import { Fragment, type ComponentType, type ReactNode } from "react";
+import { MapPin, RotateCcw } from "lucide-react";
 import type { BloomInvitation } from "../bloom/content";
 import { scheduleTime, weddingDateLabel } from "../bloom/calendar";
 import { Countdown, EventCalendar, Photos, Reply } from "./guest-tools";
+import { Wishes } from "./wishes";
+import { Album } from "./album";
 import { Scenery } from "./scenery";
 import shared from "./journey.module.css";
 import s from "./heritage.module.css";
@@ -52,72 +53,15 @@ function eventArt(title: string) {
   if (/ceremony|wedding|shaadi|phera|vivah/i.test(title)) return "wedding";
   return "";
 }
-const asset = (image: string) => "url(/images/invitation-templates/" + image + ".webp)";
-
-function Album({ images, design }: { images: readonly string[]; design: IllustratedDesign }) {
-  const [index, select] = useState<number | null>(null);
-  const photos =
-    design === "rambagh"
-      ? [...images, ...["two", "three", "five", "six"].map((id) => "rambagh-palace/portrait-" + id)]
-      : design === "sheesh"
-        ? [...images, "sheesh-mahal/portrait-4", "sheesh-mahal/portrait-5"]
-        : images;
-  function change(delta: number) {
-    select((i) => (i === null ? null : (i + delta + photos.length) % photos.length));
-  }
-  return (
-    <>
-      <div className={s.album}>
-        {images.map((image, i) => (
-          <button
-            key={image}
-            data-photo=""
-            type="button"
-            aria-label={"Enlarge picture " + (i + 1)}
-            onClick={() => select(i)}
-            style={{ backgroundImage: asset(image) }}
-          />
-        ))}
-      </div>
-      <Dialog
-        open={index !== null}
-        onOpenChange={(open) => {
-          if (!open) select(null);
-        }}
-        aria-label="Our pictures"
-        closeLabel="Close picture"
-        className={s.viewer}
-        onKeyDown={(e) => {
-          if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
-            e.preventDefault();
-            change(e.key === "ArrowLeft" ? -1 : 1);
-          }
-        }}
-      >
-        {index !== null && (
-          <>
-            <figure
-              role="img"
-              aria-label={photos[index].split("/").pop()?.replaceAll("-", " ")}
-              style={{ backgroundImage: asset(photos[index]) }}
-            />
-            <nav aria-label="Picture controls">
-              <button type="button" aria-label="Previous picture" onClick={() => change(-1)}>
-                <ChevronLeft />
-              </button>
-              <span aria-live="polite">
-                {index + 1} / {photos.length}
-              </span>
-              <button type="button" aria-label="Next picture" onClick={() => change(1)}>
-                <ChevronRight />
-              </button>
-            </nav>
-          </>
-        )}
-      </Dialog>
-    </>
-  );
-}
+const extraPhotos: Partial<Record<IllustratedDesign, readonly string[]>> = {
+  rambagh: [
+    "rosewater-folio/portrait-one",
+    "rosewater-folio/portrait-two",
+    "jaipur/rings",
+    "jaipur/walk",
+  ],
+  sheesh: ["sheesh-mahal/portrait-4", "sheesh-mahal/portrait-5"],
+};
 
 export function IllustratedJourney<D extends IllustratedDesign>({
   design,
@@ -132,7 +76,6 @@ export function IllustratedJourney<D extends IllustratedDesign>({
   storyLink,
   welcome,
   calendar,
-  keepsake,
   style,
 }: JourneyProps<D> & {
   theme: JourneyTheme;
@@ -143,7 +86,6 @@ export function IllustratedJourney<D extends IllustratedDesign>({
   storyLink?: ReactNode;
   welcome?: ReactNode;
   calendar?: ReactNode;
-  keepsake?: string;
   style?: string;
 }) {
   const { family, events, names, venue, address, hostPhone, weddingDate, galleryUrl } = inv;
@@ -250,7 +192,9 @@ export function IllustratedJourney<D extends IllustratedDesign>({
             ? "Painted memories"
             : "Our photo album"}
         </h2>
-        {showArtwork && <Album images={theme.photos} design={design} />}
+        {showArtwork && (
+          <Album images={theme.photos} extra={extraPhotos[design]} className={s.album} />
+        )}
         {galleryUrl && (
           <a className={shared.button} href={galleryUrl} target="_blank" rel="noreferrer">
             Open photo album
@@ -267,18 +211,11 @@ export function IllustratedJourney<D extends IllustratedDesign>({
         <Fragment key={key}>{pages[key]}</Fragment>
       ))}
       <Leaf design={design} act="reply">
-        <Reply
-          keepsake={keepsake}
-          key={events.map((e) => e.id ?? e.title).join("|")}
-          inv={inv}
-          sample={sample}
-        />
+        <Reply key={events.map((e) => e.id ?? e.title).join("|")} inv={inv} sample={sample} />
       </Leaf>
-      {wishes && (
-        <Leaf design={design} act="wishes" original>
-          {wishes}
-        </Leaf>
-      )}
+      <Leaf design={design} act="wishes" original={!!wishes}>
+        {wishes ?? <Wishes inv={inv} sample={sample} design={design} />}
+      </Leaf>
       <Leaf design={design} act="photos" original={!!photos}>
         {photos ?? <Photos />}
       </Leaf>

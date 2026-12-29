@@ -1,0 +1,40 @@
+.thumbnail {
+  position: relative;
+  cursor: zoom-in;
+}
+.thumbnail:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 3px #fff,
+    inset 0 0 0 5px #332319;
+}
+:global(html):has(.viewer[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.viewer {
+  pointer-events: auto;
+  text-align: center;
+  max-width: 94vw;
+  width: min(660px, 94vw);
+  background: #ffefd8;
+  color: #4b3923;
+}
+.viewer figure {
+  height: min(76svh, 100svh - 80px);
+  background: center/contain no-repeat;
+}
+.viewer nav,
+.viewer nav button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+.viewer nav button {
+  min-height: 48px;
+  min-width: 48px;
+}

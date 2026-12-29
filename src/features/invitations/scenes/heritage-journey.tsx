@@ -83,7 +83,7 @@ function Leaf({
   children,
   original = false,
 }: LeafProps<HeritageDesign>) {
-  const calm = original || act === "reply";
+  const calm = original || act === "reply" || act === "wishes";
   const editor = editorSection(act);
   let print;
   if (design === "rambagh")

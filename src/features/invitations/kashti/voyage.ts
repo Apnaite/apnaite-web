@@ -12,6 +12,7 @@ const views: Record<string, number> = {
   venue: 5,
   album: 5.23,
   reply: 5.52,
+  wishes: 5.62,
   photos: 5.72,
   contact: 5.87,
   finale: 6,

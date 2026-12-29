@@ -366,7 +366,7 @@ export function animatePassage(
       const imprint = frame.querySelector("." + s.folio)!.lastElementChild;
       move("scale(.61)", "scale(1.28)", 0.1, imprint);
       if (!closingMark) fade(0.46, 0.72, imprint);
-      frame.querySelectorAll("[role=img]").forEach((photo, i) => {
+      frame.querySelectorAll("[data-photo]").forEach((photo, i) => {
         move("rotate(95deg) scale(.1)", "rotate(-56deg) scale(.5)", 0.23 - i * 0.086, photo);
       });
       break;
@@ -393,7 +393,7 @@ export function animatePassage(
           lamp,
         );
       });
-      frame.querySelectorAll("[role=img]").forEach((photo, i) => {
+      frame.querySelectorAll("[data-photo]").forEach((photo, i) => {
         move(
           sway((i - 1) * 9, 18, 0.51),
           sway((1 - i) * 6, -15, 0.8),
@@ -439,7 +439,7 @@ export function animatePassage(
           { offset: 1 - edge * 0.45, transform: "rotate(0deg)" },
         ]);
       });
-      frame.querySelectorAll("[role=img]").forEach((photo, i) => {
+      frame.querySelectorAll("[data-photo]").forEach((photo, i) => {
         move(
           "rotate(" + (i - 1) * 25 + "deg) translateY(9svh)",
           "translateY(-5svh)",
@@ -469,7 +469,7 @@ export function animatePassage(
         fade(0.44, 0.73 + i * 0.035, node);
         move("translateY(10svh) scale(.95)", "translateY(4svh) scale(.88)", 0.14 - i * 0.028, node);
       });
-      frame.querySelectorAll("[role=img]").forEach((photo, i) => {
+      frame.querySelectorAll("[data-photo]").forEach((photo, i) => {
         move(
           "translateY(" + (i === 1 ? 26 : 13) + "svh) scale(.48)",
           "scale(.67)",
@@ -505,7 +505,7 @@ export function animatePassage(
           { offset: 1 - edge * 0.32, transform: closed },
         ]);
       });
-      frame.querySelectorAll("[role=img]").forEach((photo, i) => {
+      frame.querySelectorAll("[data-photo]").forEach((photo, i) => {
         move(
           "rotate(" + (i - 1) * 45 + "deg) translateY(6svh) scale(.25)",
           "scale(.88)",
@@ -530,7 +530,7 @@ export function animatePassage(
         { offset: 1 - edge * 0.28, transform: swing(-1) },
       ]);
       move("scaleX(.06)", "scaleX(.16)", 0.05, frame.querySelector("[data-grooves]"));
-      frame.querySelectorAll("[role=img]").forEach((photo, i) => {
+      frame.querySelectorAll("[data-photo]").forEach((photo, i) => {
         move("rotate(" + (145 - i * 34) + "deg)", "rotate(-78deg)", 0.1, photo);
       });
       if (closingMark) move("scaleY(.04)", "none", 0.03, closingMark);
@@ -733,7 +733,7 @@ export function animatePassage(
         },
         { offset: edge * 0.84, transform: "translate3d(10%,42svh,0)", opacity: 0 },
       ]);
-      frame.querySelectorAll("." + s.gallery + " [role=img]").forEach((photo, i) => {
+      frame.querySelectorAll("." + s.gallery + " [data-photo]").forEach((photo, i) => {
         move(
           "translateY(" + (16 + i * 12) + "svh)",
           "translateY(" + (-45 + i * 12) + "svh)",
@@ -1027,7 +1027,7 @@ export function animatePassage(
       ]);
       rise(picture, "translateY(2rem) scale(.9)");
       rise(find("." + s.portrait), "scale(.72)", 0.12);
-      frame.querySelectorAll("[role=img]").forEach((photo, i) => {
+      frame.querySelectorAll("[data-photo]").forEach((photo, i) => {
         rise(photo, `translate(${(1 - i) * 24}%,18%) rotate(${(1 - i) * 9}deg)`, 0.14 + 0.09 * i);
       });
       rise(

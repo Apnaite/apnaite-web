@@ -113,7 +113,7 @@
   margin: 3rem auto 0;
   align-items: center;
 }
-.gallery > div > div {
+.gallery > div > button {
   width: 32%;
   aspect-ratio: 2/3;
   background: center/cover;
@@ -121,7 +121,7 @@
   outline: 1px solid var(--edge);
   outline-offset: 4px;
 }
-.gallery > div > div:nth-child(2) {
+.gallery > div > button:nth-child(2) {
   aspect-ratio: 1/1.8;
 }
 .venue h3 {
@@ -180,7 +180,55 @@
   width: 2rem;
   text-align: center;
 }
+.guestbook {
+  overflow-wrap: anywhere;
+}
+.guestbook .flourish {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  width: min(100%, 13rem);
+  margin: 0 auto 1rem;
+}
+.flourish::before,
+.flourish::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(to right, transparent, currentColor);
+  opacity: 0.55;
+}
+.flourish::after {
+  transform: scaleX(-1);
+}
+.guestbook form .button:disabled {
+  opacity: 0.66;
+  cursor: default;
+}
+.guestbook form p {
+  font-size: 0.9rem;
+  margin: 1em auto 0;
+}
+.guestbook [role="status"]:empty {
+  margin: 0;
+}
+.guestbook figure {
+  margin: 1.5rem auto 0;
+  border-top: 1px solid var(--edge);
+  padding-top: 1.35rem;
+  max-width: 34ch;
+}
+.guestbook blockquote {
+  white-space: pre-wrap;
+  font: italic 1.32rem/1.35 var(--font-serif, Georgia, serif);
+}
+.guestbook figcaption {
+  font: 600 0.88rem/1.5 var(--font-sans, sans-serif);
+  margin-top: 0.7rem;
+}
 .message {
+  overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 .photos label {
@@ -399,7 +447,7 @@
   .gallery > div {
     gap: 4%;
   }
-  .gallery > div > div {
+  .gallery > div > button {
     width: 30.66%;
     outline-offset: 2px;
   }
@@ -451,7 +499,7 @@
 .journey[data-theme="jasmine"] .picture {
   border-radius: 0 0 70% 0 / 0 0 28% 0;
 }
-.journey[data-theme="jasmine"] .gallery > div > div {
+.journey[data-theme="jasmine"] .gallery > div > button {
   border-radius: 10rem 10rem 0 0;
 }
 .journey[data-theme="jasmine"] .clock {
@@ -496,12 +544,12 @@
   white-space: nowrap;
   font-size: 1.5rem;
 }
-.journey[data-theme="lake"] .gallery > div > div {
+.journey[data-theme="lake"] .gallery > div > button {
   border-radius: 50%;
   aspect-ratio: 3/5;
   animation: drift 5s infinite alternate;
 }
-.journey[data-theme="lake"] .gallery > div > div:nth-child(2) {
+.journey[data-theme="lake"] .gallery > div > button:nth-child(2) {
   animation-delay: -3s;
 }
 .journey[data-theme="lake"] .clock {
@@ -560,7 +608,7 @@
   background: #13342c;
   padding: 0.7rem;
 }
-.journey[data-theme="train"] .gallery > div > div {
+.journey[data-theme="train"] .gallery > div > button {
   border-radius: 7px;
   border: 6px solid #fff2ca;
   aspect-ratio: 4/5;
@@ -609,13 +657,13 @@
   clip-path: polygon(0 13%, 23% 30%, 38% 18%, 49% 30%, 68% 0, 100% 28%, 100% 100%, 0 100%);
   height: 14rem;
 }
-.journey[data-theme="pine"] .gallery > div > div {
+.journey[data-theme="pine"] .gallery > div > button {
   border: 5px solid white;
   border-bottom-width: 16px;
   border-radius: 0;
   rotate: -6deg;
 }
-.journey[data-theme="pine"] .gallery > div > div:nth-child(2) {
+.journey[data-theme="pine"] .gallery > div > button:nth-child(2) {
   rotate: 6deg;
 }
 .journey[data-theme="pine"] :is(h2, h3) {
@@ -675,11 +723,11 @@
 .journey[data-theme="fort"] .copy {
   padding-bottom: 0;
 }
-.journey[data-theme="fort"] .gallery > div > div {
+.journey[data-theme="fort"] .gallery > div > button {
   border-radius: 50%;
   aspect-ratio: 1;
 }
-.journey[data-theme="fort"] .gallery > div > div:nth-child(2) {
+.journey[data-theme="fort"] .gallery > div > button:nth-child(2) {
   translate: 0 -16%;
 }
 /* The lotus opens at the foot of the blessing. */
@@ -723,14 +771,14 @@
   background: linear-gradient(120deg, #67162a, #803444, #4c0c24);
   border-block: 6px double #d7a451;
 }
-.journey[data-theme="lakshmi"] .gallery > div > div {
+.journey[data-theme="lakshmi"] .gallery > div > button {
   border-radius: 60% 60% 8px 8px;
 }
-.journey[data-theme="lakshmi"] .gallery > div > div:first-child {
+.journey[data-theme="lakshmi"] .gallery > div > button:first-child {
   rotate: -12deg;
   transform-origin: bottom right;
 }
-.journey[data-theme="lakshmi"] .gallery > div > div:last-child {
+.journey[data-theme="lakshmi"] .gallery > div > button:last-child {
   rotate: 12deg;
   transform-origin: bottom left;
 }
@@ -781,14 +829,14 @@
   background: #132947;
   padding: 0.5rem 1rem;
 }
-.journey[data-theme="kedar"] .gallery > div > div {
+.journey[data-theme="kedar"] .gallery > div > button {
   border-radius: 0;
   aspect-ratio: 3/5;
 }
-.journey[data-theme="kedar"] .gallery > div > div:nth-child(2) {
+.journey[data-theme="kedar"] .gallery > div > button:nth-child(2) {
   translate: 0 -12%;
 }
-.journey[data-theme="kedar"] .gallery > div > div:last-child {
+.journey[data-theme="kedar"] .gallery > div > button:last-child {
   translate: 0 -24%;
 }
 .journey[data-theme="kedar"] .gallery > div {
@@ -852,13 +900,13 @@
 .journey[data-theme="vrindavan"] .picture::after {
   left: 70%;
 }
-.journey[data-theme="vrindavan"] .gallery > div > div {
+.journey[data-theme="vrindavan"] .gallery > div > button {
   border-radius: 50%;
   aspect-ratio: 0.8;
   animation: sway 4.6s infinite alternate ease-in-out;
   transform-origin: top;
 }
-.journey[data-theme="vrindavan"] .gallery > div > div:nth-child(2) {
+.journey[data-theme="vrindavan"] .gallery > div > button:nth-child(2) {
   translate: 0 16%;
   animation-delay: -2s;
 }
@@ -912,7 +960,7 @@
   border: 5px double #e9dcd5;
   border-radius: 50% 50% 0 0;
 }
-.journey[data-theme="khatu"] .gallery > div > div {
+.journey[data-theme="khatu"] .gallery > div > button {
   border-radius: 50% 50% 0 0;
   border: 4px double #eee;
 }
@@ -1151,7 +1199,7 @@
   gap: 4%;
   max-width: min(85vw, 77svh);
 }
-.journey[data-theme="ayodhya"] .gallery [role="img"] {
+.journey[data-theme="ayodhya"] .gallery [data-photo] {
   width: 30.66%;
   border: 1px solid #ffe8b9;
   outline-color: #f6b35f;
@@ -1633,7 +1681,7 @@
   margin: 2rem auto 0;
   gap: 0;
 }
-.journey[data-theme="pine"] .frame .gallery > div > div {
+.journey[data-theme="pine"] .frame .gallery > div > button {
   flex: none;
   width: 38%;
   margin-inline: -2.33%;
@@ -1918,7 +1966,7 @@
 .passage .frame > :is(section, article, form, footer, .photos, .contact, .reply) {
   pointer-events: auto;
 }
-.passage[data-act="reply"] {
+.passage:is([data-act="reply"], [data-act="wishes"]) {
   z-index: 1;
 }
 .journey[data-theme="train"] .frame .copy {
@@ -1972,7 +2020,7 @@
   font-style: italic;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .journey[data-theme] .passage[data-backstage]:not([data-act="reply"]) .frame > * {
+  .journey[data-theme] .passage[data-backstage]:not([data-still]) .frame > * {
     pointer-events: none;
   }
 }
@@ -2197,7 +2245,7 @@
   width: min(24vw, 13svh);
   color: var(--accent);
 }
-.journey[data-theme="temple"] .frame .gallery > div > div {
+.journey[data-theme="temple"] .frame .gallery > div > button {
   border: 3px double var(--foil);
   border-radius: 50% 50% 0 0/22% 22% 0 0;
 }
@@ -2271,7 +2319,7 @@
   background: #55263de6;
   border-block: 3px double #ffddaa;
 }
-.journey[data-theme="haveli"] .frame .gallery > div > div {
+.journey[data-theme="haveli"] .frame .gallery > div > button {
   outline-color: #efb581;
 }
 .journey[data-theme="haveli"] .frame .reply {
@@ -2370,12 +2418,12 @@
 .journey[data-theme="saffron"] .frame .copy p {
   font-size: clamp(0.92rem, 2vw, 1.05rem);
 }
-.journey[data-theme="saffron"] .frame .gallery > div > div {
+.journey[data-theme="saffron"] .frame .gallery > div > button {
   border-radius: 0.25rem;
   outline: 2px solid #ad5c32;
   rotate: -4deg;
 }
-.journey[data-theme="saffron"] .frame .gallery > div > div:nth-child(2) {
+.journey[data-theme="saffron"] .frame .gallery > div > button:nth-child(2) {
   rotate: 5deg;
 }
 .journey[data-theme="saffron"] .frame .button {
@@ -2543,13 +2591,13 @@
   background: none;
   border: 0;
 }
-.journey[data-theme="alpine"] .frame .gallery > div > div {
+.journey[data-theme="alpine"] .frame .gallery > div > button {
   border-radius: 46% 54% 44% 56%/35% 39% 61% 65%;
   border: 5px solid white;
   outline: 0;
   box-shadow: 0 9px 24px #163a5a30;
 }
-.journey[data-theme="alpine"] .frame .gallery > div > div:nth-child(2) {
+.journey[data-theme="alpine"] .frame .gallery > div > button:nth-child(2) {
   translate: 0 10%;
   border-radius: 53% 47% 60% 40%/52% 40% 60% 48%;
 }
@@ -2664,7 +2712,7 @@
   letter-spacing: 0.08em;
   padding-inline: 1.1rem;
 }
-.journey[data-theme="silk"] .frame .gallery > div > div {
+.journey[data-theme="silk"] .frame .gallery > div > button {
   border-radius: 100px 100px 0 0;
   outline-color: #aa7279;
 }
@@ -2764,8 +2812,8 @@
   }
 }
 
-.journey[data-theme="temple"] .stage[data-act="reply"] + .effects,
-.journey[data-theme="haveli"] .stage[data-act="reply"] + .effects {
+.journey[data-theme="temple"] .stage:is([data-act="reply"], [data-act="wishes"]) + .effects,
+.journey[data-theme="haveli"] .stage:is([data-act="reply"], [data-act="wishes"]) + .effects {
   z-index: -1;
 }
 .journey[data-theme="haveli"] .frame footer {
@@ -2926,7 +2974,7 @@
 .folio .letter small:first-of-type {
   margin-top: 0.35rem;
 }
-.journey .folio .gallery > div > div {
+.journey .folio .gallery > div > button {
   border-radius: var(--arch);
 }
 /* Deep Ganga — burnished gold lettering in the dark sky over the ghats. */
@@ -2962,7 +3010,7 @@
 .journey[data-theme="ganga"] .folio :is(.button, input, textarea) {
   text-shadow: none;
 }
-.journey[data-theme="ganga"] [data-act="reply"] .folio {
+.journey[data-theme="ganga"] :is([data-act="reply"], [data-act="wishes"]) .folio {
   background: #2e061deb;
   border: 1px solid var(--edge);
 }
@@ -3002,7 +3050,7 @@
 .journey[data-theme="postcard"] .passage:nth-child(even) .folio {
   rotate: 1.3deg;
 }
-.journey[data-theme="postcard"] .passage[data-act="reply"] .folio {
+.journey[data-theme="postcard"] .passage:is([data-act="reply"], [data-act="wishes"]) .folio {
   rotate: 0deg;
 }
 .journey[data-theme="postcard"] .frame .folio > :last-child {
@@ -3043,12 +3091,12 @@
 .journey[data-theme="postcard"] .folio .button {
   border-radius: 3px;
 }
-.journey[data-theme="postcard"] .folio .gallery > div > div {
+.journey[data-theme="postcard"] .folio .gallery > div > button {
   border: 4px solid #fffdf3;
   box-shadow: 0 6px 12px #65240e30;
   rotate: -6deg;
 }
-.journey[data-theme="postcard"] .folio .gallery > div > div + div {
+.journey[data-theme="postcard"] .folio .gallery > div > button + button {
   rotate: 4deg;
 }
 .journey[data-theme="postcard"] .folio .number {
@@ -3097,7 +3145,7 @@
 .journey[data-theme="konkan"] .folio .reply h2 {
   font-size: clamp(3.2rem, 13vw, 5rem);
 }
-.journey[data-theme="konkan"] .folio .gallery > div > div:nth-child(2) {
+.journey[data-theme="konkan"] .folio .gallery > div > button:nth-child(2) {
   translate: 0 8%;
 }
 .journey[data-theme="konkan"] .folio .letter h2 {
@@ -3159,7 +3207,7 @@
 .journey[data-theme="nilgiri"] .folio .button {
   border-radius: 0 2rem 2rem 0;
 }
-.journey[data-theme="nilgiri"] .folio .gallery > div > div {
+.journey[data-theme="nilgiri"] .folio .gallery > div > button {
   border: 4px solid #fffae7;
 }
 @media (min-width: 960px) {
@@ -3370,7 +3418,7 @@
   outline: 1px solid #906637;
   outline-offset: -4px;
 }
-.journey[data-theme="vinyl"] .folio .gallery > div > div {
+.journey[data-theme="vinyl"] .folio .gallery > div > button {
   aspect-ratio: 1;
   border: 4px solid #151419;
   outline: 1px solid #caa762;
@@ -3421,7 +3469,7 @@
   color: #fff5cc;
   box-shadow: 0 3px 0 #e19c28;
 }
-.journey[data-theme="rangrez"] .folio .gallery > div > div {
+.journey[data-theme="rangrez"] .folio .gallery > div > button {
   outline: 2px solid #cc3a44;
 }
 .journey[data-theme="rangrez"] .folio .letter h2 i {
@@ -3520,7 +3568,7 @@
   border-radius: 2rem;
   border: 1px solid #ced3ff77;
 }
-.journey[data-theme="chand"] .folio .gallery > div > div:nth-child(2) {
+.journey[data-theme="chand"] .folio .gallery > div > button:nth-child(2) {
   translate: 0 -12%;
 }
 @media (min-width: 940px) {
@@ -3572,20 +3620,20 @@
 .journey[data-theme="patang"] .frame .folio .reply h2 {
   font-size: clamp(3.1rem, 13vw, 4.25rem);
 }
-.journey[data-theme="patang"] .folio .gallery > div > div {
+.journey[data-theme="patang"] .folio .gallery > div > button {
   border: 5px solid #fff8ea;
   border-bottom-width: 14px;
   rotate: -7deg;
   box-shadow: 0 3px 10px #78243a4d;
 }
-.journey[data-theme="patang"] .folio .gallery > div > div:nth-child(2) {
+.journey[data-theme="patang"] .folio .gallery > div > button:nth-child(2) {
   rotate: 3deg;
 }
-.journey[data-theme="patang"] .folio .gallery > div > div:nth-child(3) {
+.journey[data-theme="patang"] .folio .gallery > div > button:nth-child(3) {
   rotate: 9deg;
 }
 @media (max-width: 480px) {
-  .journey[data-theme="champaa"] [data-act="reply"] .folio {
+  .journey[data-theme="champaa"] :is([data-act="reply"], [data-act="wishes"]) .folio {
     width: 91%;
   }
   .journey[data-theme="vinyl"] .frame .folio .reply {
@@ -3629,12 +3677,12 @@
 .journey[data-garden] .folio .copy small:first-of-type {
   margin-top: 0.95rem;
 }
-.journey[data-garden] .folio .gallery > div > div {
+.journey[data-garden] .folio .gallery > div > button {
   border: 2px solid var(--foil);
   box-shadow: 0 6px 14px #1d102129;
 }
 @media (max-width: 400px) {
-  .journey[data-garden] [data-act="reply"] .folio {
+  .journey[data-garden] :is([data-act="reply"], [data-act="wishes"]) .folio {
     width: 94%;
   }
 }
@@ -3667,7 +3715,7 @@
   background: #922943;
   color: #fff5d8;
 }
-.journey[data-theme="rangoli"] .folio .gallery > div > div {
+.journey[data-theme="rangoli"] .folio .gallery > div > button {
   aspect-ratio: 1;
   align-self: center;
 }
@@ -3705,7 +3753,7 @@
 .journey[data-theme="akash"] .folio .button {
   background: #ffcf8a;
 }
-.journey[data-theme="akash"] .folio .gallery > div > div:nth-child(2) {
+.journey[data-theme="akash"] .folio .gallery > div > button:nth-child(2) {
   translate: 0 -9%;
 }
 /* Lotus Dawn • embossed correspondence, with a double gilt rule */
@@ -3758,12 +3806,12 @@
 .journey[data-theme="lotus"] .folio .button {
   border-radius: 0.25rem;
 }
-.journey[data-theme="lotus"] .folio .gallery > div > div {
+.journey[data-theme="lotus"] .folio .gallery > div > button {
   border: 4px solid white;
   border-bottom-width: 13px;
   rotate: -6deg;
 }
-.journey[data-theme="lotus"] .folio .gallery > div > div:last-child {
+.journey[data-theme="lotus"] .folio .gallery > div > button:last-child {
   rotate: 7deg;
 }
 /* Jashn • gold type above a cobalt city */
@@ -3792,7 +3840,7 @@
 .journey[data-theme="jashn"] .folio .copy h3 {
   font-size: clamp(2.08rem, 9vw, 4.2rem);
 }
-.journey[data-theme="jashn"] .folio .gallery > div > div:nth-child(2) {
+.journey[data-theme="jashn"] .folio .gallery > div > button:nth-child(2) {
   translate: 0 -13%;
 }
 /* Mor Bagh • fine gold garden arch against bottle green */
@@ -3819,10 +3867,10 @@
 .journey[data-theme="mor"] .folio .letter h2 {
   font-style: italic;
 }
-.journey[data-theme="mor"] .folio .gallery > div > div {
+.journey[data-theme="mor"] .folio .gallery > div > button {
   border-color: #efc782;
 }
-.journey[data-theme="mor"] [data-act="reply"] .folio {
+.journey[data-theme="mor"] :is([data-act="reply"], [data-act="wishes"]) .folio {
   border-radius: 1rem;
   padding-top: 0;
 }

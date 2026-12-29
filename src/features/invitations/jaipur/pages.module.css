@@ -228,7 +228,7 @@
 .book .panel[data-act="album"] button[data-photo]:last-child {
   rotate: 3deg;
 }
-.book .panel[data-act="reply"] .page {
+.book .panel:is([data-act="reply"], [data-act="wishes"]) .page {
   width: 89%;
   padding: 2.2rem clamp(14px, 5cqw, 2rem);
   border: 1px solid #bc844955;

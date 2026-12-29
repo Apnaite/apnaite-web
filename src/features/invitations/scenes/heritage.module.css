@@ -95,7 +95,8 @@
   display: grid;
   place-items: center;
 }
-.world section[data-act="reply"] .page {
+.world section[data-act="reply"] .page,
+.world section[data-act="wishes"]:not([data-original]) .page {
   --ink: var(--reply-ink, #3c3025);
   --paper: var(--reply-paper, #fff6e4);
   --gold: var(--reply-gold, #8a5b29);
@@ -776,27 +777,4 @@
   outline: 1px solid #9d643b;
   outline-offset: -4px;
   border-radius: 50% 50% 4px 4px;
-}
-.viewer {
-  pointer-events: auto;
-  text-align: center;
-  max-width: 94vw;
-  width: min(660px, 94vw);
-  background: #ffefd8;
-  color: #4b3923;
-}
-.viewer figure {
-  height: 76svh;
-  background: center/contain no-repeat;
-}
-.viewer nav,
-.viewer nav button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-}
-.viewer nav button {
-  min-height: 48px;
-  min-width: 48px;
 }

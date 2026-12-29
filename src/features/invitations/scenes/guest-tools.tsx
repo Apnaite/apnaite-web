@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { CalendarPlus, Camera, Download, Minus, Plus, Send, Share2 } from "lucide-react";
 import { scheduleTime, weddingCalendar } from "../bloom/calendar";
 import type { BloomInvitation } from "../bloom/content";
-import { useIsEditorPreview, useParentMusic } from "../components/editor-preview";
+import { useGuestMode } from "../components/editor-preview";
 import s from "./journey.module.css";
 
 export function Countdown({
@@ -46,7 +46,7 @@ export function Countdown({
   );
 }
 
-type ReplyProps = { inv: BloomInvitation; sample: boolean; keepsake?: string };
+type ReplyProps = { inv: BloomInvitation; sample: boolean };
 type Draft = { name: string; wish: string; counts: number[] };
 
 function previousReply(key: string, events: BloomInvitation["events"]): Draft | null {
@@ -128,31 +128,26 @@ function ReplyActions({ text }: { text: string }) {
   );
 }
 
-export function Reply(props: ReplyProps) {
-  return props.keepsake ? <KeepsakeReply {...props} /> : <ReplyForm {...props} />;
-}
-
 // Read once after hydration. An edit in another tab shouldn't replace a draft in progress.
 const subscribe = () => () => {};
-function KeepsakeReply({ inv, sample, keepsake }: ReplyProps) {
-  const editing = useIsEditorPreview();
-  const reviewing = useParentMusic();
-  const preview = sample || editing || reviewing;
+export function Reply({ inv, sample }: ReplyProps) {
+  const { preview, sampleDesign } = useGuestMode(sample);
   const ids = inv.events.map((e) => e.id);
-  const persist =
-    !preview &&
-    ["aks", "waqt", "first-print", "neel"].includes(keepsake ?? "") &&
-    ids.length > 0 &&
-    ids.every(Boolean);
+  // Reuse the existing event-scoped keys so previous replies still work.
+  const storage = sampleDesign
+    ? "apnaite:preview:rsvp:" + sampleDesign
+    : !preview && ids.length && ids.every(Boolean)
+      ? "apnaite:rsvp:" + ids.join(":")
+      : "";
   const key = useSyncExternalStore(
     subscribe,
-    () => (persist ? "apnaite:rsvp:" + ids.join(":") : ""),
+    () => storage,
     () => "",
   );
-  return <ReplyForm key={key} inv={inv} sample={preview} keepsake={keepsake} storage={key} />;
+  return <ReplyForm key={key} inv={inv} sample={preview} storage={key} />;
 }
 
-function ReplyForm({ inv, sample, keepsake, storage }: ReplyProps & { storage?: string }) {
+function ReplyForm({ inv, sample, storage }: ReplyProps & { storage: string }) {
   const [previous] = useState(() => (storage ? previousReply(storage, inv.events) : null));
   const [counts, setCounts] = useState(() => previous?.counts ?? inv.events.map(() => 1));
   const [saved, setSaved] = useState(false);
@@ -255,7 +250,15 @@ function ReplyForm({ inv, sample, keepsake, storage }: ReplyProps & { storage?: 
           placeholder="Leave a little note…"
         />
       </label>
-      {storage && <p>Preparing your reply saves a copy on this device.</p>}
+      {storage && (
+        <p>
+          {previous
+            ? "Your last reply was filled in from this device."
+            : sample
+              ? "This preview saves a copy on this device."
+              : "Preparing your reply saves a copy on this device."}
+        </p>
+      )}
       <button className={s.button}>
         <Send size={16} />
         {sample ? "Preview my reply" : inv.hostPhone ? "Continue to WhatsApp" : "Prepare my reply"}
@@ -271,7 +274,7 @@ function ReplyForm({ inv, sample, keepsake, storage }: ReplyProps & { storage?: 
           </p>
           {storage && !saved && <p>This browser could not save a copy on this device.</p>}
           <p className={s.message}>{result}</p>
-          {keepsake && <ReplyActions text={sample ? "Sample reply\n" + result : result} />}
+          <ReplyActions text={sample ? "Sample reply\n" + result : result} />
         </div>
       )}
     </form>

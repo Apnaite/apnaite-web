@@ -118,6 +118,7 @@ function ClothPanel(props: LeafProps<"neel">) {
     <section
       className={shared.passage + " " + s.panel}
       data-act={act}
+      data-still={act === "reply" || act === "wishes" || undefined}
       data-print={shade}
       data-long={(celebration && event.title.length > 15) || undefined}
       data-editor-section={editorSection(act)}
@@ -142,7 +143,6 @@ export function NeelJourney(props: Omit<JourneyProps<"neel">, "design">) {
       theme={theme}
       leaf={ClothPanel}
       style={s.book}
-      keepsake="neel"
       welcome={<Family invitation={props.invitation} />}
       calendar={<WeddingMonth invitation={props.invitation} />}
       stage={<Cloth />}

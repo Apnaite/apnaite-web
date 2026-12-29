@@ -25,6 +25,8 @@ import {
 } from "@/features/invitations/scenes/content";
 import { SceneInvitation } from "@/features/invitations/scenes/invitation";
 import Link from "next/link";
+import { DesignScroll } from "./design-scroll";
+
 const heritage = [
   { ...qatraDesign, sample: qatraSample, component: QatraInvitation },
   { ...rambaghDesign, sample: rambaghSample, component: RambaghInvitation },
@@ -39,20 +41,48 @@ const palace = [
   { ...sheeshMahalDesign, sample: sheeshMahalSample, component: SheeshMahalInvitation },
   ...jaipurPreviews.filter((d) => d.id !== "neel"),
 ];
+const groups = [
+  ...[journeyPlaces, devotionalPlaces, thirdPlaces, fourthPlaces, fifthPlaces, sixthPlaces].map(
+    (places) => places.map((place) => scenes.find((s) => s.place === place)!),
+  ),
+  heritage,
+  palace,
+  indigo,
+];
+const designs = groups.flat();
+
+function renderDesign(current: (typeof designs)[number], previewNav: React.ReactNode) {
+  if ("jaipur" in current) {
+    return <JaipurInvitation key={current.id} design={current.jaipur} previewNav={previewNav} />;
+  }
+  if ("component" in current) {
+    const Invitation = current.component;
+    return <Invitation key={current.id} previewNav={previewNav} />;
+  }
+  return <SceneInvitation key={current.id} scene={current} previewNav={previewNav} />;
+}
+
 export default async function Preview({
   searchParams,
 }: {
   searchParams: Promise<{ design?: string; group?: string }>;
 }) {
   const { design, group: requested } = await searchParams;
-  const groups = [
-    ...[journeyPlaces, devotionalPlaces, thirdPlaces, fourthPlaces, fifthPlaces, sixthPlaces].map(
-      (places) => places.map((place) => scenes.find((s) => s.place === place)!),
-    ),
-    heritage,
-    palace,
-    indigo,
-  ];
+  if (requested === "all") {
+    return (
+      <DesignScroll
+        start={Math.max(
+          0,
+          designs.findIndex((item) => item.id === design),
+        )}
+        designs={designs.map((item) => ({
+          id: item.id,
+          title: item.title,
+          invitation: renderDesign(item, false),
+        }))}
+      />
+    );
+  }
   const batch = Math.max(
     0,
     groups.findIndex((group, i) =>
@@ -77,14 +107,7 @@ export default async function Preview({
           <Link href={"/journeys?design=" + group[next].id}>Next design →</Link>
         </>
       );
-    if ("jaipur" in current) {
-      return <JaipurInvitation key={current.id} design={current.jaipur} previewNav={previewNav} />;
-    }
-    if ("component" in current) {
-      const Invitation = current.component;
-      return <Invitation key={current.id} previewNav={previewNav} />;
-    }
-    return <SceneInvitation key={current.id} scene={current} previewNav={previewNav} />;
+    return renderDesign(current, previewNav);
   }
   return (
     <main style={{ padding: "6vw", color: "#173e36", background: "#fff9e9", minHeight: "100svh" }}>
@@ -110,6 +133,9 @@ export default async function Preview({
           : "Scroll once to play the opening, then continue down through the invitation."}
       </p>
       <nav className="my-5 flex flex-wrap gap-6" aria-label="Invitation groups">
+        <Link className="font-bold underline underline-offset-4" href="/journeys?group=all">
+          Scroll through all {designs.length} designs ↓
+        </Link>
         {groups.map((items, i) => (
           <Link
             href={link(i)}

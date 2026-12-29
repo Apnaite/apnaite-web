@@ -142,8 +142,8 @@ function Lake({
     const events = root.querySelectorAll('[data-editor-section~="functions"]');
     const node = stop?.event
       ? events[inv.events.indexOf(stop.event)]
-      : stop?.section === "extras"
-        ? root.querySelector('[data-act="reply"]')
+      : stop?.act
+        ? root.querySelector('[data-act="' + stop.act + '"]')
         : stop
           ? root.querySelector('[data-editor-section~="' + stop.section + '"]')
           : root;

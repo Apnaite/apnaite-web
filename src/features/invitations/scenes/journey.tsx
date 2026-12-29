@@ -2,6 +2,8 @@ import { GardenTrim } from "./garden";
 import { FestivalTrim, FestivalFinale } from "./festival";
 import { Ornament, LastMark } from "./landscapes";
 import { SarayuLamp } from "./ram-mandir";
+import { Wishes } from "./wishes";
+import { Album } from "./album";
 import { Scenery } from "./scenery";
 import { Countdown, Reply, Photos, EventCalendar } from "./guest-tools";
 import { Fragment, type ReactNode } from "react";
@@ -489,37 +491,44 @@ export function Journey({
     khatu: ["Our song", "Days of joy", "The courtyard", "With a song in our hearts"],
     ayodhya: ["Where it began", "The wedding rituals", "By the Sarayu", "With light and love"],
   }[place];
+  // Use the full photographs for both the moving thumbnails and the viewer.
+  const dance = "rambagh-palace/portrait-one";
+  const garden = "rambagh-palace/portrait-four";
+  const walk = "rosewater-folio/portrait-one";
+  const flowers = "rosewater-folio/portrait-two";
+  const rings = "jaipur/rings";
+  const palace = "jaipur/walk";
   const photos = {
-    rangoli: ["five", "one", "three"],
-    akash: ["two", "six", "four"],
-    lotus: ["one", "three", "five"],
-    jashn: ["four", "six", "two"],
-    mor: ["three", "four", "one"],
-    vinyl: ["four", "one", "six"],
-    rangrez: ["three", "five", "one"],
-    champaa: ["six", "three", "two"],
-    chand: ["two", "one", "five"],
-    patang: ["five", "two", "four"],
-    ganga: ["two", "four", "one"],
-    postcard: ["one", "three", "six"],
-    konkan: ["five", "two", "three"],
-    nilgiri: ["six", "one", "five"],
-    malabar: ["four", "six", "two"],
-    temple: ["two", "four", "six"],
-    haveli: ["one", "five", "three"],
-    saffron: ["three", "six", "four"],
-    alpine: ["five", "two", "one"],
-    silk: ["four", "three", "five"],
-    lakshmi: ["five", "one", "four"],
-    kedar: ["six", "two", "four"],
-    vrindavan: ["three", "five", "two"],
-    khatu: ["one", "four", "three"],
-    ayodhya: ["walk", "couple", "moonlight"],
-    jasmine: ["three", "one", "five"],
-    lake: ["four", "six", "two"],
-    train: ["one", "two", "three"],
-    pine: ["six", "four", "five"],
-    fort: ["two", "five", "one"],
+    rangoli: [rings, dance, flowers],
+    akash: [walk, palace, garden],
+    lotus: [dance, flowers, rings],
+    jashn: [garden, palace, walk],
+    mor: [flowers, garden, dance],
+    vinyl: [garden, dance, palace],
+    rangrez: [flowers, rings, dance],
+    champaa: [palace, flowers, walk],
+    chand: [walk, dance, rings],
+    patang: [rings, walk, garden],
+    ganga: [walk, garden, dance],
+    postcard: [dance, flowers, palace],
+    konkan: [rings, walk, flowers],
+    nilgiri: [palace, dance, rings],
+    malabar: [garden, palace, walk],
+    temple: [walk, garden, palace],
+    haveli: [dance, rings, flowers],
+    saffron: [flowers, palace, garden],
+    alpine: [rings, walk, dance],
+    silk: [garden, flowers, rings],
+    lakshmi: [rings, dance, garden],
+    kedar: [palace, walk, garden],
+    vrindavan: [flowers, rings, walk],
+    khatu: [dance, garden, flowers],
+    ayodhya: [palace, "jaipur/couple", "jaipur/moonlight"],
+    jasmine: [flowers, dance, rings],
+    lake: [garden, palace, walk],
+    train: [dance, walk, flowers],
+    pine: [palace, garden, rings],
+    fort: [walk, rings, dance],
   }[place];
 
   const pages = {
@@ -577,24 +586,7 @@ export function Journey({
         <section className={s.gallery} data-editor-section="extras">
           <small>Little moments</small>
           <h2>Our photo album</h2>
-          {sample && (
-            <div>
-              {photos.map((n) => (
-                <div
-                  key={n}
-                  role="img"
-                  aria-label="Illustrated wedding portrait"
-                  style={{
-                    backgroundImage:
-                      "url(/images/invitation-templates/" +
-                      (place === "ayodhya" ? "jaipur/" : "rambagh-palace/portrait-") +
-                      n +
-                      ".webp)",
-                  }}
-                />
-              ))}
-            </div>
-          )}
+          {sample && <Album images={photos} />}
           {galleryUrl && (
             <a className={s.button} target="_blank" rel="noreferrer" href={galleryUrl}>
               Open photo album
@@ -728,6 +720,9 @@ export function Journey({
         <Passage place={place} act="reply">
           <Reply key={events.map((e) => e.id ?? e.title).join("|")} inv={inv} sample={sample} />
         </Passage>
+        <Passage place={place} act="wishes">
+          <Wishes inv={inv} sample={sample} design={place} mark={Mark} />
+        </Passage>
         <Passage place={place} act="photos">
           <Photos />
         </Passage>
@@ -822,8 +817,11 @@ function Passage({
   act: string;
   children: ReactNode;
 }) {
+  const form = act === "reply" || act === "wishes";
+  // Apply each design’s quieter form decorations to both guest interactions.
+  const trim = form ? "reply" : act;
   return (
-    <div data-act={act} className={s.passage}>
+    <div data-act={act} data-still={form || undefined} className={s.passage}>
       {place === "kedar" && (
         <svg
           className={s.route}
@@ -842,26 +840,26 @@ function Passage({
             <i />
           </div>
         )}
-        {place === "haveli" && act !== "reply" && (
+        {place === "haveli" && !form && (
           <div className={s.arcade} aria-hidden="true">
             <i />
             <i />
           </div>
         )}
-        {place === "saffron" && act !== "reply" && (
+        {place === "saffron" && !form && (
           <div className={s.spindles} aria-hidden="true">
             <i />
             <i />
           </div>
         )}
-        {place === "alpine" && act !== "reply" && (
+        {place === "alpine" && !form && (
           <div className={s.cloudBank} aria-hidden="true">
             <b />
             <i />
             <i />
           </div>
         )}
-        {place === "silk" && act !== "reply" && (
+        {place === "silk" && !form && (
           <div className={s.sashes} aria-hidden="true">
             <i />
             <i />
@@ -893,7 +891,7 @@ function Passage({
         {place === "ayodhya" && act === "date" && (
           <div className={s.templeSteps} aria-hidden="true" />
         )}
-        {place === "khatu" && act !== "reply" && (
+        {place === "khatu" && !form && (
           <div className={s.doors} aria-hidden="true">
             <i />
             <i />
@@ -902,11 +900,11 @@ function Passage({
         {hasLandscape(place) ? (
           <div className={s.folio}>
             {isSixthPlace(place) ? (
-              act !== "finale" && <GardenTrim place={place} act={act} />
+              act !== "finale" && <GardenTrim place={place} act={trim} />
             ) : isFifthPlace(place) ? (
-              <FestivalTrim place={place} act={act} />
+              <FestivalTrim place={place} act={trim} />
             ) : (
-              <Ornament place={place} act={act} />
+              <Ornament place={place} act={trim} />
             )}
             {children}
           </div>

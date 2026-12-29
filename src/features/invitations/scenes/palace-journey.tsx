@@ -73,7 +73,7 @@ const themes = {
 
 // Match artwork by the actual celebration. A guest can be invited to any subset.
 function picture({ design, act, event, illustration }: LeafProps<PalaceDesign>) {
-  if (design === "shubh" || act === "reply") return;
+  if (design === "shubh") return;
   const celebration = act !== "date" && event;
   if (design === "sheesh") {
     if (celebration && illustration)
@@ -103,8 +103,8 @@ function picture({ design, act, event, illustration }: LeafProps<PalaceDesign>) 
 
 function Leaf(props: LeafProps<PalaceDesign>) {
   const { design, act, children, illustration, event } = props;
-  const still = act === "reply";
-  const photo = picture(props);
+  const still = act === "reply" || act === "wishes";
+  const photo = still ? undefined : picture(props);
   return (
     <section
       className={shared.passage}
@@ -141,7 +141,6 @@ export function PalaceJourney(options: JourneyProps<PalaceDesign>) {
       theme={themes[design]}
       leaf={Leaf}
       style={s.book}
-      keepsake={design}
       storyLink={
         design === "sheesh" &&
         options.sample && (
