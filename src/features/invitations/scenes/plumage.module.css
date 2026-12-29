@@ -1,0 +1,36 @@
+.plumage {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+.quill {
+  transform-box: view-box;
+  transform-origin: 120px 94px;
+}
+.spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spark {
+    animation: glint 4.4s ease-in-out infinite;
+  }
+  [data-backstage] .spark {
+    animation-play-state: paused;
+  }
+}
+@keyframes glint {
+  0%,
+  52%,
+  100% {
+    transform: scale(0.35) rotate(-35deg);
+    opacity: 0.3;
+  }
+  74% {
+    transform: scale(1.25) rotate(10deg);
+    opacity: 1;
+  }
+}

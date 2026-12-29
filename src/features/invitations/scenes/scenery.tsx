@@ -1,5 +1,15 @@
+import { isIllustrated, type IllustratedDesign } from "./heritage";
 import { useEffect, useRef } from "react";
-import type { ScrollPlace } from "./content";
+import { GardenStage } from "./garden";
+import { FestivalStage } from "./festival";
+import { Panorama } from "./landscapes";
+import {
+  hasLandscape,
+  isSixthPlace,
+  isFifthPlace,
+  isFourthPlace,
+  type ScrollPlace,
+} from "./content";
 import s from "./journey.module.css";
 import { paint } from "./journey-motion";
 import { animatePassage } from "./journey-scroll";
@@ -13,13 +23,19 @@ type Slot = {
   progress?: number;
 };
 
-export function Scenery({ place }: { place: ScrollPlace }) {
+export function Scenery({
+  place,
+  children,
+}: {
+  place: ScrollPlace | IllustratedDesign;
+  children?: React.ReactNode;
+}) {
   const surface = useRef<HTMLCanvasElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const view = frame.current!;
-    const canvas = surface.current!;
-    const context = canvas.getContext("2d");
+    const canvas = surface.current;
+    const context = canvas?.getContext("2d");
     const root = view.parentElement!;
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     let width = 0,
@@ -50,7 +66,11 @@ export function Scenery({ place }: { place: ScrollPlace }) {
         const box = item.getBoundingClientRect();
         const previous = old.get(item);
         old.delete(item);
-        const animate = !media.matches && !!box.height && item.dataset.act !== "reply";
+        const animate =
+          !media.matches &&
+          !!box.height &&
+          item.dataset.act !== "reply" &&
+          !item.hasAttribute("data-still");
         const keep =
           previous &&
           previous.height === box.height &&
@@ -71,7 +91,7 @@ export function Scenery({ place }: { place: ScrollPlace }) {
       const dpr = Math.min(devicePixelRatio, 1.6, Math.sqrt(1800000 / (width * height)));
       const w = Math.round(width * dpr),
         h = Math.round(height * dpr);
-      if (canvas.width !== w || canvas.height !== h) {
+      if (canvas && (canvas.width !== w || canvas.height !== h)) {
         canvas.width = w;
         canvas.height = h;
         context?.setTransform(w / width, 0, 0, h / height, 0, 0);
@@ -95,7 +115,13 @@ export function Scenery({ place }: { place: ScrollPlace }) {
         slot.progress = p;
         // Only the nearer panel can receive taps during a dissolve.
         const behind = top > viewport * 0.5 || top + slot.height < viewport * 0.5;
-        slot.item.toggleAttribute("data-backstage", !!slot.motion && behind);
+        if (place === "neel") {
+          // The fabric stays in document flow. Leave visible controls interactive
+          // and pause the miniature's decorative loops once it leaves the screen.
+          slot.item.toggleAttribute("data-resting", p === 0 || p === 1);
+        } else {
+          slot.item.toggleAttribute("data-backstage", !!slot.motion && behind);
+        }
         slot.motion?.scrub?.(p);
       }
       if (view.dataset.act !== chapter) {
@@ -104,7 +130,7 @@ export function Scenery({ place }: { place: ScrollPlace }) {
       }
     }
     function draw() {
-      if (!context || !width || !height) return;
+      if (!context || !width || !height || isIllustrated(place)) return;
       context.clearRect(0, 0, width, height);
       paint(
         context,
@@ -130,8 +156,10 @@ export function Scenery({ place }: { place: ScrollPlace }) {
           if (Math.abs(target - progress) < 0.00005) progress = target;
           view.style.setProperty("--travel", progress.toFixed(5));
         }
+        // The illustrated landscapes use composited CSS motion at rest.
+        // Only the canvas scenes need a continuous draw loop.
         draw();
-        id = requestAnimationFrame(tick);
+        if (context || progress !== target) id = requestAnimationFrame(tick);
       }
     }
     function scroll() {
@@ -174,13 +202,27 @@ export function Scenery({ place }: { place: ScrollPlace }) {
   return (
     <>
       <div className={s.stage} ref={frame} aria-hidden="true">
-        <div className={s.landscape} />
-        <div className={s.second} />
-        <div className={s.prop} />
-        <div className={s.prop} />
-        {place === "lake" && <div className={s.boat} />}
+        {isIllustrated(place) ? (
+          children
+        ) : isSixthPlace(place) ? (
+          <GardenStage place={place} />
+        ) : isFifthPlace(place) ? (
+          <FestivalStage place={place} />
+        ) : isFourthPlace(place) ? (
+          <Panorama place={place} />
+        ) : (
+          <>
+            <div className={s.landscape} />
+            <div className={s.second} />
+            <div className={s.prop} />
+            <div className={s.prop} />
+            {place === "lake" && <div className={s.boat} />}
+          </>
+        )}
       </div>
-      <canvas ref={surface} className={s.effects} aria-hidden="true" />
+      {!isIllustrated(place) && !hasLandscape(place) && (
+        <canvas ref={surface} className={s.effects} aria-hidden="true" />
+      )}
     </>
   );
 }

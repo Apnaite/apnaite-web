@@ -31,14 +31,19 @@ function unfurl(canvas: HTMLCanvasElement, cloth: HTMLImageElement, edge: HTMLEl
   shade.addColorStop(1, "#060616ec");
   const angle = (row: number) => Math.asin((row * 2) / h - 1);
   return (t: number) => {
+    const height = edge.clientHeight;
+    const aspect = height / Math.max(1, edge.clientWidth);
     const p = smooth(t),
       y = -0.14 + 1.28 * p;
     const skew = 0.033 * Math.sin(p * Math.PI * 2) - 0.014;
     edge.style.clipPath =
       "polygon(0 0,100% 0,100% " + 100 * (y + skew) + "%,0 " + 100 * (y - skew) + "%)";
-    const aspect = edge.clientHeight / Math.max(1, edge.clientWidth);
-    canvas.style.top = y * 100 + "%";
-    canvas.style.transform = "translateY(-50%) rotate(" + Math.atan(2 * skew * aspect) + "rad)";
+    canvas.style.transform =
+      "translate3d(0,calc(" +
+      y * height +
+      "px - 50%),0) rotate(" +
+      Math.atan(2 * skew * aspect) +
+      "rad)";
     const scale = cloth.naturalWidth / w;
     const length = cloth.naturalHeight;
     const shift = (y * aspect * cloth.naturalWidth) / 1.18;
@@ -76,7 +81,7 @@ function Signature({ cover }: { cover: Cover }) {
   return (
     <>
       <div className={s.eyebrow}>The wedding of</div>
-      <div className={s.calligraphy}>
+      <div className={s.calligraphy} data-couple="">
         {cover.first}{" "}
         <span>
           <i>&amp;</i> {cover.second}
@@ -134,7 +139,7 @@ export default function Indigo({ phase, onDone, cover }: OpeningProps) {
     return () => {
       cancelAnimationFrame(frame);
       sheet.style.removeProperty("visibility");
-      sheet.style.removeProperty("top");
+      sheet.style.removeProperty("transform");
       edge.style.removeProperty("clip-path");
     };
   }, [phase]);

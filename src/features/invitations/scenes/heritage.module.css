@@ -1,0 +1,802 @@
+.world {
+  --edge: color-mix(in srgb, var(--gold) 48%, transparent);
+  --body: Journey, Georgia, serif;
+  --heading: var(--body);
+  --size: clamp(2.25rem, 8vw, 3.5rem);
+  --ink: #542c23;
+  --paper: #fff2d7;
+  --gold: #93552d;
+  position: relative;
+  display: flow-root;
+  isolation: isolate;
+  overflow: clip;
+  color: var(--ink);
+  text-align: center;
+  overflow-wrap: anywhere;
+  font: 500 clamp(1.15rem, 2.5vw, 1.4rem)/1.38 var(--body);
+}
+.world > div[aria-hidden] {
+  background: none;
+}
+.world > div[aria-hidden]::after,
+.world section[data-act="date"]:not(:has([data-lines] > div)) {
+  display: none;
+}
+.world .frame {
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 7svh;
+}
+.page {
+  pointer-events: auto;
+  width: min(88%, 500px);
+  margin-inline: auto;
+  position: relative;
+  isolation: isolate;
+}
+.world [data-backstage] .page {
+  pointer-events: none;
+}
+.copy :is(h2, h3) {
+  font: 400 var(--size)/1.1 var(--heading);
+  text-wrap: balance;
+  margin: 0.28em auto;
+  color: inherit;
+}
+.copy p,
+.copy > strong {
+  display: block;
+  max-width: 36ch;
+  margin: 0.58em auto;
+  text-wrap: pretty;
+}
+.copy > strong,
+.time,
+.copy em {
+  color: var(--gold);
+  font-weight: 650;
+}
+.copy p.time {
+  margin: -0.36em auto 0.6em;
+}
+.copy :is(small):not(span small) {
+  display: block;
+  color: var(--gold);
+  text-transform: uppercase;
+  font: 700 0.68rem/1.7 var(--font-sans, sans-serif);
+  letter-spacing: 0.19em;
+  text-wrap: balance;
+  margin: 1.65rem auto 1rem;
+}
+.copy small:first-child:not(span small) {
+  margin-top: 0;
+}
+.copy i {
+  color: var(--gold);
+  font-size: 0.82em;
+}
+.copy button {
+  cursor: pointer;
+}
+.copy svg {
+  flex-shrink: 0;
+}
+.copy form h2 {
+  font-size: min(2.55rem, var(--size));
+}
+.copy form p {
+  line-height: 1.5;
+}
+.copy form span small {
+  display: block;
+  font-weight: 450;
+  font-size: 0.82rem;
+}
+.copy form span button {
+  display: grid;
+  place-items: center;
+}
+.world section[data-act="reply"] .page {
+  --ink: var(--reply-ink, #3c3025);
+  --paper: var(--reply-paper, #fff6e4);
+  --gold: var(--reply-gold, #8a5b29);
+  padding: 2.4rem clamp(18px, 5vw, 40px);
+  background: var(--paper);
+  color: var(--ink);
+  text-shadow: none;
+  outline: 1px solid var(--edge);
+  outline-offset: -8px;
+  box-shadow: 0 10px 45px #21130c30;
+}
+.world section[data-original] .page {
+  width: min(94%, 570px);
+  margin-inline: auto;
+}
+.world section[data-original] .page > section {
+  margin: 0 auto;
+}
+.world [data-act="date"] .copy > div {
+  padding: 1.5rem 0;
+  margin: 0;
+  background: none;
+}
+.world [data-act="date"] .copy b {
+  font-size: clamp(1.9rem, 8vw, 3.8rem);
+  font-variant-numeric: tabular-nums;
+}
+.world [data-act="date"] .copy span {
+  font-size: clamp(0.56rem, 2.2vw, 0.78rem);
+}
+.album {
+  display: flex;
+  justify-content: center;
+  gap: 4%;
+  margin: 1.75rem 0;
+}
+.album > button {
+  width: 46%;
+  aspect-ratio: 3/4;
+  background: center/cover;
+  outline: 1px solid var(--edge);
+  outline-offset: 4px;
+}
+.ornament {
+  color: var(--gold);
+  width: 120px;
+  position: relative;
+  margin: 0 auto 1.2rem;
+  pointer-events: none;
+}
+.ornament svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.ornament svg g:not([transform]) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.stage,
+.scene,
+.reflection,
+.waves,
+.spray,
+.salon,
+.light,
+.dust,
+.chains {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.stage {
+  overflow: hidden;
+  --p: var(--travel, 0);
+}
+.dust i {
+  position: absolute;
+  top: -2%;
+  width: 4px;
+  height: 4px;
+  background: #ffe7a2;
+  border-radius: 50%;
+  box-shadow: 0 0 9px 2px #ffc87099;
+}
+.dust i:nth-child(3n) {
+  width: 2px;
+  height: 2px;
+}
+
+/* Qatra. The far shore and its reflection stay below the rings. */
+.world[data-design="qatra"] {
+  --body: "Qatra Garamond", Journey, serif;
+  --heading: "Qatra Script", cursive;
+  --reply-ink: #ffedc8;
+  --reply-paper: #052d34;
+  --reply-gold: #ebbe77;
+  --ink: #fff3d6;
+  --gold: #f6cf89;
+  --paper: #073437;
+  --size: clamp(3rem, 12vw, 4.85rem);
+  text-shadow: 0 2px 12px #031721;
+}
+.stage[data-art="qatra"] {
+  background: linear-gradient(#04192a, #0b3a3a 62%, #071a1c);
+}
+.stage[data-art="qatra"] .scene {
+  background:
+    linear-gradient(#04172499, transparent 82%),
+    url(/images/invitation-templates/qatra/pool.webp) center bottom/100% 160% no-repeat;
+  width: min(100%, 81lvh);
+  margin: auto;
+  mask-image: linear-gradient(transparent 8%, #000 60%);
+}
+.reflection {
+  background: radial-gradient(ellipse closest-side, #06272df5 40%, #032430bc 76%, transparent 110%);
+  inset: -15% -12% -7%;
+}
+.waves {
+  top: 70%;
+  background: repeating-radial-gradient(
+    ellipse closest-side at 50% 54%,
+    transparent 0% 16%,
+    #f6ca7940 17%,
+    transparent 19%
+  );
+  mask-image: radial-gradient(ellipse, #000, transparent 66%);
+}
+.world[data-design="qatra"] .page {
+  padding: 1.6rem 0 6svh;
+}
+.world[data-design="qatra"] .copy :is(h2, h3) {
+  color: #ffe7b6;
+  line-height: 1.24;
+}
+.world[data-design="qatra"] .album > button {
+  border-radius: 50% 50% 6px 6px/30% 30% 6px 6px;
+}
+.world[data-design="qatra"] .copy form h2 {
+  color: var(--ink);
+}
+.ornament[data-emblem="qatra"] {
+  width: 106px;
+  margin-bottom: 2rem;
+}
+.pool {
+  position: absolute;
+  bottom: -13%;
+  width: 100%;
+  height: 30%;
+  z-index: -1;
+}
+.pool i {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #e5c082;
+  border-radius: 100%;
+  opacity: 0.6;
+}
+.lotus {
+  background: url(/images/invitation-templates/qatra/bloom-11.webp) right bottom/300% 400%;
+  aspect-ratio: 704/432;
+}
+
+/* Rambagh. Keep text opposite each painting's illustrated margin. */
+.world[data-design="rambagh"] {
+  --heading: "Rambagh Display", serif;
+  --body: "Rambagh Body", Journey, serif;
+  --reply-ink: #652e22;
+  --ink: #652e22;
+  --gold: #8a4a20;
+  --paper: #fcf0d9;
+  --size: clamp(1.6rem, 6.5vw, 2.6rem);
+}
+.stage[data-art="rambagh"] {
+  background: #453828;
+}
+.stage[data-art="rambagh"] .scene {
+  background:
+    linear-gradient(130deg, #292d23c9, #4e241dd1),
+    url(/images/invitation-templates/rambagh-palace/canopy-art.webp) center top/cover;
+  transform: scale(calc(1 + 0.18 * var(--p)));
+}
+.chains {
+  display: flex;
+  justify-content: space-between;
+  inset: 0 2.5%;
+}
+.chains i {
+  height: 24%;
+  width: 2px;
+  background: repeating-linear-gradient(#e5bd75 0 3px, #a36231 3px 5px);
+  position: relative;
+  transform-origin: 50% 0;
+}
+.chains i:nth-child(2) {
+  margin-right: 52%;
+  height: 14%;
+}
+.chains i:nth-child(3) {
+  height: 12%;
+}
+.chains i:last-child {
+  height: 29%;
+}
+.chains i::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 100%;
+  width: 18px;
+  aspect-ratio: 1;
+  rotate: 45deg;
+  border: 3px double #e5bd75;
+  background: #a56525;
+  box-shadow: 0 0 16px #f1c26d99;
+}
+.world[data-design="rambagh"] section:not([data-still]) .page {
+  padding-block: 5rem 7rem;
+  padding-inline: min(7vw, 44px);
+  background:
+    var(--wash, linear-gradient(transparent, transparent)),
+    var(--painting) center/100% 100% no-repeat,
+    #fbefd8;
+  box-shadow: 0 20px 35px #25110d70;
+}
+.world[data-design="rambagh"] section[data-print] .page {
+  padding: 5rem min(5vw, 32px);
+  --wash: linear-gradient(90deg, #fbefd8 10%, #fbefd8de 62%, transparent 76%);
+}
+.world[data-design="rambagh"] section[data-print] .copy {
+  width: 67%;
+}
+.world[data-design="rambagh"] section[data-print="sangeet"] .copy {
+  margin-left: auto;
+}
+.world[data-design="rambagh"] section[data-print="wedding"] .page {
+  --wash: linear-gradient(104deg, transparent 10%, #fbefd8 25% 64%, transparent 84%);
+  padding-bottom: 11.5rem;
+}
+.world[data-design="rambagh"] section[data-print="wedding"] .copy {
+  margin-left: auto;
+  width: 76%;
+}
+.world[data-design="rambagh"] section[data-act="venue"] .page {
+  background-size: 100% auto;
+  background-position: center bottom;
+  padding-bottom: min(41vw, 215px);
+}
+.world[data-design="rambagh"] .copy :is(h2, h3) {
+  line-height: 1.22;
+  margin: 0.5em auto;
+}
+.world[data-design="rambagh"] .copy :is(button, a) {
+  padding-inline: 1rem;
+}
+.ornament[data-emblem="rambagh"] {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  margin: 0;
+}
+.ornament[data-emblem="rambagh"] svg {
+  width: 108px;
+  position: absolute;
+  top: 28px;
+  left: 50%;
+  translate: -50% 0;
+}
+.bar {
+  position: absolute;
+  top: 0;
+  left: -3%;
+  width: 106%;
+  height: 15px;
+  border-radius: 8px;
+  background: linear-gradient(#713b1b, #dfa954 18%, #fff2aa 34%, #d8943d 60%, #793918 90%, #ad7629);
+  box-shadow: 0 3px 6px #35190655;
+}
+.bar:last-child {
+  bottom: 0;
+  top: auto;
+}
+.bar::before,
+.bar::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  width: 16px;
+  height: 23px;
+  border-radius: 40%;
+  background: linear-gradient(90deg, #793715, #efaf53, #ffe6a1, #8a481d);
+}
+.bar::before {
+  left: 0;
+}
+.bar::after {
+  right: 0;
+}
+
+/* Rosewater. The folio turns around its binding, petals drift between pages. */
+.world[data-design="rosewater"] {
+  --heading: var(--font-rosewater-display, Journey), serif;
+  --body: var(--font-source-serif, Georgia), serif;
+  --reply-ink: #6b2738;
+  --reply-paper: #ffecde;
+  --ink: #6b2738;
+  --gold: #994938;
+  --paper: #ffeece;
+  --size: clamp(2.4rem, 9.4vw, 3.65rem);
+  font-size: clamp(1.02rem, 2vw, 1.19rem);
+  line-height: 1.57;
+}
+.stage[data-art="rosewater"] {
+  background: radial-gradient(ellipse, #fee7d2, #c28375);
+}
+.stage[data-art="rosewater"] .scene {
+  background: url(/images/invitation-templates/rosewater-folio/letter.webp) left center/cover;
+  mix-blend-mode: multiply;
+  opacity: 0.73;
+  transform: scale(calc(1.04 + 0.22 * var(--p)));
+}
+.spray {
+  background: url(/images/invitation-templates/rosewater-folio/bouquet.webp) right bottom/auto 63%
+    no-repeat;
+  mix-blend-mode: multiply;
+  transform: scaleX(-1) translateY(calc(14% - var(--p) * 18%));
+}
+.stage[data-art="rosewater"] .dust i {
+  width: 12px;
+  height: 17px;
+  background: linear-gradient(30deg, #af3d48, #ef8d86);
+  border-radius: 6% 78% 28% 80%;
+  box-shadow: none;
+}
+.world[data-design="rosewater"] section:not([data-still]) .page {
+  transform-origin: 0 52%;
+  padding: 3.4rem min(7vw, 48px) 4rem;
+  background: #fff2dd;
+  box-shadow: 0 12px 34px #62162535;
+  outline: 1px solid #ba74505c;
+  outline-offset: -12px;
+}
+.world[data-design="rosewater"] section:nth-child(odd) .page {
+  transform-origin: 100% 45%;
+}
+.world[data-design="rosewater"] section:not([data-still]) .page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(112deg, #fff4e0, #fbe7d0);
+  border: 1px solid #b3815f85;
+  rotate: -3deg;
+  box-shadow: 0 6px 16px #61061528;
+}
+.world[data-design="rosewater"] section:nth-child(odd) .page::before {
+  rotate: 2.6deg;
+}
+.world[data-design="rosewater"] .copy :is(h2, h3) {
+  font-style: italic;
+}
+.world[data-design="rosewater"] .copy :is(a, button[type="submit"]) {
+  border-radius: 4px;
+}
+.world[data-design="rosewater"] .album > button:first-child {
+  rotate: -5deg;
+}
+.world[data-design="rosewater"] .album > button:last-child {
+  rotate: 5deg;
+}
+.ornament[data-emblem="rosewater"] {
+  width: 100%;
+}
+.flower {
+  background: var(--painting) center/contain no-repeat;
+  mask-image: radial-gradient(ellipse closest-side, #000 76%, transparent 102%);
+  mix-blend-mode: multiply;
+  aspect-ratio: 1.5;
+  width: min(68%, 194px);
+  margin: auto;
+}
+.seal {
+  width: 62px;
+  aspect-ratio: 1;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 68%, #b74842, #7e2333 66%, #b6544e);
+  border: 4px double #db8272;
+  color: #ffdeb2;
+  box-shadow: 0 4px 5px #67332f57;
+  rotate: -8deg;
+}
+.seal svg {
+  width: 92%;
+}
+
+/* Kashti. The original painted lake continues below the text. */
+.world[data-design="kashti"] {
+  --reply-ink: #163a3b;
+  --ink: #163a3b;
+  --gold: #8c4f1d;
+  --paper: #fff2cc;
+  --body: Lake, Journey, serif;
+  --heading: Pen, cursive;
+  --size: clamp(2.6rem, 10vw, 4rem);
+  font-size: clamp(1.1rem, 2.2vw, 1.3rem);
+  line-height: 1.23;
+}
+[data-night] .world[data-design="kashti"] {
+  --ink: #ffefd2;
+  --gold: #ffce88;
+  --paper: #103749;
+}
+.world[data-design="kashti"] .frame {
+  align-content: start;
+  padding-top: max(2.5rem, 8svh);
+}
+.world[data-design="kashti"] section:not([data-still]) .page::before {
+  content: "";
+  position: absolute;
+  inset: -32% -29%;
+  background: radial-gradient(ellipse closest-side, var(--paper) 35%, transparent 100%);
+  opacity: 0.92;
+  z-index: -1;
+  pointer-events: none;
+}
+.world[data-design="kashti"] .copy p {
+  margin-block: 0.38em;
+  max-width: 32ch;
+}
+.world[data-design="kashti"] .copy :is(h2, h3) {
+  margin: 0.14em auto;
+}
+.world[data-design="kashti"] .copy small:not(span small) {
+  margin-bottom: 0.48rem;
+}
+.ornament[data-emblem="kashti"] {
+  width: 92px;
+  margin-bottom: 0.75rem;
+}
+.world[data-design="kashti"] .album {
+  gap: 0;
+  align-items: end;
+}
+.world[data-design="kashti"] .album > button {
+  outline: none;
+  width: 36%;
+  aspect-ratio: 1.32;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center bottom;
+}
+.world[data-design="kashti"] .album > button:nth-child(2) {
+  width: 41%;
+  margin-inline: -7%;
+  z-index: 1;
+}
+
+/* Bloom & Brass. Walk through the arch into the illuminated pavilion. */
+.world[data-design="bloom"] {
+  --body: var(--font-source-serif, Georgia), serif;
+  --heading: var(--editorial, Journey), serif;
+  --reply-ink: #fff3da;
+  --reply-paper: #172b1d;
+  --reply-gold: #e7c07e;
+  --ink: #fff3da;
+  --gold: #e7c07e;
+  --paper: #1c311f;
+  --size: clamp(2.3rem, 9vw, 3.65rem);
+  font-size: clamp(1.02rem, 2vw, 1.16rem);
+  line-height: 1.52;
+}
+.stage[data-art="bloom"] {
+  background: #1f2b18;
+}
+.stage[data-art="bloom"] .scene {
+  background: url(/images/invitation-templates/bloom-and-brass/garden.webp) center/cover;
+  transform: scale(calc(1.16 - 0.16 * var(--p)));
+}
+.salon {
+  background: url(/images/invitation-templates/bloom-and-brass/salon.webp) center/cover;
+  opacity: 0;
+  transform: scale(calc(1.28 - 0.26 * var(--p)));
+}
+[data-act="dance"] .salon,
+[data-act="venue"] .salon,
+[data-act="finale"] .salon {
+  opacity: 0.88;
+}
+.light {
+  background: linear-gradient(
+    115deg,
+    transparent 15%,
+    #ffcc781e,
+    transparent 40%,
+    #fbd89712 45%,
+    transparent 60%
+  );
+}
+.world[data-design="bloom"] section:not([data-still]) .page {
+  padding: clamp(3.6rem, 12vw, 5.5rem) min(6vw, 40px) 3.4rem;
+  border-radius: 50% 50% 3px 3px/148px 148px 3px 3px;
+  background: linear-gradient(154deg, #32402af7, #142819ed 65%, #112413f5);
+  border: 1px solid #ccab6a;
+  box-shadow: 0 20px 32px #15180538;
+  outline: 1px solid #e5c47e9c;
+  outline-offset: -9px;
+}
+.world[data-design="bloom"] section:nth-child(odd):not([data-still]) .page {
+  --gold: #925431;
+  --ink: #2b3a24;
+  --paper: #fbedcb;
+  background: linear-gradient(155deg, #fff3da, #e9dbbd);
+  color: var(--ink);
+  border-radius: 50% 50% 50% 50% / 140px 140px 70px 70px;
+}
+.world[data-design="bloom"] .copy :is(h2, h3) {
+  letter-spacing: -0.025em;
+}
+.world[data-design="bloom"] .copy :is(a, button[type="submit"]) {
+  border-radius: 0;
+}
+.ornament[data-emblem="bloom"] {
+  width: 132px;
+}
+.ornament[data-emblem="bloom"] svg g[data-branch] {
+  transform-origin: 100% 100%;
+}
+.ornament[data-emblem="bloom"] svg g[data-bud] {
+  transform-origin: center bottom;
+}
+.world[data-design="bloom"] .album > button {
+  border-radius: 50% 50% 0 0 / 35% 35% 0 0;
+}
+
+@keyframes glimmer {
+  0% {
+    opacity: 0;
+    transform: translate(0, 100lvh);
+  }
+  22%,
+  68% {
+    opacity: 0.82;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--arc), 0);
+  }
+}
+@keyframes float {
+  0% {
+    opacity: 0;
+    transform: rotate(0);
+  }
+  12%,
+  87% {
+    opacity: 0.76;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--arc), 105lvh) rotate(390deg);
+  }
+}
+@keyframes shimmer {
+  from {
+    transform: scale(0.7);
+    opacity: 0.28;
+  }
+  to {
+    transform: scale(1.44);
+    opacity: 0.94;
+  }
+}
+@keyframes sway {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+@keyframes sun {
+  from {
+    transform: translateX(-22%);
+    opacity: 0.3;
+  }
+  to {
+    transform: translateX(23%);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dust i {
+    animation: glimmer linear infinite;
+  }
+  .stage[data-art="rosewater"] .dust i {
+    animation-name: float;
+  }
+  .waves {
+    animation: shimmer 4s ease-in-out infinite alternate;
+  }
+  .chains i {
+    animation: sway 4s ease-in-out infinite alternate;
+  }
+  .chains i:nth-child(odd) {
+    animation-delay: -3.4s;
+    animation-duration: 5s;
+  }
+  .light {
+    animation: sun 6s ease-in-out infinite alternate;
+  }
+  .salon {
+    transition: opacity 1.4s ease;
+  }
+  .world[data-design="kashti"] {
+    transition: color 0.4s ease;
+  }
+}
+@media (min-aspect-ratio: 4/5) {
+  .stage[data-art="qatra"] .scene {
+    mask-image: radial-gradient(ellipse at 50% 76%, #000 0% 21%, transparent 69%);
+    width: min(94%, 104lvh);
+  }
+  .stage[data-art="bloom"] .scene {
+    background-position: center 68%;
+  }
+}
+@media (max-width: 420px) {
+  .world[data-design="rambagh"] .copy {
+    font-size: 1.03rem;
+  }
+  .world[data-design="rambagh"] .copy :is(button, a) {
+    font-size: 0.78rem;
+    padding-inline: 0.65rem;
+  }
+  .copy form span {
+    font-size: 0.9rem;
+  }
+}
+
+.copy > div > svg {
+  margin: auto;
+}
+.world[data-design="rambagh"] section[data-act="welcome"] .page {
+  --wash: radial-gradient(ellipse at 48% 46%, #fbefd8 37%, #fbefd8dc 49%, transparent 72%);
+}
+.world[data-design="rambagh"] section[data-print="sangeet"] .page {
+  --wash: linear-gradient(90deg, transparent 20%, #fbefd8e8 35%, #fbefd8 90%);
+}
+.world[data-design="rambagh"] section[data-act="date"] .page {
+  --wash: linear-gradient(transparent 20%, #fbefd8 42% 59%, transparent 84%);
+}
+.world[data-design="rambagh"] section[data-act="welcome"] h2 i {
+  display: block;
+}
+.world[data-design="rambagh"] section[data-act="welcome"] h2 {
+  font-size: clamp(1.28rem, 5.3vw, 2.05rem);
+}
+[data-night] .world[data-design="kashti"] section:not([data-still]) .copy {
+  text-shadow: 0 1px 6px #0c1222;
+}
+[data-night] .world[data-design="kashti"] .copy :is(a, button) {
+  text-shadow: none;
+}
+.world[data-design="kashti"] section[data-act="venue"] .frame {
+  padding-top: 5svh;
+}
+.world[data-design="kashti"] section[data-act="venue"] .copy p {
+  font-size: 0.95em;
+}
+.world[data-design="kashti"] .album > button {
+  background-color: #ffebc7;
+  border: 3px solid #f9deaa;
+  outline: 1px solid #9d643b;
+  outline-offset: -4px;
+  border-radius: 50% 50% 4px 4px;
+}
+.viewer {
+  pointer-events: auto;
+  text-align: center;
+  max-width: 94vw;
+  width: min(660px, 94vw);
+  background: #ffefd8;
+  color: #4b3923;
+}
+.viewer figure {
+  height: 76svh;
+  background: center/contain no-repeat;
+}
+.viewer nav,
+.viewer nav button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+.viewer nav button {
+  min-height: 48px;
+  min-width: 48px;
+}

@@ -11,14 +11,52 @@ type Palette = {
 export const journeyPlaces = ["jasmine", "lake", "train", "pine", "fort"] as const;
 export const devotionalPlaces = ["lakshmi", "kedar", "vrindavan", "khatu", "ayodhya"] as const;
 export const thirdPlaces = ["temple", "haveli", "saffron", "alpine", "silk"] as const;
+export const fourthPlaces = ["ganga", "postcard", "konkan", "nilgiri", "malabar"] as const;
+export const fifthPlaces = ["vinyl", "rangrez", "champaa", "chand", "patang"] as const;
+export const sixthPlaces = ["rangoli", "akash", "lotus", "jashn", "mor"] as const;
+export type SixthPlace = (typeof sixthPlaces)[number];
+export type FifthPlace = (typeof fifthPlaces)[number];
+export type FourthPlace = (typeof fourthPlaces)[number];
 export type JourneyPlace = (typeof journeyPlaces)[number];
 export type EntrancePlace = JourneyPlace | (typeof devotionalPlaces)[number] | "temple" | "haveli";
-export type ScrollPlace = EntrancePlace | (typeof thirdPlaces)[number];
+export type ScrollPlace =
+  EntrancePlace | (typeof thirdPlaces)[number] | FourthPlace | FifthPlace | SixthPlace;
 const atelierPlaces = {
   "kesar-baraat": "saffron",
   "blue-hour": "alpine",
   "gulab-silk": "silk",
+  "deep-ganga": "ganga",
+  "pink-city-post": "postcard",
+  "konkan-tide": "konkan",
+  "nilgiri-mist": "nilgiri",
+  "malabar-gold": "malabar",
+  "vinyl-vows": "vinyl",
+  "rang-rez": "rangrez",
+  "champaa-temple": "champaa",
+  "chand-bagh": "chand",
+  "patang-sky": "patang",
+  "rangoli-aangan": "rangoli",
+  "akash-deep": "akash",
+  "lotus-dawn": "lotus",
+  "jashn-noir": "jashn",
+  "mor-bagh": "mor",
 } as const satisfies Record<string, ScrollPlace>;
+
+export function isFourthPlace(place: ScrollPlace): place is FourthPlace {
+  return fourthPlaces.some((key) => key === place);
+}
+
+export function isFifthPlace(place: ScrollPlace): place is FifthPlace {
+  return fifthPlaces.some((key) => key === place);
+}
+
+export function isSixthPlace(place: ScrollPlace): place is SixthPlace {
+  return sixthPlaces.some((key) => key === place);
+}
+
+export function hasLandscape(place: ScrollPlace): place is FourthPlace | FifthPlace | SixthPlace {
+  return isFourthPlace(place) || isFifthPlace(place) || isSixthPlace(place);
+}
 
 function atelierPlace(id: string) {
   return Object.hasOwn(atelierPlaces, id)
@@ -27,7 +65,7 @@ function atelierPlace(id: string) {
 }
 
 export function journeyFor(scene?: Scene) {
-  return scene?.entry?.place ?? (scene && atelierPlace(scene.id));
+  return scene?.place;
 }
 /** Places whose designs have one wide picture and no phone-size one. */
 export const widePictureOnly: readonly EntrancePlace[] = ["khatu", "lakshmi", "kedar", "vrindavan"];
@@ -65,6 +103,8 @@ function scene<const T extends string>(
   opening: string,
   art?: Artwork | EntranceArt,
 ) {
+  const place = art && "place" in art ? art.place : atelierPlace(id);
+  if (!place) throw new Error("Missing journey for " + id);
   const sample: BloomInvitation = {
     names,
     weddingDate: day,
@@ -75,7 +115,7 @@ function scene<const T extends string>(
     family: {
       hosts: "Together with our families",
       blessings: ["", ""],
-      ...((art && "place" in art) || atelierPlace(id) ? { fullNames: names } : {}),
+      fullNames: names,
     },
     events: [
       {
@@ -103,6 +143,7 @@ function scene<const T extends string>(
   };
   return {
     id,
+    place,
     title,
     guest: routes.guestInvitation(id),
     editor: routes.customizeInvitation(id),

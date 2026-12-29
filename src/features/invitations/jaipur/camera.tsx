@@ -93,9 +93,9 @@ export default function Camera({ phase, onDone, cover }: OpeningProps) {
       <div className={s.finish} aria-hidden={phase === "closed"}>
         <Insignia />
         <p className={s.kicker}>Please join us as we marry</p>
-        <h2 className={s.names}>
+        <h1 data-couple="" className={s.names}>
           {cover.first} <i>&amp;</i> {cover.second}
-        </h2>
+        </h1>
         <p className={s.date}>{cover.weekday}</p>
         <p className={s.city}>{cover.place}</p>
       </div>

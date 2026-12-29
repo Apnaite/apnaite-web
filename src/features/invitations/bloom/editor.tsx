@@ -1,5 +1,6 @@
 "use client";
 
+import { hasIllustratedJourney } from "../scenes/heritage";
 import { findScene, journeyFor } from "../scenes/content";
 import { track } from "@/lib/analytics";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Eye, Plus, Trash2 } from "lucide-react";
@@ -130,7 +131,8 @@ function draftFrom(invitation: BloomInvitation): Draft {
 function readDraft(details: unknown, sample: BloomInvitation, occasion: string): Draft | null {
   if (!details || typeof details !== "object" || Array.isArray(details)) return null;
   const saved = details as Record<string, unknown>;
-  const text = (value: unknown, max = 300) => (typeof value === "string" ? value.slice(0, max) : "");
+  const text = (value: unknown, max = 300) =>
+    typeof value === "string" ? value.slice(0, max) : "";
   const textPair = (value: unknown): [string, string] =>
     Array.isArray(value) ? [text(value[0]), text(value[1])] : ["", ""];
   const record = (value: unknown) =>
@@ -293,7 +295,7 @@ export function BloomEditor({
   existing?: { published: Published; invitation: BloomInvitation };
   onDeleted?: () => void;
 }) {
-  const journey = !!journeyFor(findScene(design.id));
+  const journey = !!journeyFor(findScene(design.id)) || hasIllustratedJourney(design.id);
   const occasion = design.id === "qatra" ? "Engagement" : "Wedding";
   const { recommended, resolve } = useTemplateMusic(design.id);
   const [draft, setDraft] = useState<Draft>(() =>
@@ -391,16 +393,12 @@ export function BloomEditor({
     latest.current = { details: previewDetails ?? latest.current.details, step, steps };
   });
 
-  // Typing shows in the preview at once. The stationery design reloads its page for every
-  // change, so it waits for a pause.
+  // Coalesce keystrokes before updating the guest preview.
   useEffect(() => {
     if (!previewDetails) return;
-    const timer = window.setTimeout(
-      () => postToPreview({ invitation: previewDetails }),
-      design.id === "shubh-vivah" ? 600 : 60,
-    );
+    const timer = window.setTimeout(() => postToPreview({ invitation: previewDetails }), 60);
     return () => window.clearTimeout(timer);
-  }, [previewDetails, postToPreview, design.id]);
+  }, [previewDetails, postToPreview]);
 
   useEffect(() => {
     function message(event: MessageEvent) {
@@ -905,7 +903,7 @@ export function BloomEditor({
                                 />
                               </Field>
                             </div>
-                            {(journey || design.id === "rambagh-palace") && (
+                            {journey && (
                               <Field
                                 label="Additional timings"
                                 hint="Separate each timing with a |."

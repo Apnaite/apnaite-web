@@ -73,7 +73,7 @@ export function createLake(canvas, texture, onLayer) {
     W = canvas.clientWidth;
     H = canvas.clientHeight;
     U = min(W, 0.6 * H);
-    R = min(2.3, window.devicePixelRatio || 1, Math.sqrt(2450000 / (W * H)));
+    R = min(1.6, window.devicePixelRatio || 1, Math.sqrt(1700000 / (W * H)));
     for (const el of [canvas, bank]) {
       el.width = Math.ceil(W * R);
       el.height = Math.ceil(H * R);
@@ -260,7 +260,7 @@ export function createLake(canvas, texture, onLayer) {
   // Displacement grows towards the viewer. Separate waves prevent the reflected lights
   // from moving in lockstep with the spray and the bob of the hull.
   function reflection(src, x, y, w, depth, t, strength, size, sourceY) {
-    const step = max(0.9, depth / 176);
+    const step = max(1.1, depth / 124);
     for (let a = 0; a < depth; a += step) {
       const v = a / depth,
         vv = Math.sqrt(v),

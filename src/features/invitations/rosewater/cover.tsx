@@ -5,7 +5,7 @@ import { useId, type CSSProperties } from "react";
 
 import { weddingCalendar, weddingDateLabel } from "../bloom/calendar";
 import type { BloomInvitation } from "../bloom/content";
-import { useInvitationReveal } from "../components/use-invitation-reveal";
+import type { PaperReveal } from "../components/paper-journey";
 import styles from "./cover.module.css";
 
 type RosewaterInvitation = BloomInvitation & {
@@ -24,18 +24,12 @@ function Monogram({ names }: { names: BloomInvitation["names"] }) {
   return <span aria-hidden="true">{initials}</span>;
 }
 
-export function RosewaterCover({ invite, baseArt }: CoverProps) {
-  const { open, openFromTap, stage, title } = useInvitationReveal(880);
+export function RosewaterCover({ invite, baseArt, reveal }: CoverProps & { reveal: PaperReveal }) {
+  const { open, openFromTap, title } = reveal;
   const detailsId = useId();
 
   return (
-    <section
-      ref={stage}
-      className={styles.cover}
-      aria-label="Wedding invitation"
-      style={letterArt(baseArt)}
-      data-editor-section="cover"
-    >
+    <section className={styles.cover} aria-label="Wedding invitation" style={letterArt(baseArt)}>
       <div className={styles.folio} data-open={open}>
         <div className={styles.illustration} aria-hidden="true">
           <div className={styles.illustrationLeft} />

@@ -1,9 +1,7 @@
 "use client";
 
-import { ArrowDown, CalendarDays, MapPin, RotateCcw } from "lucide-react";
 import { Link } from "@/components/ui/link";
 import { useState, type CSSProperties } from "react";
-import { weddingCalendar, weddingDateLabel, scheduleDay, scheduleTime } from "../bloom/calendar";
 import type { BloomInvitation } from "../bloom/content";
 import { InvitationMusic } from "../components/invitation-music";
 import { useInvitationDetails } from "../components/use-invitation-details";
@@ -12,7 +10,7 @@ import { Journey } from "./journey";
 import { AtelierJourney } from "./atelier-journey";
 import { Entrance } from "./entrance";
 import { AtelierOpening } from "./atelier";
-import { journeyFor, journeyPlaces, openingHint, widePictureOnly, type Scene } from "./content";
+import { journeyPlaces, widePictureOnly, type Scene } from "./content";
 import s from "./scene.module.css";
 
 function Opening({ scene, names }: { scene: Scene; names: string[] }) {
@@ -85,11 +83,6 @@ export function SceneInvitation({
             : "Please ask your hosts for the complete invitation link."}
       </main>
     );
-  const { names, weddingDate, events, venue, address, family, mapUrl, hostPhone, galleryUrl } =
-    invitation;
-  const maps =
-    mapUrl ||
-    "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(venue + ", " + address);
   const palette = scene.art ?? scene.entry;
   const artRoot = "/images/invitation-templates/scenes/" + scene.id;
   const theme: CSSProperties & Record<`--${string}`, string | undefined> = {
@@ -111,10 +104,9 @@ export function SceneInvitation({
       theme["--foreground"] = "url(" + artRoot + "-foreground.webp)";
     }
   }
-  const place = journeyFor(scene);
-  const journey = place && (
+  const journey = (
     <Journey
-      place={place}
+      place={scene.place}
       invitation={invitation}
       sample={isSample}
       replay={() => {
@@ -123,72 +115,10 @@ export function SceneInvitation({
       }}
     />
   );
-  const celebrations = (
-    // Family lines sit at the top of this part, and only once the hosts have written them.
-    <section className={s.details} id="celebrations" data-editor-section="functions family">
-      {family?.blessings.some(Boolean) && (
-        <p>With the blessings of {family.blessings.filter(Boolean).join(" & ")}</p>
-      )}
-      <p className={s.label}>{family?.hosts}</p>
-      <h2>The celebrations</h2>
-      {events.map((e, i) => (
-        <article key={i} data-editor-section="functions">
-          <p className={s.label}>
-            {scheduleDay(e.date)} · {scheduleTime(e.date, e.time)} IST
-          </p>
-          <h3>{e.title}</h3>
-          {e.location && <strong>{e.location}</strong>}
-          <p>{e.description}</p>
-          {e.subSchedule && <p>{e.subSchedule}</p>}
-          {e.outfit && <em>Dress · {e.outfit}</em>}
-        </article>
-      ))}
-      <footer data-editor-section="venue extras">
-        <p className={s.label}>The venue</p>
-        <h3>{venue}</h3>
-        <p>{address}</p>
-        <nav>
-          <a href={maps} target="_blank" rel="noreferrer">
-            <MapPin size={16} /> Directions
-          </a>
-          <button onClick={() => weddingCalendar(invitation)}>
-            <CalendarDays size={16} /> Save the date
-          </button>
-          {galleryUrl && (
-            <a href={galleryUrl} target="_blank" rel="noreferrer">
-              Photo album
-            </a>
-          )}
-          {hostPhone && (
-            <a
-              href={
-                "https://wa.me/" +
-                hostPhone +
-                "?text=" +
-                encodeURIComponent(
-                  "Hi! I’m replying to the wedding invitation for " + names.join(" & ") + ".",
-                )
-              }
-            >
-              RSVP on WhatsApp
-            </a>
-          )}
-        </nav>
-        <button
-          onClick={() => {
-            window.scrollTo({ top: 0, behavior: "instant" });
-            setPlay((v) => v + 1);
-          }}
-        >
-          <RotateCcw size={14} /> Replay invitation
-        </button>
-      </footer>
-    </section>
-  );
   return (
     <main
       className={s.world}
-      data-entry={place}
+      data-entry={scene.place}
       data-scene={scene.id}
       data-motion={scene.art?.motion}
       data-font={scene.art?.font}
@@ -215,9 +145,16 @@ export function SceneInvitation({
         >
           {journey}
         </Entrance>
-      ) : journey ? (
+      ) : (
         <AtelierJourney
           scene={scene}
+          opening={
+            scene.art ? (
+              <AtelierOpening motion={scene.art.motion} names={invitation.names} />
+            ) : (
+              <Opening scene={scene} names={invitation.names} />
+            )
+          }
           animationKey={play}
           waiting={waiting}
           replay={() => setPlay((v) => v + 1)}
@@ -225,56 +162,6 @@ export function SceneInvitation({
         >
           {journey}
         </AtelierJourney>
-      ) : (
-        <div className={s.book}>
-          <section
-            key={play}
-            className={s.cover}
-            data-waiting={waiting || undefined}
-            data-editor-section="cover"
-          >
-            {waiting && (
-              <span className={s.hint}>
-                {openingHint(scene.id)} <ArrowDown size={14} />
-              </span>
-            )}
-            {scene.art ? (
-              <AtelierOpening motion={scene.art.motion} names={names} />
-            ) : (
-              <Opening scene={scene} names={names} />
-            )}
-            <div className={s.copy}>
-              <p className={s.label}>The wedding of</p>
-              <h1>
-                {names.map((name, i) => (
-                  <span
-                    style={
-                      scene.art
-                        ? ({ "--letters": Math.max(1, Array.from(name).length) } as CSSProperties)
-                        : undefined
-                    }
-                    data-long={name.length > 10 || undefined}
-                    key={i}
-                  >
-                    {i === 1 && <em>&amp;</em>}
-                    {name}
-                  </span>
-                ))}
-              </h1>
-              <p className={s.date}>{weddingDateLabel(weddingDate)}</p>
-              <p>{venue}</p>
-            </div>
-            <button
-              type="button"
-              data-open-invitation
-              className={s.down}
-              onClick={() => document.getElementById("celebrations")?.scrollIntoView()}
-            >
-              Celebrations <ArrowDown size={14} />
-            </button>
-          </section>
-          {celebrations}
-        </div>
       )}
     </main>
   );
