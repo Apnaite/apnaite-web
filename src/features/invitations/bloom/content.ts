@@ -27,6 +27,8 @@ export interface BloomInvitation {
   address: string;
   mapUrl: string;
   hostPhone: string;
+  storyNote?: string;
+  travel?: string;
   galleryUrl?: string;
   music?: MusicChoice;
   family?: { hosts: string; blessings: [string, string]; fullNames?: [string, string] };
@@ -172,6 +174,9 @@ export function validateBloomInvitation(value: unknown): BloomInvitation | null 
   }
   events.sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
 
+  const storyNote = cleanText(input.storyNote ?? "", 160);
+  const travel = cleanText(input.travel ?? "", 320);
+  if (storyNote === null || travel === null) return null;
   let family: BloomInvitation["family"];
   if (input.family !== undefined) {
     if (!input.family || typeof input.family !== "object") return null;
@@ -200,6 +205,8 @@ export function validateBloomInvitation(value: unknown): BloomInvitation | null 
     mapUrl,
     hostPhone,
     galleryUrl,
+    ...(storyNote && { storyNote }),
+    ...(travel && { travel }),
     music: readMusic(input.music),
     family,
     events,

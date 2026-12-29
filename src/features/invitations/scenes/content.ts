@@ -9,9 +9,26 @@ type Palette = {
   firstEvent: { time: string; description: string; outfit: string };
 };
 export const journeyPlaces = ["jasmine", "lake", "train", "pine", "fort"] as const;
+export const devotionalPlaces = ["lakshmi", "kedar", "vrindavan", "khatu", "ayodhya"] as const;
+export const thirdPlaces = ["temple", "haveli", "saffron", "alpine", "silk"] as const;
 export type JourneyPlace = (typeof journeyPlaces)[number];
-export type EntrancePlace =
-  JourneyPlace | "khatu" | "ayodhya" | "temple" | "haveli" | "lakshmi" | "kedar" | "vrindavan";
+export type EntrancePlace = JourneyPlace | (typeof devotionalPlaces)[number] | "temple" | "haveli";
+export type ScrollPlace = EntrancePlace | (typeof thirdPlaces)[number];
+const atelierPlaces = {
+  "kesar-baraat": "saffron",
+  "blue-hour": "alpine",
+  "gulab-silk": "silk",
+} as const satisfies Record<string, ScrollPlace>;
+
+function atelierPlace(id: string) {
+  return Object.hasOwn(atelierPlaces, id)
+    ? atelierPlaces[id as keyof typeof atelierPlaces]
+    : undefined;
+}
+
+export function journeyFor(scene?: Scene) {
+  return scene?.entry?.place ?? (scene && atelierPlace(scene.id));
+}
 /** Places whose designs have one wide picture and no phone-size one. */
 export const widePictureOnly: readonly EntrancePlace[] = ["khatu", "lakshmi", "kedar", "vrindavan"];
 type EntranceArt = Palette & { place: EntrancePlace };
@@ -55,7 +72,11 @@ function scene<const T extends string>(
     address,
     mapUrl: "",
     hostPhone: "",
-    family: { hosts: "Together with our families", blessings: ["", ""] },
+    family: {
+      hosts: "Together with our families",
+      blessings: ["", ""],
+      ...((art && "place" in art) || atelierPlace(id) ? { fullNames: names } : {}),
+    },
     events: [
       {
         title: opening,

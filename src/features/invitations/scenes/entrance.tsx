@@ -1,5 +1,6 @@
-import { ArrowDown, ArrowUpRight, RotateCcw, X } from "lucide-react";
-import { useRef, type CSSProperties, type ReactNode } from "react";
+import { ArrowDown, RotateCcw } from "lucide-react";
+import type { CSSProperties, ReactNode } from "react";
+import { useNameReveal } from "./use-name-reveal";
 import { weddingDateLabel } from "../bloom/calendar";
 import type { BloomInvitation } from "../bloom/content";
 import type { EntrancePlace } from "./content";
@@ -18,25 +19,36 @@ const blessings: Partial<Record<EntrancePlace, string>> = {
 };
 
 export function Entrance({
+  animationKey,
   place,
   invitation,
   waiting,
   replay,
-  musicSlot,
   children,
 }: {
+  animationKey: number;
   place: EntrancePlace;
   invitation: BloomInvitation;
   waiting: boolean;
   replay: () => void;
-  musicSlot: (slot: HTMLSpanElement | null) => void;
   children: ReactNode;
 }) {
-  const modal = useRef<HTMLDialogElement>(null);
+  const { stage, heading, locked, skip, showInvitation } = useNameReveal(
+    animationKey,
+    waiting,
+    replay,
+  );
   const { names, venue, weddingDate } = invitation;
   return (
     <>
-      <section className={s.stage} data-waiting={waiting || undefined} data-editor-section="cover">
+      <section
+        ref={stage}
+        key={animationKey}
+        data-locked={locked || undefined}
+        className={s.stage}
+        data-waiting={waiting || undefined}
+        data-editor-section="cover"
+      >
         {place === "lakshmi" ? (
           <LakshmiAshirwad />
         ) : place === "kedar" ? (
@@ -93,6 +105,11 @@ export function Entrance({
             Scroll to enter <ArrowDown size={16} />
           </button>
         )}
+        {locked && (
+          <button className={s.skip} onClick={skip}>
+            Skip opening <ArrowDown size={14} />
+          </button>
+        )}
         <div className={s.inscription} inert={waiting}>
           {blessings[place] && (
             <p className={s.blessing} lang="hi">
@@ -100,7 +117,7 @@ export function Entrance({
             </p>
           )}
           <p className={s.intro}>The wedding of</p>
-          <h1 data-long={names.join("").length > 17 || undefined}>
+          <h1 ref={heading} data-long={names.join("").length > 17 || undefined}>
             <span>{names[0]}</span>
             <em>&amp;</em>
             <span>{names[1]}</span>
@@ -108,8 +125,8 @@ export function Entrance({
           <p className={s.date}>{weddingDateLabel(weddingDate)}</p>
           <p className={s.venue}>{venue}</p>
           <div className={s.actions}>
-            <button onClick={() => modal.current?.showModal()}>
-              Wedding details <ArrowUpRight size={16} />
+            <button onClick={showInvitation}>
+              The invitation <ArrowDown size={16} />
             </button>
             <button onClick={replay} aria-label="Replay entrance">
               <RotateCcw size={16} />
@@ -117,15 +134,7 @@ export function Entrance({
           </div>
         </div>
       </section>
-      <dialog ref={modal} className={s.dialog} aria-label="Wedding details">
-        <form method="dialog">
-          <span ref={musicSlot} className={s.musicSlot} />
-          <button aria-label="Close details">
-            <X size={18} />
-          </button>
-        </form>
-        {children}
-      </dialog>
+      <div className={s.chapters}>{children}</div>
     </>
   );
 }

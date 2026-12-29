@@ -22,7 +22,14 @@ export function bloomToEvent(invitation: BloomInvitation): EventContent {
   return {
     title: names.join(" & "),
     date: invitation.weddingDate,
-    story: family ? { family: { hosts: family.hosts, blessings: family.blessings } } : null,
+    story:
+      family || invitation.storyNote || invitation.travel
+        ? {
+            ...(family && { family: { hosts: family.hosts, blessings: family.blessings } }),
+            ...(invitation.storyNote && { note: invitation.storyNote }),
+            ...(invitation.travel && { travel: invitation.travel }),
+          }
+        : null,
     people: [
       ...names.map((name, index) => ({
         role: "CELEBRANT" as const,
@@ -69,6 +76,8 @@ export function eventToBloom(content: EventContent, sample: BloomInvitation) {
     hostPhone: contactPhone(content),
     galleryUrl: content.customization.galleryUrl ?? "",
     music: content.customization.music,
+    storyNote: content.story?.note,
+    travel: content.story?.travel,
     family: family && {
       hosts: family.hosts,
       blessings: family.blessings,

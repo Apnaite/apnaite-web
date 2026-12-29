@@ -41,6 +41,7 @@ export type EventFunction = {
 export type Story = {
   family?: { hosts: string; blessings: [string, string] };
   note?: string;
+  travel?: string;
 };
 
 /** What a host sends and gets back: the facts of the event, shared by every design. */
