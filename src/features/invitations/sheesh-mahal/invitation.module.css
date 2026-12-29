@@ -78,8 +78,7 @@
 .opening {
   position: relative;
   display: grid;
-  height: min(100svh, 1000px);
-  min-height: 540px;
+  height: 100svh;
   place-items: center;
   overflow: hidden;
   isolation: isolate;
@@ -137,6 +136,11 @@
 }
 
 .opening[data-lit="true"] .names {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+}
+
+.opening[data-arriving] .names {
   animation: names-in 1.05s cubic-bezier(0.22, 0.8, 0.26, 1) both;
 }
 
@@ -199,14 +203,35 @@
 
 .lightHint {
   position: absolute;
-  z-index: 2;
-  inset-inline: 0;
-  bottom: 5.4%;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  cursor: pointer;
   color: var(--sheesh-ink);
   text-align: center;
   font: italic 1.24rem / 1.25 var(--sheesh-serif);
   text-shadow: 0 1px 5px #000;
-  pointer-events: none;
+}
+.lightHint span {
+  position: absolute;
+  inset-inline: 0;
+  bottom: max(11%, 76px);
+}
+
+.skip {
+  position: absolute;
+  z-index: 2;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  min-height: 44px;
+  padding: 0.65rem 1.1rem;
+  border: 1px solid #d5b571a8;
+  border-radius: 999px;
+  background: #18121fbe;
+  color: #f2daa0;
+  font: 650 0.76rem / 1.2 var(--font-manrope, sans-serif);
+  cursor: pointer;
 }
 
 .scroll {
@@ -266,10 +291,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .opening[data-lit="true"] .names {
+  .opening[data-arriving] .names {
     animation: none;
-    opacity: 1;
-    transform: translate(-50%, -50%);
   }
 
   video.scene {

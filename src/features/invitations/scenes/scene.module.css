@@ -21,15 +21,6 @@
   --ink: #fff6df;
   --gold: #ffcf71;
 }
-.world:not([data-entry])::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background: var(--art) center/cover;
-  filter: blur(24px);
-  opacity: 0.48;
-  z-index: -1;
-}
 .book {
   max-width: min(64svh, 38rem);
   margin: auto;
@@ -91,9 +82,7 @@
   font-style: italic;
   font-size: 4.9cqw;
 }
-.down,
-.details nav a,
-.details button {
+.down {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -112,43 +101,6 @@
   left: 50%;
   transform: translateX(-50%);
   background: var(--paper);
-}
-.details {
-  padding: 12cqw 8cqw 16cqw;
-  font-size: clamp(0.95rem, 3.7cqw, 1.12rem);
-  line-height: 1.6;
-  white-space: pre-line;
-}
-.details h2,
-.details h3 {
-  font: 500 8.6cqw/1.1 var(--font-serif);
-  letter-spacing: -0.04em;
-  margin: 3cqw auto;
-}
-.details h3 {
-  font-size: 7cqw;
-}
-.details article,
-.details footer {
-  margin-top: 9cqw;
-  padding-top: 9cqw;
-  border-top: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
-}
-.details em {
-  display: block;
-  margin-top: 2cqw;
-  font-family: var(--font-serif);
-  color: var(--gold);
-}
-.details nav {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 2cqw;
-  margin-block: 6cqw;
-}
-.details footer > button {
-  border: none;
 }
 .effects {
   position: absolute;
@@ -450,31 +402,6 @@
   background: #fff9d1;
   box-shadow: 0 0 1cqw 0.4cqw #ffae33;
 }
-.details footer::after {
-  content: "";
-  display: block;
-  background: var(--art) center bottom/100% auto;
-  aspect-ratio: 2.25;
-  margin: 8cqw -8cqw -16cqw;
-  mask-image: linear-gradient(transparent, black 30%);
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .details article,
-    .details footer {
-      animation: arrive linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 55%;
-    }
-  }
-}
-@keyframes arrive {
-  from {
-    opacity: 0;
-    transform: translateY(1.4rem);
-  }
-}
-
 /* The atelier collection uses locally bundled type. The event text stays live. */
 @font-face {
   font-family: AtelierScript;
@@ -506,12 +433,9 @@
   border-radius: 99em;
   font-weight: 600;
 }
-.world[data-font] .copy h1,
-.world[data-font] .details h2 {
+.world[data-font] .copy h1 {
   font-family: var(--title);
   letter-spacing: var(--tracking);
-}
-.world[data-font] .copy h1 {
   font-size: var(--cap);
   margin: 4cqw auto;
   line-height: 1.03;
@@ -541,23 +465,6 @@
 .world[data-font] .copy p:last-child {
   font-size: 4cqw;
 }
-.world[data-font] .details h2 {
-  font-size: min(var(--cap), 9cqw);
-}
-.world[data-font] .details article {
-  position: relative;
-}
-.world[data-font] .details article::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 2.4cqw;
-  height: 2.4cqw;
-  transform: translate(-50%, -50%) rotate(45deg);
-  background: var(--paper);
-  border: 1px solid var(--foil);
-}
 .world[data-font="regal"],
 .world[data-font="deco"] {
   --title: AtelierRoman, var(--font-serif);
@@ -573,10 +480,6 @@
 .world[data-font="script"] .copy h1,
 .world[data-font="breeze"] .copy h1 {
   line-height: 0.9;
-}
-.world[data-font="script"] .details h2,
-.world[data-font="breeze"] .details h2 {
-  font-size: 13cqw;
 }
 .world[data-font="breeze"] .copy h1 {
   rotate: -5deg;
@@ -654,25 +557,6 @@
 .world[data-font] .copy p:last-child {
   text-wrap: balance;
 }
-.world[data-font] .details h2 {
-  text-wrap: balance;
-}
-.world[data-motion="postcard"] .details article,
-.world[data-motion="kites"] .details article {
-  border-top-style: dashed;
-}
-.world[data-motion="vinyl"] .details article,
-.world[data-motion="pleat"] .details article {
-  border-top-style: double;
-  border-top-width: 4px;
-}
-.world[data-motion="snow"] .details article::before,
-.world[data-motion="moon"] .details article::before,
-.world[data-motion="lanterns"] .details article::before,
-.world[data-motion="tide"] .details article::before {
-  border-radius: 50%;
-  box-shadow: 0 0 3cqw var(--foil);
-}
 .world[data-motion="bow"] .cover {
   padding-top: 39cqw;
 }
@@ -709,17 +593,4 @@
 }
 .world[data-entry] .bar a {
   pointer-events: auto;
-}
-.world[data-entry] .details {
-  padding-top: 18cqw;
-}
-.world[data-entry] .details article,
-.world[data-entry] .details footer {
-  animation: none;
-}
-@media (max-aspect-ratio: 4/5) {
-  .world[data-entry] .details footer::after {
-    background-image: var(--hall-phone);
-    background-position: center 39%;
-  }
 }

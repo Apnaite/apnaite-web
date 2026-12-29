@@ -1,0 +1,493 @@
+.stage,
+.art,
+.art::after,
+.art::before,
+.spotlights,
+.flowers,
+.stars,
+.flock {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.stage {
+  --p: var(--travel, 0);
+  --encore: clamp(0, calc((var(--p) - 0.905) * 11), 1);
+  background: var(--paper);
+  overflow: hidden;
+}
+.art {
+  background: var(--art) center / 100% 100% no-repeat;
+}
+.stage[data-view="vinyl"] .art {
+  background-color: #120f0e;
+}
+.stage[data-view="champaa"] .art {
+  background-color: #500c0a;
+}
+.stage[data-view="rangrez"] .art {
+  background-color: #ffbd1c;
+}
+.stage[data-view="chand"] .art {
+  transform: scale(calc(1 + var(--p) * 0.055));
+  transform-origin: center bottom;
+}
+.stage[data-view="patang"] .art {
+  transform: scale(calc(1.12 - 0.12 * var(--p)));
+  transform-origin: center bottom;
+}
+@media (min-aspect-ratio: 4/5) {
+  /* The top and base of each painting stay in view on landscape screens. */
+  .art {
+    background-image: none;
+  }
+  .art::before,
+  .art::after {
+    content: "";
+    background: var(--art) center top/100% 145% no-repeat;
+    mask-image: linear-gradient(black 19%, transparent 49%);
+  }
+  .art::after {
+    background-position: center bottom;
+    mask-image: linear-gradient(transparent 54%, black 75%);
+  }
+  .stage[data-view="vinyl"] .art::after {
+    background-size: 100% 106%;
+    mask-image: linear-gradient(transparent 58%, black 78%);
+  }
+  .stage[data-view="champaa"] .art {
+    background-size: 100% 100%;
+    background-image: var(--art);
+  }
+  .stage[data-view="champaa"] .art::before,
+  .stage[data-view="champaa"] .art::after {
+    content: none;
+  }
+  .stage[data-view="chand"] .art {
+    background: linear-gradient(#181c37, #313768 57%, #464b72);
+  }
+  .stage[data-view="chand"] .art::before {
+    background-size: 100% 164%;
+  }
+  .stage[data-view="chand"] .art::after {
+    left: auto;
+    width: 74%;
+    background-size: 100% 145%;
+    mask-image:
+      linear-gradient(transparent 39%, black 72%), linear-gradient(to right, transparent, black 36%);
+    mask-composite: intersect;
+  }
+  .stage[data-view="rangrez"] .art::before,
+  .stage[data-view="rangrez"] .art::after {
+    background-size: 50% 100%;
+    background-repeat: repeat-x;
+    mask-image: linear-gradient(black 15%, transparent 28%);
+  }
+  .stage[data-view="rangrez"] .art::after {
+    mask-image: linear-gradient(transparent 59%, black 74%);
+  }
+  .stage[data-view="patang"] .art {
+    background-image: var(--art);
+    background-size: 50% 100%;
+    background-repeat: repeat-x;
+  }
+  .stage[data-view="patang"] .art::before,
+  .stage[data-view="patang"] .art::after {
+    content: none;
+  }
+}
+
+/* Vinyl Vows */
+.spotlights {
+  opacity: calc(0.4 + var(--p) * 0.27 + var(--encore) * 0.33);
+}
+.spotlights i {
+  position: absolute;
+  width: 50%;
+  height: 110%;
+  top: -4%;
+  left: -6%;
+  transform-origin: 50% top;
+  background: linear-gradient(178deg, #ffc67751, transparent 72%);
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  animation: sweep 12s ease-in-out alternate infinite;
+}
+.spotlights i + i {
+  left: 56%;
+  animation-delay: -7s;
+  animation-direction: alternate-reverse;
+}
+@keyframes sweep {
+  from {
+    transform: rotate(-31deg);
+  }
+  to {
+    transform: rotate(23deg);
+  }
+}
+.record {
+  position: absolute;
+  top: 6.5%;
+  left: 50%;
+  width: min(34vw, 17svh);
+  transform: translate(-50%, calc(1.5svh * sin(var(--p) * 720deg)));
+}
+@media (min-width: 900px) {
+  .record {
+    left: 25%;
+    top: 39%;
+    width: min(36vw, 48svh);
+    transform: translate(-50%, -50%) scale(calc(0.93 + 0.1 * var(--p) + 0.09 * var(--encore)));
+  }
+}
+.deco {
+  width: 43%;
+  margin: 0 auto;
+  color: #ecc283;
+}
+.equalizer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 50px;
+}
+.equalizer i {
+  display: block;
+  width: 3px;
+  background: linear-gradient(#e5a55d, #fff6bb, #d18835);
+  animation: meter 0.77s ease-in-out alternate infinite;
+}
+.equalizer i:nth-child(3n) {
+  animation-duration: 0.59s;
+}
+@keyframes meter {
+  from {
+    transform: scaleY(0.22);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Rangrez */
+.blocks div {
+  position: absolute;
+  width: clamp(50px, 11vw, 181px);
+  top: 22%;
+  left: -5%;
+  transform: rotate(calc(var(--p) * 235deg));
+}
+.blocks div:nth-child(even) {
+  left: auto;
+  right: -5%;
+  transform: rotate(calc(var(--p) * -220deg));
+}
+.blocks div:nth-child(n + 3) {
+  top: 58%;
+}
+.fan {
+  width: min(58%, 26svh);
+  margin: 0 auto;
+}
+.ink,
+.jasmine {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+.ink div {
+  width: 2.6rem;
+}
+.ink div:nth-child(2) {
+  width: 3.6rem;
+}
+
+/* Champaa */
+.bells {
+  width: min(100%, 49svh);
+  margin: 0 auto;
+}
+.jasmine div {
+  width: 1.25rem;
+}
+.jasmine div:nth-child(2n) {
+  width: 1.7rem;
+}
+.jasmine div:nth-child(3) {
+  width: 2.1rem;
+}
+.flowers {
+  transform: translateY(calc(4% * var(--p)));
+}
+.flowers i {
+  position: absolute;
+  top: -10%;
+  background: radial-gradient(ellipse at 30% 28%, #fff9da 15%, #fbe8b2 52%, #e3ad59);
+  border-radius: 100% 12% 90% 15%;
+  width: 8px;
+  height: 13px;
+  animation: blossom linear infinite;
+}
+@keyframes blossom {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-45deg);
+    opacity: 0;
+  }
+  12%,
+  80% {
+    opacity: 0.85;
+  }
+  25% {
+    transform: translate3d(2.6vw, 30lvh, 0) rotate(114deg) scaleX(0.6);
+  }
+  60% {
+    transform: translate3d(-2.2vw, 70lvh, 0) rotate(235deg);
+  }
+  100% {
+    transform: translate3d(0, 115lvh, 0) rotate(510deg) scaleX(0.7);
+    opacity: 0;
+  }
+}
+.lamps {
+  position: absolute;
+  inset: auto 13% 16.5% 13%;
+  display: flex;
+  justify-content: space-between;
+}
+.lamps i {
+  width: clamp(36px, 10vw, 120px);
+  aspect-ratio: 1;
+  background: radial-gradient(#ffed9ec9, #ffae2750 44%, transparent 71%);
+  animation: flicker 1.8s ease-in-out infinite alternate;
+}
+.lamps i + i {
+  animation-delay: -1.15s;
+}
+@keyframes flicker {
+  from {
+    opacity: 0.36;
+    transform: scale(0.89);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.27);
+  }
+}
+@media (min-aspect-ratio: 4/5) {
+  .lamps {
+    bottom: 14%;
+    inset-inline: 12%;
+  }
+}
+
+/* Chand Bagh */
+.stars {
+  transform: translateY(calc(-9% * var(--p))) scale(calc(1 + var(--encore) * 0.1));
+}
+.stars i {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fffcee;
+  box-shadow:
+    0 0 7px #cec9ff,
+    0 0 11px #bdbcff;
+  animation: twinkle ease-in-out alternate infinite;
+}
+.stars i:nth-child(even) {
+  width: 2px;
+  height: 2px;
+}
+@keyframes twinkle {
+  from {
+    opacity: 0.2;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+.moon {
+  position: absolute;
+  left: 50%;
+  top: 12%;
+  width: min(20vw, 10svh);
+  aspect-ratio: 1;
+  background:
+    radial-gradient(circle at 34% 70%, #d2cdec55, transparent 18%),
+    radial-gradient(circle at 35% 31%, #fffef4, #f2eeff 54%, #c3bce9);
+  box-shadow:
+    0 0 24px 5px #d5d5ff90,
+    0 0 70px 18px #b9afff56;
+  border-radius: 50%;
+  transform: translate(calc(-50% - 16vw + 32vw * var(--p)), calc(-5svh * sin(var(--p) * 180deg)))
+    scale(calc(0.81 + var(--p) * 0.25));
+}
+.glimmer {
+  position: absolute;
+  width: 23vw;
+  height: 9%;
+  bottom: 9%;
+  left: 50%;
+  transform: translateX(calc(-50% - 16vw + 32vw * var(--p)));
+}
+.glimmer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(-3deg, #fffbe895 0 1px, transparent 1px 6px);
+  mask-image: radial-gradient(ellipse, #000, transparent 68%);
+  animation: ripples 3s ease-in-out infinite alternate;
+}
+@keyframes ripples {
+  to {
+    transform: translateX(9px) scaleX(1.18) skewY(4deg);
+    opacity: 0.68;
+  }
+}
+.pool {
+  position: relative;
+}
+.lily {
+  width: min(7.5rem, 14svh);
+  margin: auto;
+}
+.petal {
+  transform-box: view-box;
+  transform-origin: 94px 88px;
+}
+.ripple {
+  position: absolute;
+  inset: 75% 0 0;
+  z-index: -1;
+}
+.ripple i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(76vw, 525px);
+  aspect-ratio: 9.2;
+  opacity: 0;
+  border: 1px solid #d4c9ffae;
+  border-radius: 50%;
+}
+@media (min-width: 940px) {
+  .moon {
+    top: 29%;
+    width: min(18vw, 24svh);
+    transform: translate(
+      calc(-50% + 14vw + 13vw * var(--p)),
+      calc(-13svh * sin(var(--p) * 180deg))
+    );
+  }
+  .glimmer {
+    bottom: 12%;
+    transform: translateX(calc(-50% + 14vw + 13vw * var(--p)));
+  }
+}
+
+/* As the last kite rises, the light warms above the rooftops. */
+.stage[data-view="patang"]::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(circle at 50% 77%, #fff9d9 0 3svh, #ffb26e80 3.3svh, transparent 23svh),
+    linear-gradient(#bd448448, transparent 46%, #ff9b6666 76%, transparent);
+  opacity: var(--encore);
+}
+.stage[data-view="patang"] .flock {
+  z-index: 2;
+}
+/* Patang */
+.clouds {
+  position: absolute;
+  inset: 0 -34%;
+  background:
+    radial-gradient(ellipse 13% 3% at 20% 25%, #fffcf6b3, transparent),
+    radial-gradient(ellipse 10% 3% at 31% 26%, #fffcf6af, transparent),
+    radial-gradient(ellipse 20% 4% at 66% 44%, #fffdf6bb, transparent);
+  transform: translateX(calc(-12% + 24% * var(--p)));
+}
+.kite {
+  position: absolute;
+  width: clamp(36px, 9vw, 108px);
+  transform: translate3d(
+    calc(-50% + var(--swirl) * sin(var(--p) * 360deg)),
+    calc(-1 * var(--ascent) * var(--p)),
+    0
+  );
+}
+.kite svg,
+.string div svg {
+  transform-origin: 50% 25%;
+  animation: ride 5.7s ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes ride {
+  from {
+    transform: translate(-7px, 7px) rotate(9deg);
+  }
+  to {
+    transform: translate(8px, -9px) rotate(-12deg);
+  }
+}
+.string {
+  width: min(80%, 280px);
+  margin: 0 auto;
+  position: relative;
+  aspect-ratio: 320/100;
+}
+.string > svg {
+  width: 100%;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+.string div {
+  width: 19%;
+  position: absolute;
+  right: 12%;
+  top: -33%;
+  rotate: 24deg;
+}
+.last {
+  width: 5.6rem;
+  margin: 0 auto;
+}
+.last[data-farewell="vinyl"] {
+  width: 8rem;
+}
+.last[data-farewell="champaa"] {
+  width: 3.5rem;
+}
+.last[data-farewell="chand"] {
+  width: min(12rem, 28svh);
+}
+.last[data-farewell="patang"] {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.last[data-farewell="patang"] svg {
+  width: 43%;
+  rotate: -20deg;
+}
+.last[data-farewell="patang"] svg + svg {
+  rotate: 18deg;
+  translate: 0 -14%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage *,
+  .stage *::before,
+  .last *,
+  .string * {
+    animation: none !important;
+  }
+}

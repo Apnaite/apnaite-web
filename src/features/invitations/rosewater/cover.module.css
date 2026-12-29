@@ -15,7 +15,9 @@
 }
 
 .cover {
-  padding: clamp(1.7rem, 5vw, 5.8rem) clamp(1rem, 5vw, 3rem) clamp(2.75rem, 7vw, 6.4rem);
+  min-block-size: 100svh;
+  align-items: center;
+  padding: 4.5rem clamp(1rem, 5vw, 3rem);
   background:
     radial-gradient(ellipse at 50% 19%, #f9f0e8 18%, transparent 68%),
     linear-gradient(135deg, #e8d5c1, #f4e7da 64%, #ebdacb);
@@ -26,7 +28,7 @@
   isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(clamp(28.5rem, 120vw, 39.75rem), auto);
+  grid-template-rows: minmax(min(calc(100svh - 9rem), clamp(28.5rem, 120vw, 39.75rem)), auto);
   align-items: center;
   inline-size: min(100%, 32rem);
   border: 1px solid #bda384;
@@ -589,6 +591,14 @@
   }
 }
 
+@media (max-height: 700px) {
+  .inside {
+    padding-block: 2rem;
+  }
+  .names {
+    font-size: clamp(2rem, 8.3svh, 3.2rem);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .folio :is(.rollerTop, .rollerBottom, .sealButton, .inside),
   .folio[data-open="true"] :is(.sealButton, .inside) {

@@ -11,10 +11,10 @@ import type { BloomInvitation } from "../bloom/content";
 import { InvitationMusic } from "../components/invitation-music";
 import { useInvitationDetails } from "../components/use-invitation-details";
 import { useScrollOpening } from "../components/use-scroll-opening";
-import { SheeshMahalChapters } from "./chapters";
+import { useIsEditorPreview } from "../components/editor-preview";
+import { PalaceJourney } from "../scenes/palace-journey";
 import { sheeshMahalDesign, sheeshMahalSample } from "./content";
 import styles from "./invitation.module.css";
-import { SheeshMahalRsvp } from "./rsvp";
 
 const art = sheeshMahalDesign.images;
 const motionPreference = "(prefers-reduced-motion: reduce)";
@@ -30,155 +30,208 @@ function readReducedMotion() {
 }
 
 function nextChapter() {
-  document.getElementById("paper")?.scrollIntoView({
+  document.getElementById("journey")?.scrollIntoView({
     behavior: window.matchMedia(motionPreference).matches ? "instant" : "smooth",
   });
 }
 
-function LampOpening({ invitation, isSample }: { invitation: BloomInvitation; isSample: boolean }) {
+function LampInvitation({
+  invitation,
+  isSample,
+}: {
+  invitation: BloomInvitation;
+  isSample: boolean;
+}) {
   const reduced = useSyncExternalStore(subscribeMotion, readReducedMotion, () => false);
-  const open = !useScrollOpening(reduced ? 0 : 1200);
+  const editing = useIsEditorPreview();
+  const [phase, setPhase] = useState<"idle" | "playing" | "names" | "complete">("idle");
+  const [paused, setPaused] = useState(false);
+  const waiting = useScrollOpening(!reduced && phase === "idle" ? 1200 : 0);
+  const lit = reduced || phase === "names" || phase === "complete";
+  const locked = !editing && !reduced && phase !== "complete";
   const openingVideo = useRef<HTMLVideoElement>(null);
   const loopVideo = useRef<HTMLVideoElement>(null);
-  const [lit, setLit] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const names = useRef<HTMLDivElement>(null);
   const city = isSample ? "Udaipur" : invitation.venue;
 
   useEffect(() => {
-    if (!open || lit) return;
-    if (reduced) {
-      const frame = requestAnimationFrame(() => setLit(true));
-      return () => cancelAnimationFrame(frame);
-    }
-
-    const player = openingVideo.current;
+    if (waiting || reduced || (lit && paused)) return;
+    const player = lit ? loopVideo.current : openingVideo.current;
     if (!player) return;
-    if (player.error) {
-      const frame = requestAnimationFrame(() => setLit(true));
-      return () => cancelAnimationFrame(frame);
-    }
+
+    // Let a failed video fall back to its painted last frame. A pause from
+    // leaving the cover must not be mistaken for a decoder failure.
     let active = true;
-    void player.play().catch(() => {
-      if (active) setLit(true);
+    let visible = false;
+    const sync = () => {
+      if (!visible || document.hidden) {
+        player.pause();
+        return;
+      }
+      void player.play().catch((error) => {
+        if (!active || !visible || document.hidden || error.name === "AbortError") return;
+        if (lit) setPaused(true);
+        else setPhase("names");
+      });
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
     });
+    observer.observe(player);
+    document.addEventListener("visibilitychange", sync);
     return () => {
       active = false;
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
       player.pause();
     };
-  }, [open, lit, reduced]);
+  }, [waiting, lit, paused, reduced]);
 
-  function toggleMotion() {
-    const player = loopVideo.current;
-    if (!player) return;
-    if (player.paused) {
-      void player
-        .play()
-        .then(() => setPaused(false))
-        .catch(() => setPaused(true));
-    } else {
-      player.pause();
-      setPaused(true);
-    }
+  useEffect(() => {
+    if (phase === "complete" || (!reduced && phase !== "names")) return;
+    // Wait for the actual inscription, including a late start on slow devices.
+    // No animation is scheduled for reduced motion.
+    let current = true;
+    const animations = names.current?.getAnimations() ?? [];
+    Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+      if (current) setPhase("complete");
+    });
+    return () => {
+      current = false;
+    };
+  }, [phase, reduced]);
+
+  function replay() {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    if (!reduced) setPhase("playing");
   }
 
   return (
-    <section
-      className={styles.opening}
-      aria-label="Wedding invitation"
-      data-lit={lit}
-      data-editor-section="cover"
-    >
-      <Image
-        className={styles.scene}
-        src={art + (lit ? "/opening-last.webp" : "/closed.webp")}
-        alt=""
-        fill
-        sizes="(max-width: 610px) 100vw, 580px"
-        loading="eager"
-      />
-      {!lit && !reduced && (
-        <video
-          className={styles.scene}
-          ref={openingVideo}
-          src={art + "/opening.mp4"}
-          poster={art + "/opening-first.webp"}
-          preload="auto"
-          style={{ opacity: open ? 1 : 0 }}
-          onEnded={() => setLit(true)}
-          onError={() => {
-            if (open) setLit(true);
-          }}
-          muted
-          playsInline
-          aria-hidden
-        />
-      )}
-      {lit && !reduced && (
-        <video
-          className={styles.scene}
-          ref={loopVideo}
-          src={art + "/loop.mp4"}
-          poster={art + "/opening-last.webp"}
-          autoPlay
-          loop
-          muted
-          playsInline
-          aria-hidden
-        />
-      )}
-
-      {!open && (
-        <>
-          <div className={styles.greeting}>
-            <p>You’re invited</p>
-            <span>{isSample ? "To a wedding in Udaipur" : "To a wedding"}</span>
-          </div>
-          <p className={styles.lightHint}>Scroll to light the lamp</p>
-        </>
-      )}
-
-      <div className={styles.names} inert={!lit}>
-        <p>Welcome to the wedding of</p>
-        <h1>
-          <span>{invitation.names[0]}</span>
-          <em>&amp;</em>
-          <span>{invitation.names[1]}</span>
-        </h1>
+    <>
+      <section
+        className={styles.opening}
+        aria-label="Wedding invitation"
+        data-lit={lit}
+        data-arriving={phase === "names" || undefined}
+        data-locked={locked || undefined}
+        data-waiting={waiting || undefined}
+        data-editor-section="cover"
+      >
         <Image
-          src={art + "/divider.webp"}
-          className={styles.divider}
-          width={100}
-          height={20}
+          className={styles.scene}
+          src={art + (lit ? "/opening-last.webp" : "/closed.webp")}
           alt=""
+          fill
+          sizes="(max-width: 610px) 100vw, 580px"
+          loading="eager"
         />
-        <p className={styles.place}>{city}</p>
-      </div>
+        {!lit && (
+          <video
+            className={styles.scene}
+            ref={openingVideo}
+            src={art + "/opening.mp4"}
+            poster={art + "/opening-first.webp"}
+            preload="auto"
+            style={{ opacity: waiting ? 0 : 1 }}
+            onEnded={() => setPhase("names")}
+            onError={() => {
+              if (!waiting) setPhase("names");
+            }}
+            muted
+            playsInline
+            aria-hidden
+          />
+        )}
+        {lit && !reduced && (
+          <video
+            className={styles.scene}
+            ref={loopVideo}
+            src={art + "/loop.mp4"}
+            poster={art + "/opening-last.webp"}
+            loop
+            muted
+            playsInline
+            aria-hidden
+          />
+        )}
 
-      {lit && (
-        <>
-          <button type="button" className={styles.scroll} onClick={nextChapter}>
-            <span>Scroll down</span>
-            <ChevronDown size={15} aria-hidden />
-          </button>
-          {!reduced && (
+        {waiting && (
+          <>
+            <div className={styles.greeting}>
+              <p>You’re invited</p>
+              <span>{isSample ? "To a wedding in Udaipur" : "To a wedding"}</span>
+            </div>
             <button
+              className={styles.lightHint}
+              data-open-invitation
               type="button"
-              className={styles.motion}
-              onClick={toggleMotion}
-              aria-label={
-                paused ? "Play the mirror hall animation" : "Pause the mirror hall animation"
-              }
+              onClick={() => setPhase("playing")}
             >
-              {paused ? <Play size={15} aria-hidden /> : <Pause size={15} aria-hidden />}
+              <span>Tap or scroll to light the lamp</span>
             </button>
-          )}
-        </>
-      )}
-    </section>
+          </>
+        )}
+
+        {locked && (
+          <button
+            className={styles.skip}
+            type="button"
+            data-open-invitation
+            onClick={() => setPhase("complete")}
+          >
+            Skip opening
+          </button>
+        )}
+        <div className={styles.names} ref={names} inert={!lit}>
+          <p>Welcome to the wedding of</p>
+          <h1>
+            <span>{invitation.names[0]}</span>
+            <em>&amp;</em>
+            <span>{invitation.names[1]}</span>
+          </h1>
+          <Image
+            src={art + "/divider.webp"}
+            className={styles.divider}
+            width={100}
+            height={20}
+            alt=""
+          />
+          <p className={styles.place}>{city}</p>
+        </div>
+
+        {lit && !locked && (
+          <>
+            <button type="button" className={styles.scroll} onClick={nextChapter}>
+              <span>Scroll down</span>
+              <ChevronDown size={15} aria-hidden />
+            </button>
+            {!reduced && (
+              <button
+                type="button"
+                className={styles.motion}
+                onClick={() => setPaused((value) => !value)}
+                aria-label={
+                  paused ? "Play the mirror hall animation" : "Pause the mirror hall animation"
+                }
+              >
+                {paused ? <Play size={15} aria-hidden /> : <Pause size={15} aria-hidden />}
+              </button>
+            )}
+          </>
+        )}
+      </section>
+      <div hidden={locked}>
+        <PalaceJourney design="sheesh" invitation={invitation} sample={isSample} replay={replay} />
+      </div>
+    </>
   );
 }
 
-export function SheeshMahalInvitation({ saved }: { saved?: BloomInvitation } = {}) {
+export function SheeshMahalInvitation({
+  saved,
+  previewNav,
+}: { saved?: BloomInvitation; previewNav?: React.ReactNode } = {}) {
   const { payload, invitation, isSample, pending, unsupported } = useInvitationDetails(
     sheeshMahalSample,
     saved,
@@ -218,15 +271,17 @@ export function SheeshMahalInvitation({ saved }: { saved?: BloomInvitation } = {
         />
         {isSample && (
           <header className={styles.toolbar}>
-            <Link href={routes.invitations}>All designs</Link>
-            <Link href={sheeshMahalDesign.editor}>
-              Use this design <ArrowUpRight size={14} aria-hidden />
-            </Link>
+            {previewNav ?? (
+              <>
+                <Link href={routes.invitations}>All designs</Link>
+                <Link href={sheeshMahalDesign.editor}>
+                  Use this design <ArrowUpRight size={14} aria-hidden />
+                </Link>
+              </>
+            )}
           </header>
         )}
-        <LampOpening invitation={invitation} isSample={isSample} />
-        <SheeshMahalChapters invitation={invitation} isSample={isSample} />
-        <SheeshMahalRsvp invitation={invitation} isSample={isSample} />
+        <LampInvitation invitation={invitation} isSample={isSample} />
       </div>
     </main>
   );

@@ -3,13 +3,13 @@ import type { CSSProperties, ReactNode } from "react";
 import { weddingDateLabel } from "../bloom/calendar";
 import type { BloomInvitation } from "../bloom/content";
 import { useNameReveal } from "./use-name-reveal";
-import { AtelierOpening } from "./atelier";
 import { openingHint, type Scene } from "./content";
 import s from "./scene.module.css";
 import styles from "./atelier-journey.module.css";
 
 export function AtelierJourney({
   scene,
+  opening,
   invitation,
   animationKey,
   waiting,
@@ -17,6 +17,7 @@ export function AtelierJourney({
   children,
 }: {
   scene: Scene;
+  opening: ReactNode;
   invitation: BloomInvitation;
   animationKey: number;
   waiting: boolean;
@@ -45,7 +46,7 @@ export function AtelierJourney({
                 {openingHint(scene.id)} <ArrowDown size={14} />
               </button>
             )}
-            {scene.art && <AtelierOpening motion={scene.art.motion} names={names} />}
+            {opening}
             <div className={s.copy}>
               <p className={s.label}>The wedding of</p>
               <h1 ref={heading}>

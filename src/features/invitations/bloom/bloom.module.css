@@ -36,6 +36,7 @@
 }
 
 .utility > a {
+  font: 650 0.83rem var(--font-manrope, sans-serif);
   display: inline-flex;
   align-items: center;
   min-inline-size: 0;
@@ -357,6 +358,9 @@
   text-decoration: none;
 }
 
+[data-locked] .stage[data-open="true"] .jump {
+  visibility: hidden;
+}
 .stage[data-open="true"] .jump {
   display: inline-flex;
 }
@@ -738,6 +742,15 @@
   .actions {
     display: grid;
     inline-size: 100%;
+  }
+}
+
+@media (max-height: 720px) {
+  .stageInner {
+    padding-block: 4.75rem;
+  }
+  .names {
+    font-size: clamp(2rem, 7svh, 3rem);
   }
 }
 

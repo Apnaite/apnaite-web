@@ -603,3 +603,27 @@
 :global(html[data-editor-covered]) .portrait {
   background-position: center 25%;
 }
+
+.hero:not([data-locked]) .reveal {
+  animation: none;
+}
+.hero[data-locked] .reveal button {
+  visibility: hidden;
+}
+.hero[data-resting] *,
+.hero[data-resting] *::before,
+.hero[data-resting] *::after {
+  animation-play-state: paused !important;
+}
+.page:has(.hero[data-resting]) .sample {
+  display: none;
+}
+
+.page[data-design="neel"] :is(.rail button, .sample, .again, .skip) {
+  background: #102b49e0;
+  border-color: #d8b27299;
+}
+/* Discard swipe momentum during the roll, including when Skip is tapped. */
+.page[data-design="neel"] .hero[data-locked] {
+  touch-action: pinch-zoom;
+}

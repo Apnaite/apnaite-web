@@ -1,0 +1,10 @@
+.rangoli {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+.rangoli > [data-orbit] {
+  transform-box: fill-box;
+  transform-origin: center;
+}

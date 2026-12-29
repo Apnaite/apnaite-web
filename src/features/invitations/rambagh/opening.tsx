@@ -6,7 +6,7 @@ import { useId, type CSSProperties } from "react";
 
 import { weddingCalendar, weddingDateLabel } from "../bloom/calendar";
 import type { BloomInvitation } from "../bloom/content";
-import { useInvitationReveal } from "../components/use-invitation-reveal";
+import type { PaperReveal } from "../components/paper-journey";
 import styles from "./opening.module.css";
 
 export type RambaghInvitation = BloomInvitation & {
@@ -61,8 +61,12 @@ const petals = Array.from({ length: 42 }, (_, index) => {
   } as CSSProperties;
 });
 
-export function RambaghOpening({ invite, baseArt }: OpeningProps) {
-  const { open, openFromTap, stage, title: nameHeading } = useInvitationReveal(980, true);
+export function RambaghOpening({
+  invite,
+  baseArt,
+  reveal,
+}: OpeningProps & { reveal: PaperReveal }) {
+  const { open, openFromTap, title: nameHeading } = reveal;
   const detailsId = useId();
   const wedding = invite.events.find(
     (event) => event.date === invite.weddingDate && /wedding|vivah/i.test(event.title),
@@ -73,7 +77,7 @@ export function RambaghOpening({ invite, baseArt }: OpeningProps) {
       : invite.venue;
 
   return (
-    <>
+    <div className={styles.prelude} data-open={open}>
       <figure className={styles.card}>
         <Image
           src={`${baseArt}/devotion-art.webp`}
@@ -87,10 +91,8 @@ export function RambaghOpening({ invite, baseArt }: OpeningProps) {
 
       <section
         className={`${styles.card} ${styles.scrollCard}`}
-        ref={stage}
         data-open={open}
         aria-label="Wedding invitation"
-        data-editor-section="cover"
       >
         <Image
           src={`${baseArt}/scroll-art.webp`}
@@ -132,17 +134,6 @@ export function RambaghOpening({ invite, baseArt }: OpeningProps) {
             </div>
           </div>
           <div className={styles.rod} aria-hidden="true" />
-          {!open && (
-            <button
-              className={styles.open}
-              type="button"
-              aria-expanded={open}
-              aria-controls={detailsId}
-              onClick={openFromTap}
-            >
-              <span>Tap or scroll to open</span>
-            </button>
-          )}
         </div>
 
         <div className={styles.petals} aria-hidden="true">
@@ -151,7 +142,18 @@ export function RambaghOpening({ invite, baseArt }: OpeningProps) {
           ))}
         </div>
       </section>
-    </>
+      {!open && (
+        <button
+          className={styles.open}
+          type="button"
+          aria-expanded={open}
+          aria-controls={detailsId}
+          onClick={openFromTap}
+        >
+          <span>Tap or scroll to open</span>
+        </button>
+      )}
+    </div>
   );
 }
 

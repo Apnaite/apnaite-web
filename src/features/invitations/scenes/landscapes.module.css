@@ -1,0 +1,449 @@
+.panorama,
+.view,
+.view::before,
+.view::after {
+  position: absolute;
+  inset: 0;
+}
+.panorama {
+  --p: var(--travel, 0);
+  overflow: hidden;
+  background: var(--paper);
+}
+.view {
+  background: var(--art) center / 100% 100% no-repeat;
+  transform-origin: 50% 83%;
+  transform: scale(calc(1 + var(--p) * 0.065));
+}
+/* Preserve the horizon at window widths where a cover crop would hide it. */
+@media (min-aspect-ratio: 4/5) {
+  .view {
+    background: var(--sky);
+  }
+  .view::before,
+  .view::after {
+    position: absolute;
+    content: "";
+    width: 60%;
+    background: var(--art) center / 100% 100% no-repeat;
+  }
+  .view::before {
+    mask-image: linear-gradient(90deg, black 52%, transparent 92%);
+  }
+  .view::after {
+    left: auto;
+    mask-image: linear-gradient(90deg, transparent, black 30%);
+  }
+  /* Use the sky and palms at the left edge of each portrait. Only
+     the right-hand layer contains the full building or mandap. */
+  .panorama[data-view="konkan"] .view::before {
+    mask-image: radial-gradient(ellipse 51% 44% at left top, black 60%, transparent);
+  }
+  .panorama[data-view="konkan"] .view::after {
+    width: 51%;
+    mask-image:
+      linear-gradient(to right, transparent, black 14%),
+      radial-gradient(ellipse 50% 48% at left top, transparent 92%, black);
+    mask-composite: intersect;
+  }
+
+  .panorama[data-view="postcard"] .view::before {
+    width: 100%;
+    background-position: center top;
+    background-size: 100% 168%;
+    mask-image: linear-gradient(black 24%, transparent 42%);
+  }
+  .panorama[data-view="postcard"] .view::after {
+    width: 100%;
+    background-position: center bottom;
+    background-size: 100% 141%;
+    mask-image: linear-gradient(transparent 26%, black 43%);
+  }
+  .panorama[data-view="malabar"] .view::before {
+    mask-image: linear-gradient(to right, black 39%, transparent 49%);
+  }
+  .panorama[data-view="malabar"] .view::after {
+    width: 79%;
+    mask-image: linear-gradient(90deg, transparent, black 10%);
+  }
+  .arch {
+    position: absolute;
+    inset: 0;
+    background: var(--art) center top / 100% 160% no-repeat;
+    mask-image: linear-gradient(black 24%, transparent 33%);
+  }
+  .panorama[data-view="nilgiri"] .view::before {
+    width: 78%;
+    mask-image: linear-gradient(90deg, black 49%, transparent 70%);
+  }
+  .panorama[data-view="nilgiri"] .view::after {
+    width: 67%;
+    mask-image: linear-gradient(90deg, transparent 17%, black 41%);
+  }
+  .panorama[data-view="ganga"] .view::before {
+    scale: -1 1;
+    mask-image: linear-gradient(90deg, transparent 12%, black 30%);
+  }
+  .panorama[data-view="ganga"] .view::after {
+    mask-image: linear-gradient(90deg, transparent 14%, black 23%);
+  }
+}
+.panorama[data-view="ganga"] {
+  --sky: linear-gradient(#270016, #31031f 60%, #501d2a 83%, #32091b);
+}
+.panorama[data-view="postcard"] {
+  --sky: linear-gradient(#f0bc87, #ffe3ae 28% 68%, #dc784b);
+}
+.panorama[data-view="konkan"] {
+  --sky: linear-gradient(#d6e6f1, #edf2f8 70%, #e6eee7 84%, #75baba 85%, #ffeee1);
+}
+.panorama[data-view="nilgiri"] {
+  --sky: linear-gradient(#d8d7c0, #eae8ca 63%, #738b68 85%, #54702a);
+}
+.panorama[data-view="malabar"] {
+  --sky: linear-gradient(#bd8634, #ffe9bc 19% 70%, #fdeac3 80%, #daa145 90%, #ffedb1);
+}
+.panorama[data-view="ganga"] .view {
+  transform: scale(calc(1.04 + 0.13 * var(--p))) translateY(calc(-2.8% * var(--p)));
+}
+.lights {
+  position: absolute;
+  inset: 4% 3% 22%;
+  transform: translateY(calc(-10% * var(--p)));
+}
+.lights i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 100%;
+  background: #ffd17c;
+  box-shadow: 0 0 8px 2px #ff913d;
+  animation: ember 5.5s ease-in-out infinite alternate;
+}
+.diya {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: clamp(144px, 42vw, 238px);
+  transform: translate3d(calc(37vw + 34vw * var(--p) - 50%), calc(-2svh + 2svh * var(--p)), 0);
+}
+.diya svg {
+  animation: bob 4.7s ease-in-out infinite alternate;
+}
+@keyframes ember {
+  from {
+    transform: translate(-6px, 12px);
+    opacity: 0.1;
+  }
+  to {
+    transform: translate(5px, -13px);
+    opacity: 0.94;
+  }
+}
+@keyframes bob {
+  to {
+    transform: translate(6px, -3px) rotate(1.4deg);
+  }
+}
+.kite {
+  position: absolute;
+  left: 0;
+  top: 5%;
+  width: clamp(62px, 10vw, 148px);
+  transform: translate3d(
+    calc(14vw + var(--p) * 65vw - 46%),
+    calc(4svh * sin(var(--p) * 720deg)),
+    0
+  );
+}
+.kite svg {
+  transform-origin: 50% 20%;
+  animation: breeze 6s ease-in-out infinite alternate;
+}
+@keyframes breeze {
+  from {
+    transform: rotate(-19deg) translateY(6px);
+  }
+  to {
+    transform: rotate(22deg) translateY(-6px);
+  }
+}
+.flight {
+  position: absolute;
+  top: 6%;
+  width: clamp(96px, 17vw, 225px);
+  transform: translate3d(calc(77vw - var(--p) * 64vw - 50%), calc(4vh - 4vh * var(--p)), 0);
+}
+.flight svg {
+  animation: soar 8s ease-in-out infinite alternate;
+  opacity: 0.76;
+}
+@keyframes soar {
+  to {
+    transform: translate3d(-3vw, 12px, 0) rotate(-5deg);
+  }
+}
+.surf {
+  position: absolute;
+  height: 17%;
+  width: 150%;
+  bottom: -5%;
+  left: -25%;
+  transform: translate3d(calc(10% * var(--p)), calc(-14% * var(--p)), 0);
+}
+.surf svg,
+.breaker svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.surf svg {
+  animation: wave 6s ease-in-out infinite alternate;
+}
+@keyframes wave {
+  from {
+    transform: translate3d(-4%, 5%, 0);
+  }
+  to {
+    transform: translate3d(4%, -9%, 0);
+  }
+}
+.panorama[data-view="nilgiri"] .view {
+  transform: scale(1.14) translate3d(calc(6% - 12% * var(--p)), calc(5% * var(--p)), 0);
+}
+.valley {
+  position: absolute;
+  inset: 53% -35% 12%;
+  transform: translateX(calc(-10% + 20% * var(--p)));
+}
+.valley i {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 40% 25% at 29% 44%, #fffef2eb, transparent),
+    radial-gradient(ellipse 40% 27% at 56% 53%, #fffdf0bb, transparent);
+  animation: drift 17s ease-in-out infinite alternate;
+}
+.valley i + i {
+  top: 26%;
+  left: 35%;
+  animation-duration: 23s;
+  animation-direction: alternate-reverse;
+}
+@keyframes drift {
+  from {
+    transform: translateX(-10%) scaleY(0.9);
+    opacity: 0.5;
+  }
+  to {
+    transform: translateX(15%) scaleY(1.15);
+    opacity: 1;
+  }
+}
+.tea {
+  position: absolute;
+  left: -2%;
+  bottom: -3%;
+  width: min(35vw, 32svh);
+  transform: translate3d(calc(-18% * var(--p)), calc(21% * var(--p)), 0);
+}
+.tea svg {
+  transform-origin: 0 100%;
+  animation: tremble 8.4s ease-in-out infinite alternate;
+}
+@keyframes tremble {
+  to {
+    transform: rotate(4deg);
+  }
+}
+.boat {
+  position: absolute;
+  left: 0;
+  bottom: 1.55%;
+  width: clamp(175px, 43vw, 335px);
+  transform: translate3d(
+    calc((100vw - 100%) * (0.62 - 0.59 * var(--p))),
+    calc(-1svh * var(--p)),
+    0
+  );
+}
+.aura,
+.stamp,
+.breaker,
+.sprig,
+.weave {
+  pointer-events: none;
+  position: absolute;
+}
+.aura {
+  top: 0;
+  width: min(62%, 22svh);
+  left: 50%;
+  translate: -50% -54%;
+  mask-image: linear-gradient(black 37%, transparent 58%);
+  z-index: -1;
+  color: #edb95e;
+  opacity: 0.78;
+}
+.stamp {
+  width: clamp(82px, 26vw, 145px);
+  right: 4%;
+  top: 1rem;
+  z-index: 1;
+  color: #365b58;
+  mix-blend-mode: multiply;
+  transform-origin: 70% 50%;
+}
+.breaker {
+  width: 150vw;
+  height: 38svh;
+  inset: auto auto 0 50%;
+  translate: -50%;
+  opacity: 0;
+  z-index: 1;
+}
+.sprig {
+  width: clamp(66px, 21vw, 128px);
+  right: -4%;
+  top: -2.1rem;
+  z-index: 1;
+  rotate: -14deg;
+  transform-origin: left bottom;
+}
+.weave {
+  inset: 0;
+  z-index: 1;
+  perspective: 1400px;
+}
+.weave i {
+  position: absolute;
+  inset: -2px 50% -2px 0;
+  transform-origin: left;
+  transform: scaleX(0.025);
+  background:
+    repeating-linear-gradient(90deg, #fffa 0 1px, transparent 1px 4px),
+    linear-gradient(100deg, #c19232, #fff2ad 34%, #97651d 73%, #f1d275 94%, #a57024);
+  box-shadow: inset -2px 0 #f3d685;
+}
+.weave i + i {
+  inset: -2px 0 -2px 50%;
+  transform-origin: right;
+}
+.weave span {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50% -50%;
+  background: #fffae9;
+  padding: 0 0.55em;
+  color: #9b6927;
+  font-size: 2rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .panorama * {
+    animation: none !important;
+  }
+}
+.flames {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  position: absolute;
+  inset: auto 0 6% 0;
+  opacity: clamp(0, calc((var(--p) - 0.86) * 8), 1);
+  transform: translateY(calc(60vh * (1 - var(--p))));
+}
+.flames i {
+  width: clamp(13px, 2.8vw, 29px);
+  aspect-ratio: 3/1;
+  border-radius: 0 0 100px 100px;
+  background: #c3773a;
+  border-top: 1px solid #ffe5a1;
+  box-shadow: 0 -3px 17px 5px #ffb53799;
+  animation: bob 3s ease-in-out infinite alternate;
+}
+.flames i::before {
+  content: "";
+  display: block;
+  position: relative;
+  top: -1em;
+  width: 0.44em;
+  height: 1em;
+  margin: auto;
+  border-radius: 95% 0 95% 50%;
+  background: #fff6b7;
+  box-shadow: 0 0 8px #ffc335;
+  rotate: -14deg;
+}
+.flames i:nth-child(2n) {
+  translate: 0 3.8vh;
+  scale: 0.72;
+}
+.flames i:nth-child(3n) {
+  translate: 0 -3vh;
+  scale: 0.54;
+}
+.sun {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      circle at var(--sun-x, 50%) 81%,
+      #fffae2 0 2.5svh,
+      #ffca8499 2.8svh,
+      transparent 24svh
+    ),
+    linear-gradient(#eea69477, #ffdead54 36%, #ffa15480 78%, transparent 93%);
+  opacity: clamp(0, calc((var(--p) - 0.36) * 1.6), 1);
+}
+@media (min-aspect-ratio: 4/5) {
+  .sun {
+    --sun-x: 74%;
+  }
+}
+.farewell {
+  width: 5rem;
+  margin: auto;
+}
+.farewell[data-farewell="ganga"] {
+  width: 9rem;
+  margin-block: -1.6rem -1rem;
+}
+.farewell[data-farewell="postcard"] {
+  width: 7.5rem;
+}
+.farewell[data-farewell="nilgiri"] {
+  width: 6.2rem;
+}
+.farewell[data-farewell="malabar"] {
+  width: 4.4rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .steam {
+    animation: steam 3.45s ease-in-out infinite;
+  }
+  .farewell[data-farewell="malabar"] svg {
+    animation: turn 44s linear infinite;
+  }
+  .farewell[data-farewell="postcard"] svg {
+    animation: bob 3.7s ease-in-out infinite alternate;
+  }
+}
+@keyframes steam {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}

@@ -1,6 +1,16 @@
+import { GardenTrim } from "./garden";
+import { FestivalTrim, FestivalFinale } from "./festival";
+import { Ornament, LastMark } from "./landscapes";
 import { Scenery } from "./scenery";
-import { Fragment, useEffect, useState, type ReactNode } from "react";
+import { Countdown, Reply, Photos, EventCalendar } from "./guest-tools";
+import { Fragment, type ReactNode } from "react";
 import {
+  Disc3,
+  Moon,
+  Wind,
+  Shell,
+  Leaf,
+  Mail,
   Flower,
   Flame,
   Snowflake,
@@ -15,18 +25,19 @@ import {
   TrainFront,
   Trees,
   Star,
-  CalendarPlus,
   MapPin,
-  Camera,
   RotateCcw,
-  Minus,
-  Plus,
-  Send,
   type LucideIcon,
 } from "lucide-react";
 import type { BloomInvitation } from "../bloom/content";
-import { scheduleTime, weddingDateLabel, weddingCalendar } from "../bloom/calendar";
-import type { ScrollPlace } from "./content";
+import { scheduleTime, weddingDateLabel } from "../bloom/calendar";
+import {
+  hasLandscape,
+  isSixthPlace,
+  isFifthPlace,
+  isFourthPlace,
+  type ScrollPlace,
+} from "./content";
 import s from "./journey.module.css";
 
 const illustrations: Partial<Record<ScrollPlace, [string, string]>> = {
@@ -55,6 +66,171 @@ const settings: Record<
     title: string;
   }
 > = {
+  rangoli: {
+    mark: Flower2,
+    title: "In the courtyard at Aangan Haveli",
+    story:
+      "Saanvi drew the first circle. Aditya brought the colours and spilled pink across her careful lines. They made a flower out of it.",
+    travel:
+      "Come through the carved gate off the market lane. Rooms for our guests are upstairs, around the inner courtyard.",
+    places: ["Marigold courtyard", "The painted mandap", "The garba floor"],
+    family: ["Hema & Rajesh", "Jaya & Mahesh"],
+    outfit: "Bandhani, bright pinks and saffron",
+  },
+  akash: {
+    mark: Flame,
+    title: "A night of lanterns",
+    story:
+      "Naina and Kunal used to count the lights along the opposite shore. One evening he pointed to a single light on their own jetty. A little table was set for two.",
+    travel:
+      "The hotel car meets guests at the east gate. Rooms overlook the lake. A shawl will be handy after sunset.",
+    places: ["The lakeside lawn", "The floating pavilion", "The upper terrace"],
+    family: ["Alka & Ravi", "Veena & Pankaj"],
+    outfit: "Dusty blue, copper and warm silk",
+  },
+  lotus: {
+    mark: Mail,
+    title: "A letter from Gulab Mahal",
+    story:
+      "For two years, Anika and Rohan sent each other a letter every Sunday. Tucked in the last one was a pressed pink flower and a question.",
+    travel:
+      "Our family will meet you at the rose gate on Amer Road. Guest rooms are in the palace wing behind the lotus pond.",
+    places: ["The rose courtyard", "The lakeside chhatri", "The palace veranda"],
+    family: ["Lata & Vikram", "Seema & Ajay"],
+    outfit: "Blush, peach and ivory",
+  },
+  jashn: {
+    mark: Star,
+    title: "Under the lights of Jodhpur",
+    story:
+      "Tara and Veer climbed to the terrace for a better view of the fireworks. By the time they finished talking, the city had gone quiet.",
+    travel:
+      "The lanes get narrow near the fort. Leave your car at the hotel and take the shuttle up to the terrace.",
+    places: ["The blue courtyard", "The fort parapet", "The rooftop ballroom"],
+    family: ["Tanu & Mohan", "Kavita & Bharat"],
+    outfit: "Midnight blue, mirror work and gold",
+  },
+  mor: {
+    mark: Leaf,
+    title: "In the jasmine garden",
+    story:
+      "Diya and Kabir stopped under the same tree to wait out a monsoon shower. They walked home in the rain anyway, sharing one small umbrella.",
+    travel:
+      "Enter through the garden gate facing Fateh Sagar. The guest cottages are just beyond the jasmine walk.",
+    places: ["The mango grove", "The garden mandap", "The jasmine lawn"],
+    family: ["Asha & Anil", "Shalini & Rakesh"],
+    outfit: "Emerald, peacock blue and antique gold",
+  },
+  vinyl: {
+    mark: Disc3,
+    title: "An evening at Studio Eight",
+    story:
+      "Rhea and Armaan reached for the same record in a little shop in Bandra. They took turns keeping it until they had a shelf of their own.",
+    travel:
+      "Enter through the brass doors on the seafront. Our hotel shuttle runs to the studio from 3 pm and back after midnight.",
+    places: ["The listening room", "The gold lounge", "Studio floor"],
+    family: ["Kiran & Deepak", "Simran & Kabir"],
+    outfit: "Velvet, satin and vintage gold",
+  },
+  rangrez: {
+    mark: Flower,
+    title: "A wedding in full colour",
+    story:
+      "Avni and Samar met at a block-printing workshop in Jaipur. On their first try they made a crooked row of roses. It still hangs in their kitchen.",
+    travel:
+      "Choose a room in the old haveli when you arrive. Our family will meet you at the blue gate on the Civil Lines side.",
+    places: ["Marigold chowk", "The rose mandap", "The painted courtyard"],
+    family: ["Rajni & Mukesh", "Pooja & Dinesh"],
+    outfit: "Leheriya and bright silks",
+  },
+  champaa: {
+    mark: Bell,
+    title: "With the blessings of our elders",
+    story:
+      "Each morning Meera bought jasmine for her mother. Each morning Arjun found a reason to go to the same flower stall. One day he bought her a string, too.",
+    travel:
+      "The family guest house is a short walk from the hall. A car leaves the south gate every fifteen minutes from 7 am.",
+    places: ["The jasmine hall", "The inner mandapa", "The lamp courtyard"],
+    family: ["Padma & Suresh", "Latha & Ravi"],
+    outfit: "Kanjeevaram silk and cream",
+  },
+  chand: {
+    mark: Moon,
+    title: "A wedding by moonlight",
+    story:
+      "Ira and Yash first spoke on the last boat across Lake Pichola. The moon was so bright that they stayed on for the return trip.",
+    travel:
+      "Boats leave the hotel jetty at half past each hour. Bring a light wrap for the journey back across the lake.",
+    places: ["The lily garden", "The moon pavilion", "The lakeside terrace"],
+    family: ["Rekha & Vinay", "Smita & Nitin"],
+    outfit: "Pearl, lavender and midnight blue",
+  },
+  patang: {
+    mark: Wind,
+    title: "On the rooftops of Jaipur",
+    story:
+      "Meher’s kite landed on Arjun’s terrace one January. He sent it back with a note on the tail. She still has the note.",
+    travel:
+      "The entrance is beside the spice market. Take the lift to the top floor. The guest rooms are one floor below the terrace.",
+    places: ["The east rooftop", "The sunset mandap", "The lantern terrace"],
+    family: ["Neeta & Vikram", "Anita & Raj"],
+    outfit: "Rose, coral and sky blue",
+  },
+  ganga: {
+    mark: Flame,
+    title: "A wedding by the Ganga",
+    story:
+      "Every November, Radhika and Neel light two diyas on the steps at Assi Ghat. This year they’ll light one together, with both families beside them.",
+    travel:
+      "Meet our family at the hotel lobby at 6 am for the walk to the ghat. For a ride to the wedding, ask for the car at reception.",
+    places: ["The river steps", "The lamp courtyard", "The roof terrace"],
+    family: ["Sarita & Anand", "Shalini & Vinod"],
+    outfit: "Banarasi silk and warm gold",
+  },
+  postcard: {
+    mark: Mail,
+    title: "An invitation from Jaipur",
+    story:
+      "Kiara mailed Dhruv a postcard after their first trip to Jaipur. He kept it on his desk for three years, then wrote his proposal on the back.",
+    travel:
+      "Rooms are reserved at the garden guest house from noon the day before the wedding. Our shuttle will meet you at the station’s main entrance.",
+    places: ["The kite terrace", "The rose garden", "The mirror hall"],
+    family: ["Kavita & Hemant", "Jyoti & Anil"],
+    outfit: "Bandhani and jewel tones",
+  },
+  konkan: {
+    mark: Shell,
+    title: "Barefoot by the sea",
+    story:
+      "Zoya and Kian met on a morning swim. Now they walk this stretch of sand every December, always stopping for two cups of chai at the same little shack.",
+    travel:
+      "From the beach road, take the palm-lined path beside the café. We’ve reserved sea-facing cottages just behind the deck.",
+    places: ["The coconut grove", "The beach mandap", "The lantern deck"],
+    family: ["Asha & Zubin", "Leela & Joseph"],
+    outfit: "Sea glass, sand and soft coral",
+  },
+  nilgiri: {
+    mark: Leaf,
+    title: "A morning in the tea hills",
+    story:
+      "Nila and Karthik took the long way home through the tea gardens after their first date. They still take that path whenever they’re in Coonoor.",
+    travel:
+      "Our jeep will meet the morning train at Coonoor station. Rooms are in the old bungalow. Pack a shawl for the evening walk.",
+    places: ["The verandah", "The tea garden", "The glasshouse"],
+    family: ["Revathi & Kumar", "Lakshmi & Ramesh"],
+    outfit: "Garden greens and ivory",
+  },
+  malabar: {
+    mark: Flower2,
+    title: "A wedding on the lake",
+    story:
+      "On Sunday afternoons Anjali and Vishnu used to wave across the water from their grandparents’ verandahs. One summer he finally rowed across.",
+    travel:
+      "A boat leaves the guest house jetty every half hour from 7 am. Our hosts will guide you to the cottages beside the lake.",
+    places: ["The courtyard", "The lakeside mandapam", "The boat pavilion"],
+    family: ["Geetha & Rajan", "Uma & Mohan"],
+    outfit: "Ivory kasavu and temple gold",
+  },
   temple: {
     mark: Flame,
     title: "With our families’ blessings",
@@ -222,176 +398,6 @@ const settings: Record<
   },
 };
 
-function Countdown({ start }: { start: string }) {
-  const [now, setNow] = useState<number>();
-  useEffect(() => {
-    const tick = () => setNow(Date.now());
-    const id = setInterval(tick, 1000);
-    const first = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(first);
-      clearInterval(id);
-    };
-  }, []);
-  const diff = Date.parse(start) - (now ?? Date.parse(start));
-  if (now && diff <= 0) return null;
-  return (
-    <div className={s.clock}>
-      <small>Counting down to the wedding</small>
-      <div>
-        {["Days", "Hours", "Minutes", "Seconds"].map((label, i) => (
-          <span key={label}>
-            <b>
-              {now
-                ? String(
-                    Math.floor(diff / [86400000, 3600000, 60000, 1000][i]) %
-                      [Infinity, 24, 60, 60][i],
-                  ).padStart(2, "0")
-                : "–"}
-            </b>
-            {label}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function Reply({ inv, sample }: { inv: BloomInvitation; sample: boolean }) {
-  const [counts, setCounts] = useState(() => inv.events.map(() => 1));
-  const [result, setResult] = useState("");
-  function submit(form: HTMLFormElement) {
-    const values = new FormData(form);
-    const message = [
-      inv.names.join(" & ") + " · RSVP from " + String(values.get("guest")).trim(),
-      ...inv.events.map(
-        (e, i) =>
-          e.title +
-          " · " +
-          scheduleTime(e.date, e.time) +
-          " · " +
-          e.date +
-          " — " +
-          (counts[i] || "Unable to attend"),
-      ),
-      String(values.get("wish")).trim(),
-    ].join("\n");
-    setResult(message);
-    if (!sample && inv.hostPhone)
-      window.open(
-        "https://wa.me/" + inv.hostPhone + "?text=" + encodeURIComponent(message),
-        "_blank",
-        "noopener,noreferrer",
-      );
-  }
-  return (
-    <form
-      className={s.reply}
-      onChange={() => setResult("")}
-      onSubmit={(e) => {
-        e.preventDefault();
-        submit(e.currentTarget);
-      }}
-    >
-      <small>Kindly reply</small>
-      <h2>Will you join us?</h2>
-      <p>Choose a guest count for each gathering. Set it to zero if you can’t attend.</p>
-      <label>
-        Your name
-        <input name="guest" required pattern=".*\S.*" autoComplete="name" maxLength={70} />
-      </label>
-      {inv.events.map((e, i) => (
-        <div key={e.id ?? i} className={s.row}>
-          <span>
-            {e.title}
-            <small>
-              {e.date} · {scheduleTime(e.date, e.time)}
-            </small>
-          </span>
-          {[-1, 1].map((n) => (
-            <span key={n}>
-              {n === 1 && <strong>{counts[i]}</strong>}
-              <button
-                type="button"
-                aria-label={(n > 0 ? "Add guest for " : "Remove guest for ") + e.title}
-                disabled={n < 0 ? !counts[i] : counts[i] >= 99}
-                onClick={() => {
-                  setResult("");
-                  setCounts((old) => old.map((v, j) => (j === i ? v + n : v)));
-                }}
-              >
-                {n < 0 ? <Minus size={16} /> : <Plus size={16} />}
-              </button>
-            </span>
-          ))}
-        </div>
-      ))}
-      <label>
-        Wishes for the couple
-        <textarea name="wish" rows={3} maxLength={500} placeholder="Leave a little note…" />
-      </label>
-      <button className={s.button}>
-        <Send size={16} />
-        {sample ? "Preview my reply" : inv.hostPhone ? "Continue to WhatsApp" : "Prepare my reply"}
-      </button>
-      {result && (
-        <div role="status">
-          <p>
-            {sample
-              ? "Sample only. Nothing was sent."
-              : inv.hostPhone
-                ? "Finish sending in WhatsApp, or copy the reply below and send it to your hosts."
-                : "Copy and send this reply to your hosts."}
-          </p>
-          <p className={s.message}>{result}</p>
-        </div>
-      )}
-    </form>
-  );
-}
-
-function Photos() {
-  const [files, setFiles] = useState<File[]>([]);
-  const [status, setStatus] = useState("");
-  async function share() {
-    if (!navigator.canShare?.({ files })) {
-      setStatus("Open your photo app and share these pictures with the hosts directly.");
-      return;
-    }
-    try {
-      await navigator.share({ files });
-      setStatus("Check the conversation to confirm delivery.");
-    } catch {
-      setStatus("Sharing cancelled or unavailable. You can also share from your photo app.");
-    }
-  }
-  return (
-    <div className={s.photos}>
-      <Camera size={28} />
-      <h3>Through your eyes</h3>
-      <p>Share your favourite photographs with the family.</p>
-      <label className={s.button}>
-        {files.length ? files.length + " selected" : "Choose photos"}
-        <input
-          type="file"
-          multiple
-          accept="image/*"
-          onChange={(e) => {
-            setStatus("");
-            setFiles(Array.from(e.target.files ?? []));
-          }}
-        />
-      </label>
-      {files.length > 0 && (
-        <button className={s.button} onClick={share}>
-          Share photos
-        </button>
-      )}
-      <p role="status">{status}</p>
-    </div>
-  );
-}
-
 export function Journey({
   place,
   invitation: inv,
@@ -416,6 +422,46 @@ export function Journey({
     "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(venue + ", " + address);
   const blessings = sample ? theme.family : family?.blessings;
   const captions = {
+    rangoli: ["A splash of pink", "The festivities", "Into the courtyard", "With colours and love"],
+    akash: [
+      "Two by the lake",
+      "Lakeside celebrations",
+      "Along the shore",
+      "A light for each of you",
+    ],
+    lotus: ["Sunday letters", "From our families", "At the rose gate", "With all our love"],
+    jashn: ["After the fireworks", "On the terrace", "Over the blue city", "A sky full of wishes"],
+    mor: ["The first rain", "In the garden", "Through the gates", "Until we meet again"],
+    vinyl: ["Our first record", "Track", "The studio", "One last dance"],
+    rangrez: [
+      "A row of roses",
+      "The festivities",
+      "Through the blue gate",
+      "With love from Jaipur",
+    ],
+    champaa: ["At the flower stall", "Our celebrations", "At the mantapa", "With our gratitude"],
+    chand: ["The last boat", "By the lake", "Across the water", "Under the same moon"],
+    patang: ["A note on a kite", "Above the city", "Up to the terrace", "See you on the rooftop"],
+    ganga: ["Two little flames", "By the river", "At Assi Ghat", "Until the lamps are lit"],
+    postcard: [
+      "A note from Jaipur",
+      "The Jaipur itinerary",
+      "Our address",
+      "With love from Jaipur",
+    ],
+    konkan: ["The morning tide", "Down by the water", "At the shore", "See you by the sea"],
+    nilgiri: [
+      "The long way home",
+      "On the estate",
+      "Up in the Nilgiris",
+      "With love from the hills",
+    ],
+    malabar: [
+      "Across the water",
+      "Beside the kayal",
+      "At the water’s edge",
+      "With our families’ love",
+    ],
     temple: ["Two seats together", "Wedding rituals", "The mandapam", "With your blessings"],
     haveli: [
       "In the picture",
@@ -443,6 +489,21 @@ export function Journey({
     ayodhya: ["Where it began", "The wedding rituals", "By the Sarayu", "With light and love"],
   }[place];
   const photos = {
+    rangoli: ["five", "one", "three"],
+    akash: ["two", "six", "four"],
+    lotus: ["one", "three", "five"],
+    jashn: ["four", "six", "two"],
+    mor: ["three", "four", "one"],
+    vinyl: ["four", "one", "six"],
+    rangrez: ["three", "five", "one"],
+    champaa: ["six", "three", "two"],
+    chand: ["two", "one", "five"],
+    patang: ["five", "two", "four"],
+    ganga: ["two", "four", "one"],
+    postcard: ["one", "three", "six"],
+    konkan: ["five", "two", "three"],
+    nilgiri: ["six", "one", "five"],
+    malabar: ["four", "six", "two"],
     temple: ["two", "four", "six"],
     haveli: ["one", "five", "three"],
     saffron: ["three", "six", "four"],
@@ -609,12 +670,18 @@ export function Journey({
               </div>
             )}
             <div className={s.copy}>
+              {isFourthPlace(place) && (
+                <span className={s.number}>{String(i + 1).padStart(2, "0")}</span>
+              )}
               {place === "temple" && <Kolam />}
               {place === "alpine" && <Snowflake strokeWidth={1.1} size={42} />}
               {place === "saffron" && (
                 <span className={s.ordinal}>{String(i + 1).padStart(2, "0")}</span>
               )}
-              <small>{captions[1]}</small>
+              <small>
+                {captions[1]}
+                {place === "vinyl" && " " + String(i + 1).padStart(2, "0")}
+              </small>
               <h3>{e.title}</h3>
               <small>{weddingDateLabel(e.date)}</small>
               <strong>{scheduleTime(e.date, e.time)} IST</strong>
@@ -626,24 +693,7 @@ export function Journey({
                   <em>Dress code</em> · {outfit}
                 </p>
               )}
-              <button
-                className={s.button}
-                onClick={() =>
-                  weddingCalendar(
-                    { ...inv, weddingDate: e.date },
-                    {
-                      time: e.time,
-                      durationMinutes: 120,
-                      title: e.title + " · " + names.join(" & "),
-                      location: [room, venue, address].filter(Boolean).join(", "),
-                      filename: "celebration-" + (i + 1) + ".ics",
-                    },
-                  )
-                }
-              >
-                <CalendarPlus size={16} />
-                Add to calendar
-              </button>
+              <EventCalendar inv={inv} index={i} room={room} />
             </div>
           </article>
         </Passage>
@@ -651,7 +701,14 @@ export function Journey({
     }),
   };
   return (
-    <div id="journey" className={s.journey} data-theme={place}>
+    <div
+      id="journey"
+      className={s.journey}
+      data-theme={place}
+      data-landscape={hasLandscape(place) || undefined}
+      data-festival={isFifthPlace(place) || undefined}
+      data-garden={isSixthPlace(place) || undefined}
+    >
       <Scenery place={place} />
       {sequence[place].map((key) => (
         <Fragment key={key}>{pages[key]}</Fragment>
@@ -686,7 +743,17 @@ export function Journey({
       </section>
       <Passage place={place} act="finale">
         <footer>
-          {place === "temple" ? <Kolam /> : <Mark size={34} />}
+          {isSixthPlace(place) ? (
+            <GardenTrim place={place} act="finale" />
+          ) : isFifthPlace(place) ? (
+            <FestivalFinale place={place} />
+          ) : isFourthPlace(place) ? (
+            <LastMark place={place} />
+          ) : place === "temple" ? (
+            <Kolam />
+          ) : (
+            <Mark size={34} />
+          )}
           <small>{captions[3]}</small>
           <h2 data-reflection={place === "lake" ? "Thank you" : undefined}>Thank you</h2>
           <p>With love, {names.join(" & ")}</p>
@@ -701,6 +768,21 @@ export function Journey({
 }
 
 const sequence = {
+  rangoli: ["welcome", "events", "album", "story", "date", "venue"],
+  akash: ["date", "story", "welcome", "venue", "events", "album"],
+  lotus: ["welcome", "story", "date", "album", "events", "venue"],
+  jashn: ["welcome", "album", "events", "date", "story", "venue"],
+  mor: ["story", "welcome", "date", "events", "venue", "album"],
+  vinyl: ["welcome", "story", "events", "album", "date", "venue"],
+  rangrez: ["welcome", "album", "date", "events", "story", "venue"],
+  champaa: ["welcome", "date", "events", "venue", "album", "story"],
+  chand: ["story", "date", "welcome", "events", "album", "venue"],
+  patang: ["date", "welcome", "story", "album", "venue", "events"],
+  ganga: ["welcome", "story", "date", "events", "venue", "album"],
+  postcard: ["story", "welcome", "date", "venue", "events", "album"],
+  konkan: ["welcome", "date", "album", "story", "events", "venue"],
+  nilgiri: ["story", "welcome", "venue", "date", "events", "album"],
+  malabar: ["welcome", "date", "events", "album", "story", "venue"],
   temple: ["welcome", "date", "events", "story", "album", "venue"],
   haveli: ["story", "welcome", "album", "events", "venue", "date"],
   saffron: ["welcome", "events", "date", "venue", "story", "album"],
@@ -801,7 +883,20 @@ function Passage({
             <i />
           </div>
         )}
-        {children}
+        {hasLandscape(place) ? (
+          <div className={s.folio}>
+            {isSixthPlace(place) ? (
+              act !== "finale" && <GardenTrim place={place} act={act} />
+            ) : isFifthPlace(place) ? (
+              <FestivalTrim place={place} act={act} />
+            ) : (
+              <Ornament place={place} act={act} />
+            )}
+            {children}
+          </div>
+        ) : (
+          children
+        )}
       </div>
     </div>
   );

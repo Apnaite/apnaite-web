@@ -1,0 +1,66 @@
+.diya {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+.flame,
+.rings,
+.reflection {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.flame {
+  transform-origin: 50% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flame {
+    animation: flame 1.57s ease-in-out infinite;
+  }
+  .rings {
+    animation: swell 3.6s ease-in-out infinite alternate;
+  }
+  .reflection {
+    animation: ripple 2.2s ease-in-out infinite alternate;
+  }
+}
+@keyframes flame {
+  0%,
+  100% {
+    transform: skewX(-2deg) scaleY(0.96);
+  }
+  29% {
+    transform: skewX(4deg) scaleY(1.03);
+  }
+  52% {
+    transform: skewX(1deg) scaleY(0.92);
+  }
+  81% {
+    transform: skewX(-6deg) scaleY(1.04);
+  }
+}
+@keyframes swell {
+  from {
+    transform: scale(0.9, 0.76);
+    opacity: 0.82;
+  }
+  to {
+    transform: scale(1.12, 1.24);
+    opacity: 0.3;
+  }
+}
+@keyframes ripple {
+  from {
+    transform: translateX(-2px) scaleX(0.92);
+    opacity: 0.94;
+  }
+  46% {
+    transform: translateX(1px) scaleX(1.08);
+    opacity: 0.64;
+  }
+  to {
+    transform: translateX(3px) scaleX(0.86);
+    opacity: 1;
+  }
+}
