@@ -1,0 +1,12 @@
+.fan {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.blade {
+  transform-box: view-box;
+  transform-origin: 330px 317px;
+}

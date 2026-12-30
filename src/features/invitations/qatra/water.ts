@@ -257,7 +257,8 @@ export function animateLake(canvas: HTMLCanvasElement, onPhase: (next: Phase) =>
     start = 0,
     raf = 0,
     last = -Infinity,
-    stopped = false;
+    stopped = false,
+    visible = true;
   function resize() {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
@@ -352,9 +353,17 @@ export function animateLake(canvas: HTMLCanvasElement, onPhase: (next: Phase) =>
   }
   function resume() {
     cancelAnimationFrame(raf);
+    if (!visible || document.hidden || stopped) return;
     last = -Infinity;
     raf = requestAnimationFrame(draw);
   }
+  // Let the chapters use the frame budget once the lake has left the screen.
+  const viewport = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    resume();
+  });
+  viewport.observe(canvas);
+  document.addEventListener("visibilitychange", resume);
   reduce.addEventListener("change", resume);
   resume();
   return {
@@ -373,6 +382,8 @@ export function animateLake(canvas: HTMLCanvasElement, onPhase: (next: Phase) =>
       stopped = true;
       cancelAnimationFrame(raf);
       observer.disconnect();
+      viewport.disconnect();
+      document.removeEventListener("visibilitychange", resume);
       reduce.removeEventListener("change", resume);
     },
   };

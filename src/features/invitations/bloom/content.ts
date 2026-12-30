@@ -37,6 +37,7 @@ export interface BloomInvitation {
 
 export const bloomSample: BloomInvitation = {
   names: ["Ira", "Dhruv"],
+  family: { hosts: "Together with our families", blessings: ["", ""] },
   weddingDate: "2027-02-21",
   venue: "The Champa Pavilion",
   address: "Jaipur, Rajasthan",

@@ -1,0 +1,30 @@
+.border {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+.border [data-chime],
+.left,
+.right {
+  transform-box: fill-box;
+  transform-origin: center top;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .left {
+    animation: sway 4.2s ease-in-out infinite;
+  }
+  .right {
+    animation: sway 4.55s -1.4s ease-in-out infinite reverse;
+  }
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-4.5deg);
+  }
+  50% {
+    transform: rotate(4.5deg);
+  }
+}

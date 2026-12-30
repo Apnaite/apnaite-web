@@ -4,16 +4,18 @@ import { ArrowUpRight } from "lucide-react";
 import { Link } from "@/components/ui/link";
 
 import type { BloomInvitation } from "../bloom/content";
+import { PaperJourney } from "../components/paper-journey";
 import { InvitationMusic } from "../components/invitation-music";
 import { useInvitationDetails } from "../components/use-invitation-details";
 
-import { RambaghCelebrations, RambaghGallery } from "./celebrations";
 import { rambaghDesign, rambaghSample } from "./content";
-import { RambaghPhotos, RambaghVenue, RambaghWishes } from "./guest-chapters";
-import { RambaghFamily, RambaghOpening } from "./opening";
+import { RambaghOpening } from "./opening";
 import styles from "./invitation.module.css";
 
-export function RambaghInvitation({ saved }: { saved?: BloomInvitation } = {}) {
+export function RambaghInvitation({
+  saved,
+  previewNav,
+}: { saved?: BloomInvitation; previewNav?: React.ReactNode } = {}) {
   const {
     payload,
     pending,
@@ -54,32 +56,26 @@ export function RambaghInvitation({ saved }: { saved?: BloomInvitation } = {}) {
       <InvitationMusic design={rambaghDesign.id} choice={invite.music} sample={isSample} />
       {isSample && (
         <header className={styles.sampleHeader}>
-          <Link href="/" className={styles.sampleBrand}>
-            Apnaite
-          </Link>
-          <Link href={rambaghDesign.editor} className={styles.sampleAction}>
-            Use this design <ArrowUpRight size={14} aria-hidden />
-          </Link>
+          {previewNav ?? (
+            <>
+              <Link href="/" className={styles.sampleBrand}>
+                Apnaite
+              </Link>
+              <Link href={rambaghDesign.editor} className={styles.sampleAction}>
+                Use this design <ArrowUpRight size={14} aria-hidden />
+              </Link>
+            </>
+          )}
         </header>
       )}
-      <div key={payload ?? "sample"} className={styles.content}>
-        <RambaghOpening invite={invite} baseArt={baseArt} />
-        <RambaghFamily invite={invite} baseArt={baseArt} />
-        <RambaghCelebrations invite={invite} baseArt={baseArt} />
-        <RambaghGallery baseArt={baseArt} album={invite.galleryUrl} isSample={isSample} />
-        <RambaghWishes invite={invite} baseArt={baseArt} isSample={isSample} />
-        <RambaghPhotos invite={invite} baseArt={baseArt} isSample={isSample} />
-        <RambaghVenue invite={invite} baseArt={baseArt} isSample={isSample} />
-      </div>
-      {isSample && (
-        <footer className={styles.previewTools}>
-          <Link href={rambaghDesign.editor}>Customize this invitation</Link>
-          <nav aria-label="Other invitation designs">
-            <Link href="/i/rosewater-folio">Rosewater Folio</Link>
-            <Link href="/i/bloom-and-brass">Bloom &amp; Brass</Link>
-          </nav>
-        </footer>
-      )}
+      <PaperJourney
+        key={payload ?? "sample"}
+        design="rambagh"
+        invitation={invite}
+        sample={isSample}
+      >
+        {(reveal) => <RambaghOpening invite={invite} baseArt={baseArt} reveal={reveal} />}
+      </PaperJourney>
     </main>
   );
 }

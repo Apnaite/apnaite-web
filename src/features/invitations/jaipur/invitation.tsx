@@ -8,25 +8,36 @@ import type { BloomInvitation } from "../bloom/content";
 import { useParentMusic } from "../components/editor-preview";
 import { useTemplateMusic } from "../components/music-context";
 import { useInvitationDetails } from "../components/use-invitation-details";
+import { PalaceJourney } from "../scenes/palace-journey";
 import { jaipurSample, type JaipurDesign } from "./content";
 import { coverDetails } from "./cover";
 import Camera from "./camera";
 import Watch from "./watch";
 import Indigo from "./indigo";
-import { Programme } from "./programme";
-import { Reply } from "./reply";
-import { Invitation, Memories } from "./pages";
+import { NeelJourney } from "./pages";
 import s from "./invitation.module.css";
 
-const chapters = [
-  ["family", "The invitation"],
+const palaceChapters = [
+  ["welcome", "The invitation"],
   ["date", "Save the date"],
-  ["programme", "Celebrations"],
-  ["keepsakes", "Keepsakes"],
-  ["attire", "What to wear"],
+  ["story", "Our story"],
+  ["functions", "Celebrations"],
+  ["album", "Keepsakes"],
   ["venue", "The venue"],
   ["reply", "RSVP"],
+  ["wishes", "Guestbook"],
+  ["photos", "Share photos"],
+  ["contact", "Contact the hosts"],
+  ["finale", "With love"],
 ] as const;
+
+function palaceSection(id: string) {
+  return document.querySelector<HTMLElement>(
+    id === "functions"
+      ? '#journey section[data-editor-section~="functions"]'
+      : '#journey section[data-act="' + id + '"]',
+  );
+}
 
 function Inscription() {
   return (
@@ -83,9 +94,11 @@ const openings = { aks: null, waqt: Watch, "first-print": Camera, neel: Indigo }
 export function JaipurInvitation({
   design,
   saved,
+  previewNav,
 }: {
   design: JaipurDesign;
   saved?: BloomInvitation;
+  previewNav?: React.ReactNode;
 }) {
   const { invitation, payload, isSample, pending, unsupported } = useInvitationDetails(
     jaipurSample,
@@ -111,6 +124,7 @@ export function JaipurInvitation({
       design={design}
       invitation={invitation}
       sample={isSample}
+      previewNav={previewNav}
       editing={payload === "preview"}
     />
   );
@@ -121,11 +135,13 @@ function InvitationBook({
   invitation,
   sample,
   editing,
+  previewNav,
 }: {
   design: JaipurDesign;
   invitation: BloomInvitation;
   sample: boolean;
   editing: boolean;
+  previewNav?: React.ReactNode;
 }) {
   const Opening = openings[design.id];
   const { tracks, recommended } = useTemplateMusic(design.id);
@@ -135,11 +151,7 @@ function InvitationBook({
       ? undefined
       : tracks.find((t) => t.slug === (invitation.music ?? recommended));
   const cover = coverDetails(invitation, sample);
-  const visible = chapters.filter(([id]) => {
-    if (id === "keepsakes") return sample || !!invitation.galleryUrl;
-    if (id === "attire") return invitation.events.some((event) => event.outfit);
-    return true;
-  });
+  const [visible, setLinks] = useState<readonly (typeof palaceChapters)[number][]>([]);
   const [phase, change] = useState<Phase>(editing ? "open" : "closed");
   const [started, setStarted] = useState(false);
   const [mute, muteMusic] = useState(false);
@@ -147,10 +159,13 @@ function InvitationBook({
     music = useRef<HTMLAudioElement>(null),
     chime = useRef<HTMLAudioElement>(null);
   const index = useRef<HTMLDialogElement>(null);
+  const hero = useRef<HTMLElement>(null);
+  const [signatureReady, setSignatureReady] = useState(editing);
   const finger = useRef<number | null>(null);
   const requested = useRef(false);
   const complete = phase === "open";
   const showing = phase === "revealing" || complete;
+  const locked = !complete || (design.id === "aks" && !signatureReady);
   function playMusic() {
     const audio = music.current;
     if (!audio) return;
@@ -203,9 +218,64 @@ function InvitationBook({
     });
   }, [mute, finish, Opening]);
 
+  function skip() {
+    if (!requested.current && !mute) playMusic();
+    requested.current = true;
+    setSignatureReady(true);
+    finish();
+  }
+
+  // The Aks inscription starts partway through the film and can outlast it.
+  // Wait for its actual fade rather than estimating the remaining video time.
+  useEffect(() => {
+    if (!complete || !locked) return;
+    const reveal = hero.current?.querySelector("." + s.reveal);
+    let active = true;
+    Promise.allSettled((reveal?.getAnimations() ?? []).map((animation) => animation.finished)).then(
+      () => {
+        if (active) setSignatureReady(true);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [complete, locked]);
+
+  useEffect(() => {
+    if (editing) return;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    function showStill() {
+      if (reduced.matches) {
+        requested.current = true;
+        setSignatureReady(true);
+        finish();
+      }
+    }
+    const id = requestAnimationFrame(showStill);
+    reduced.addEventListener("change", showStill);
+    return () => {
+      cancelAnimationFrame(id);
+      reduced.removeEventListener("change", showStill);
+    };
+  }, [editing, finish]);
+
+  useEffect(() => {
+    const stage = hero.current;
+    if (!stage || locked) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      stage.toggleAttribute("data-resting", !entry.isIntersecting);
+    });
+    observer.observe(stage);
+    return () => {
+      observer.disconnect();
+      stage.removeAttribute("data-resting");
+    };
+  }, [locked]);
+
   function replay() {
     index.current?.close();
     window.scrollTo({ top: 0, behavior: "instant" });
+    if (editing || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const video = film.current;
     if (video) {
       video.pause();
@@ -220,7 +290,8 @@ function InvitationBook({
       music.current.currentTime = 0;
     }
     requested.current = false;
-    change("closed");
+    setSignatureReady(false);
+    open();
   }
   useEffect(() => {
     if (phase !== "closed") return;
@@ -269,9 +340,15 @@ function InvitationBook({
     };
   }, [track?.url]);
 
+  function openMenu() {
+    // Only list the chapters included on this guest's invitation.
+    setLinks(palaceChapters.filter(([id]) => palaceSection(id)?.offsetHeight));
+    index.current?.showModal();
+  }
+
   function go(id: string) {
     index.current?.close();
-    const target = document.getElementById(id);
+    const target = palaceSection(id);
     target?.scrollIntoView({
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
     });
@@ -303,8 +380,8 @@ function InvitationBook({
       )}
       {!editing && (
         <div className={s.rail}>
-          {complete ? (
-            <button aria-label="Invitation menu" onClick={() => index.current?.showModal()}>
+          {complete && !locked ? (
+            <button aria-label="Invitation menu" onClick={openMenu}>
               <Menu size={19} />
             </button>
           ) : (
@@ -312,8 +389,12 @@ function InvitationBook({
           )}
           {sample && (
             <nav className={s.sample}>
-              <Link href={routes.catalogue("sample")}>All designs</Link>
-              <Link href={design.editor}>Use this design ↗</Link>
+              {previewNav ?? (
+                <>
+                  <Link href={routes.catalogue("sample")}>All designs</Link>
+                  <Link href={design.editor}>Use this design ↗</Link>
+                </>
+              )}
             </nav>
           )}
           {track ? (
@@ -332,6 +413,9 @@ function InvitationBook({
       <div className={s.column}>
         <section
           className={s.hero}
+          ref={hero}
+          data-locked={locked || undefined}
+          data-waiting={phase === "closed" || undefined}
           data-editor-section="cover"
           aria-label={"The wedding of " + invitation.names.join(" and ")}
           style={
@@ -439,21 +523,13 @@ function InvitationBook({
               )}
             </button>
           )}
-          {!showing && (
-            <button
-              data-open-invitation
-              className={s.skip}
-              onClick={() => {
-                if (!requested.current && !mute) playMusic();
-                requested.current = true;
-                finish();
-              }}
-            >
+          {locked && (
+            <button data-open-invitation className={s.skip} onClick={skip}>
               Skip opening <ChevronRight size={14} />
             </button>
           )}
           {complete && Opening && (
-            <button className={s.next} onClick={() => go("family")}>
+            <button className={s.next} onClick={() => go("welcome")}>
               The invitation <ArrowDown size={16} />
             </button>
           )}
@@ -461,35 +537,34 @@ function InvitationBook({
             <div className={s.reveal} aria-live="polite">
               <Inscription />
               <p className={s.overline}>Together with our families</p>
-              <div className={s.signature}>
+              <h1 data-couple="" className={s.signature}>
                 {cover.first} <i>&amp;</i> {cover.second}
-              </div>
+              </h1>
               <p className={s.detail}>
                 {cover.date} <span>✦</span> {cover.place}
               </p>
-              <button disabled={!complete} onClick={() => go("family")}>
+              <button disabled={locked} onClick={() => go("welcome")}>
                 The invitation <ArrowDown size={16} />
               </button>
             </div>
           )}
-          {complete && !editing && (
+          {complete && !locked && !editing && (
             <button className={s.again} aria-label="Replay opening" onClick={replay}>
               <RotateCcw size={17} />
             </button>
           )}
         </section>
-        {complete && (
-          <>
-            <Invitation invitation={invitation} />
-            <Programme invitation={invitation} />
-            <Memories invitation={invitation} sample={sample} />
-            <Reply
-              invitation={invitation}
-              slug={design.id}
-              sample={sample}
-              editing={editing || parentMusic}
-            />
-          </>
+      </div>
+      <div hidden={locked}>
+        {design.id === "neel" ? (
+          <NeelJourney invitation={invitation} sample={sample} replay={replay} />
+        ) : (
+          <PalaceJourney
+            design={design.id}
+            invitation={invitation}
+            sample={sample}
+            replay={replay}
+          />
         )}
       </div>
       <dialog
@@ -511,7 +586,7 @@ function InvitationBook({
           <Inscription />
           {visible.map(([id, name], i) => (
             <button className={s.chapter} key={id} onClick={() => go(id)}>
-              <small>0{i + 1}</small>
+              <small>{String(i + 1).padStart(2, "0")}</small>
               {name}
               <ChevronRight size={15} />
             </button>

@@ -1,5 +1,15 @@
+import { isIllustrated, type IllustratedDesign } from "./heritage";
 import { useEffect, useRef } from "react";
-import type { ScrollPlace } from "./content";
+import { GardenStage } from "./garden";
+import { FestivalStage } from "./festival";
+import { Panorama } from "./landscapes";
+import {
+  hasLandscape,
+  isSixthPlace,
+  isFifthPlace,
+  isFourthPlace,
+  type ScrollPlace,
+} from "./content";
 import s from "./journey.module.css";
 import { paint } from "./journey-motion";
 import { animatePassage } from "./journey-scroll";
@@ -13,13 +23,19 @@ type Slot = {
   progress?: number;
 };
 
-export function Scenery({ place }: { place: ScrollPlace }) {
+export function Scenery({
+  place,
+  children,
+}: {
+  place: ScrollPlace | IllustratedDesign;
+  children?: React.ReactNode;
+}) {
   const surface = useRef<HTMLCanvasElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const view = frame.current!;
-    const canvas = surface.current!;
-    const context = canvas.getContext("2d");
+    const canvas = surface.current;
+    const context = canvas?.getContext("2d");
     const root = view.parentElement!;
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     let width = 0,
@@ -35,6 +51,8 @@ export function Scenery({ place }: { place: ScrollPlace }) {
     let visible = false,
       dirty = true;
     let slots: Slot[] = [];
+    let riverStart = 0;
+    let paintVisible = false;
 
     function measure() {
       const rect = root.getBoundingClientRect();
@@ -43,14 +61,18 @@ export function Scenery({ place }: { place: ScrollPlace }) {
       // In particular, opening an RSVP field mustn't restart the whole journey.
       start = rect.top + window.scrollY;
       width = view.clientWidth;
-      height = view.clientHeight;
-      travel = Math.max(1, rect.height - height);
+      height = place === "ayodhya" && canvas ? canvas.clientHeight : view.clientHeight;
+      travel = Math.max(1, rect.height - view.clientHeight);
       const old = new Map(slots.map((slot) => [slot.item, slot]));
       slots = Array.from(root.querySelectorAll<HTMLElement>("." + s.passage), (item) => {
         const box = item.getBoundingClientRect();
         const previous = old.get(item);
         old.delete(item);
-        const animate = !media.matches && !!box.height && item.dataset.act !== "reply";
+        const animate =
+          !media.matches &&
+          !!box.height &&
+          item.dataset.act !== "reply" &&
+          !item.hasAttribute("data-still");
         const keep =
           previous &&
           previous.height === box.height &&
@@ -65,13 +87,21 @@ export function Scenery({ place }: { place: ScrollPlace }) {
         return { item, top: box.top - rect.top, height: box.height, motion };
       });
       old.forEach((slot) => slot.motion?.cancel());
+      // The printed pages cover the river. Start the lamps as the first
+      // evening section enters, even if the story or album was omitted.
+      if (place === "ayodhya") {
+        const evening = slots.find(({ item }) =>
+          item.matches('[data-act="story"],[data-act="album"],[data-act="venue"]'),
+        );
+        riverStart = (evening?.top ?? 0) - view.clientHeight;
+      }
       viewport = nextViewport;
       if (!width || !height) return;
       // Keep the canvas within a mobile-sized pixel budget on Retina desktops.
       const dpr = Math.min(devicePixelRatio, 1.6, Math.sqrt(1800000 / (width * height)));
       const w = Math.round(width * dpr),
         h = Math.round(height * dpr);
-      if (canvas.width !== w || canvas.height !== h) {
+      if (canvas && (canvas.width !== w || canvas.height !== h)) {
         canvas.width = w;
         canvas.height = h;
         context?.setTransform(w / width, 0, 0, h / height, 0, 0);
@@ -86,6 +116,7 @@ export function Scenery({ place }: { place: ScrollPlace }) {
       dirty = false;
       const y = window.scrollY - start;
       target = media.matches ? 0 : clamp(y / travel);
+      paintVisible = !!context && (place !== "ayodhya" || y >= riverStart);
       let chapter = slots[0]?.item.dataset.act || "welcome";
       for (const slot of slots) {
         const top = slot.top - y;
@@ -93,9 +124,15 @@ export function Scenery({ place }: { place: ScrollPlace }) {
         const p = clamp((viewport - top) / (viewport + slot.height));
         if (p === slot.progress) continue;
         slot.progress = p;
-        // Only the nearer panel can receive taps during a dissolve.
-        const behind = top > viewport * 0.5 || top + slot.height < viewport * 0.5;
-        slot.item.toggleAttribute("data-backstage", !!slot.motion && behind);
+        if (place === "neel" || place === "ayodhya") {
+          // These pages stay in document flow. Keep partially visible controls
+          // interactive, and pause decorations only when completely off screen.
+          slot.item.toggleAttribute("data-resting", p === 0 || p === 1);
+        } else {
+          // Only the nearer panel can receive taps during a dissolve.
+          const behind = top > viewport * 0.5 || top + slot.height < viewport * 0.5;
+          slot.item.toggleAttribute("data-backstage", !!slot.motion && behind);
+        }
         slot.motion?.scrub?.(p);
       }
       if (view.dataset.act !== chapter) {
@@ -104,7 +141,7 @@ export function Scenery({ place }: { place: ScrollPlace }) {
       }
     }
     function draw() {
-      if (!context || !width || !height) return;
+      if (!paintVisible || !context || !width || !height || isIllustrated(place)) return;
       context.clearRect(0, 0, width, height);
       paint(
         context,
@@ -130,8 +167,10 @@ export function Scenery({ place }: { place: ScrollPlace }) {
           if (Math.abs(target - progress) < 0.00005) progress = target;
           view.style.setProperty("--travel", progress.toFixed(5));
         }
+        // The illustrated landscapes use composited CSS motion at rest.
+        // Only the canvas scenes need a continuous draw loop.
         draw();
-        id = requestAnimationFrame(tick);
+        if (paintVisible || progress !== target) id = requestAnimationFrame(tick);
       }
     }
     function scroll() {
@@ -174,13 +213,29 @@ export function Scenery({ place }: { place: ScrollPlace }) {
   return (
     <>
       <div className={s.stage} ref={frame} aria-hidden="true">
-        <div className={s.landscape} />
-        <div className={s.second} />
-        <div className={s.prop} />
-        <div className={s.prop} />
-        {place === "lake" && <div className={s.boat} />}
+        {isIllustrated(place) ? (
+          children
+        ) : place === "ayodhya" ? (
+          <div className={s.river} />
+        ) : isSixthPlace(place) ? (
+          <GardenStage place={place} />
+        ) : isFifthPlace(place) ? (
+          <FestivalStage place={place} />
+        ) : isFourthPlace(place) ? (
+          <Panorama place={place} />
+        ) : (
+          <>
+            <div className={s.landscape} />
+            <div className={s.second} />
+            <div className={s.prop} />
+            <div className={s.prop} />
+            {place === "lake" && <div className={s.boat} />}
+          </>
+        )}
       </div>
-      <canvas ref={surface} className={s.effects} aria-hidden="true" />
+      {!isIllustrated(place) && !hasLandscape(place) && (
+        <canvas ref={surface} className={s.effects} aria-hidden="true" />
+      )}
     </>
   );
 }

@@ -2,15 +2,15 @@
 
 import { ArrowUpRight, Camera, MapPin, Send, X } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { DragEvent, FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { DragEvent } from "react";
 
 import type { BloomInvitation } from "../bloom/content";
+import { useGuestbook, type Wish } from "../scenes/wishes";
 import styles from "./guest-chapters.module.css";
 
 type ChapterProps = { invite: BloomInvitation; baseArt: string };
 type GuestChapterProps = ChapterProps & { isSample: boolean };
-type Wish = { id: string; name: string; message: string };
 
 const SAMPLE_WISHES = [
   {
@@ -25,59 +25,9 @@ const SAMPLE_WISHES = [
   },
 ];
 
-const WISHES_EVENT = "apnaite-rambagh-wishes";
 const MAX_PHOTOS = 8;
 const MAX_PHOTO_SIZE = 20 * 1024 * 1024;
 const PHOTO_EXTENSIONS = /\.(?:avif|gif|heic|heif|jpe?g|png|webp)$/i;
-
-function subscribeToWishes(change: () => void) {
-  window.addEventListener("storage", change);
-  window.addEventListener(WISHES_EVENT, change);
-  return () => {
-    window.removeEventListener("storage", change);
-    window.removeEventListener(WISHES_EVENT, change);
-  };
-}
-
-function wishesKey(invite: BloomInvitation, isSample: boolean) {
-  if (isSample) return "apnaite:rambagh:wishes:v1:sample";
-  const identity = JSON.stringify([
-    invite.names,
-    invite.weddingDate,
-    invite.venue,
-    invite.address,
-    invite.hostPhone,
-  ]);
-  let hash = 2166136261;
-  for (const character of identity) hash = Math.imul(hash ^ character.codePointAt(0)!, 16777619);
-  return `apnaite:rambagh:wishes:v1:${(hash >>> 0).toString(36)}`;
-}
-
-function readWishes(key: string) {
-  try {
-    return window.localStorage.getItem(key) || "";
-  } catch {
-    return "";
-  }
-}
-
-function parseWishes(value: string): Wish[] {
-  try {
-    const parsed: unknown = JSON.parse(value);
-    if (Array.isArray(parsed)) {
-      return parsed.filter(
-        (item): item is Wish =>
-          !!item &&
-          typeof item.id === "string" &&
-          typeof item.name === "string" &&
-          typeof item.message === "string",
-      );
-    }
-  } catch {
-    return [];
-  }
-  return [];
-}
 
 function WishNote({ wish }: { wish: Wish }) {
   return (
@@ -89,52 +39,8 @@ function WishNote({ wish }: { wish: Wish }) {
 }
 
 export function RambaghWishes({ invite, baseArt, isSample }: GuestChapterProps) {
-  const key = wishesKey(invite, isSample);
-  const saved = useSyncExternalStore(
-    subscribeToWishes,
-    () => readWishes(key),
-    () => "",
-  );
-  const [name, setName] = useState("");
-  const [message, setMessage] = useState("");
-  const [status, setStatus] = useState("");
-  const hostPhone = invite.hostPhone.replace(/\D/g, "");
-  const canMessage = !isSample && /^[1-9]\d{7,14}$/.test(hostPhone);
-  const savedWishes = parseWishes(saved);
-
-  function submitWish(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const guest = name.trim();
-    const note = message.trim();
-    if (!guest || !note) return;
-
-    if (canMessage) {
-      const text = `Dear ${invite.names.join(" and ")},\n\n${note}\n\nWith love, ${guest}`;
-      window.open(
-        `https://wa.me/${hostPhone}?text=${encodeURIComponent(text)}`,
-        "_blank",
-        "noopener,noreferrer",
-      );
-      setStatus("Finish sending your wish in WhatsApp.");
-      return;
-    }
-
-    try {
-      const wish = {
-        id: window.crypto.randomUUID?.() ?? String(Date.now()),
-        name: guest,
-        message: note,
-      };
-      const next = [wish, ...parseWishes(readWishes(key))].slice(0, 24);
-      window.localStorage.setItem(key, JSON.stringify(next));
-      window.dispatchEvent(new Event(WISHES_EVENT));
-      setName("");
-      setMessage("");
-      setStatus("Wish saved on this device.");
-    } catch {
-      setStatus("This browser couldn’t save the wish. Your message is still in the form.");
-    }
-  }
+  const { name, setName, message, setMessage, status, submitWish, savedWishes, action, helper } =
+    useGuestbook(invite, isSample, "rambagh");
 
   return (
     <section
@@ -177,12 +83,9 @@ export function RambaghWishes({ invite, baseArt, isSample }: GuestChapterProps) 
             className={styles.primary}
             disabled={!name.trim() || !message.trim()}
           >
-            <Send size={14} aria-hidden /> Send wishes
+            <Send size={14} aria-hidden /> {action}
           </button>
-          {canMessage && <p className={styles.helper}>Your message opens in WhatsApp.</p>}
-          {!canMessage && !isSample && (
-            <p className={styles.helper}>Your wish is saved on this device.</p>
-          )}
+          <p className={styles.helper}>{helper}</p>
           <p className={styles.status} role="status">
             {status}
           </p>

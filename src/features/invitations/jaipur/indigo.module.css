@@ -230,7 +230,8 @@
 }
 .roll {
   position: absolute;
-  top: -32%;
+  top: 0;
+  transform: translateY(-200%);
   left: -9%;
   display: block;
   width: 118%;

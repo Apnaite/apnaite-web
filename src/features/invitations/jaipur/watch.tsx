@@ -80,9 +80,9 @@ export default function Watch({ phase, onDone, cover }: OpeningProps) {
       <div className={s.portrait} />
       <div className={s.final} aria-hidden={phase === "closed"}>
         <p>Together, for all time</p>
-        <div>
+        <h1 data-couple="">
           {cover.first} <i>&amp;</i> {cover.second}
-        </div>
+        </h1>
         <span>
           {cover.date}　✦　{cover.place}
         </span>

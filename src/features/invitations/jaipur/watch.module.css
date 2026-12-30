@@ -76,7 +76,7 @@
   font-weight: 600;
 }
 .wish h1,
-.final div,
+.final h1,
 .final span {
   padding-inline: 4%;
   overflow-wrap: anywhere;
@@ -86,7 +86,7 @@
   display: block;
 }
 .wish h1,
-.final div {
+.final h1 {
   font: 400 min(var(--pair), 7.6cqh)/1.2 var(--script);
   margin: 1cqh 0;
 }
@@ -290,6 +290,7 @@
   clip-path: none;
 }
 .sky[data-state="open"] .final {
+  transition: none;
   opacity: 1;
   transform: none;
 }
@@ -401,6 +402,6 @@
     center,
     center 24%;
 }
-:global(html[data-editor-covered]) .final div {
+:global(html[data-editor-covered]) .final h1 {
   font-size: min(var(--pair), 11cqh);
 }

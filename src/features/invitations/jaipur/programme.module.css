@@ -1,234 +1,260 @@
-.programme {
-  width: min(100%, 525px);
-  margin-inline: auto;
-  position: relative;
-  isolation: isolate;
-  background: var(--paper);
-  color: var(--ink);
-  text-align: center;
-  container-type: inline-size;
-}
-
-.leaf {
-  position: relative;
-  container-type: inline-size;
-}
-
-.paper {
-  box-sizing: border-box;
-  position: relative;
-  min-height: max(36rem, 100dvh);
-  display: flex;
-  gap: 0.65cqh;
-  overflow-wrap: anywhere;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-evenly;
-  padding: 3.6cqh 6cqw 4.3cqh;
-  background:
-    linear-gradient(90deg, #72421e36, #72421e06 1.9%, transparent 6% 97%, #82431916),
-    radial-gradient(ellipse at 50% 25%, var(--wash), transparent 54%),
-    linear-gradient(130deg, #ae71320d, #fffff575 47%, #ba87380c), var(--paper);
-  box-shadow:
-    inset 0 0 0 1px #78451544,
-    inset 0 0 0 3px #f3d99878,
-    inset 0 0 22px #ba904728;
-  --margin: min(3.1cqw, 1.5cqh);
-}
-
-.paper::before {
+.loom,
+.weave,
+.petals {
   position: absolute;
-  content: "";
-  inset: var(--margin);
-  border: 1px solid #b5813db8;
-  outline: 1px solid #aa713942;
-  outline-offset: 3px;
-  border-radius: 32px 0;
+  inset: 0;
+  overflow: hidden;
   pointer-events: none;
 }
-
-.number,
-.place p + p,
-.details time span,
-.hint {
-  font-size: clamp(10px, min(2.9cqw, 1.48cqh), 14px);
-  line-height: 1.4;
-  font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: 0.19em;
+.loom {
+  --p: var(--travel, 0);
 }
-
-.paper p,
-.details h3 {
-  margin: 0;
+.weave {
+  inset: 0;
+  /* The cloth stays outside the printed area on wide screens. */
+  mask-image: linear-gradient(
+    to right,
+    #000 calc((100% - var(--bolt)) / 2),
+    transparent calc((100% - var(--bolt)) / 2),
+    transparent calc((100% + var(--bolt)) / 2),
+    #000 calc((100% + var(--bolt)) / 2)
+  );
+  background:
+    radial-gradient(ellipse, #091934ad 0% 36%, #08172b4d),
+    var(--fabric) center/330px;
+  height: calc(100% + 660px);
+  transform: translateY(calc(-660px * var(--p)));
 }
-
-.number,
-.details time span {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  color: var(--pigment);
-  gap: 0.7em;
+.petals {
+  width: var(--bolt);
+  margin-inline: auto;
+  opacity: 0;
 }
-
-.number::before,
-.number::after {
-  content: "";
-  width: 0.52em;
+[data-act="welcome"] .petals,
+[data-act="story"] .petals,
+[data-act="vows"] .petals,
+[data-act="finale"] .petals {
+  opacity: 0.75;
+}
+.petals i {
+  position: absolute;
+  top: -16px;
+  width: 9px;
+  height: 6px;
+  border-radius: 16% 82% 33% 70%;
+  background: radial-gradient(ellipse at 37% 26%, #ffed9e, #f2ac35 42%, #b43f19);
+}
+.petals i:nth-child(3n) {
+  width: 7px;
+  height: 5px;
+  background: linear-gradient(125deg, #eb884f, #b93827);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .petals {
+    transition: opacity 0.65s;
+  }
+  .petals i {
+    animation: drift linear infinite;
+  }
+  [data-act]:not(
+      :is([data-act="welcome"], [data-act="story"], [data-act="vows"], [data-act="finale"])
+    )
+    > .loom
+    .petals
+    i {
+    animation-play-state: paused;
+  }
+}
+@keyframes drift {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(36deg);
+    opacity: 0;
+  }
+  16%,
+  80% {
+    opacity: 0.85;
+  }
+  34% {
+    transform: translate3d(var(--drift), 33lvh, 0) rotate(148deg) rotateX(143deg);
+  }
+  67% {
+    transform: translate3d(calc(var(--drift) * -0.55), 67lvh, 0) rotate(257deg) rotateX(241deg);
+  }
+  100% {
+    transform: translate3d(var(--drift), 104lvh, 0) rotate(415deg) rotateX(360deg);
+    opacity: 0;
+  }
+}
+.art {
+  pointer-events: none;
+  position: relative;
+  margin: auto;
+}
+.stamp {
+  perspective: 600px;
+  position: relative;
+  width: min(31cqw, 16svh);
   aspect-ratio: 1;
-  background: var(--gold);
-  box-shadow:
-    0 0 0 2px var(--paper),
-    0 0 0 2.65px var(--gold);
-  transform: rotate(45deg);
-  margin-inline: 0.8em;
+  margin: 0 auto 1.1rem;
 }
-
-.number span {
-  font: 600 1.65em/1 var(--display);
-  letter-spacing: 0.025em;
+.stamp i {
+  position: absolute;
+  inset: 0;
+  background: var(--lotus) center/contain no-repeat;
+}
+.stamp [data-block] {
+  opacity: 0;
+  background-image: url("/images/invitation-templates/jaipur/indigo-block.webp");
+  filter: drop-shadow(1px 5px 3px #361f0d80);
+}
+[data-act="finale"] .stamp {
+  width: min(24cqw, 10svh);
+  margin-bottom: 1svh;
+}
+.spray {
+  color: var(--ink);
+  width: min(100%, 350px);
+  margin: 0 auto clamp(20px, 4svh, 45px);
+  overflow: visible;
+}
+.spray [data-sprig] {
+  transform-origin: 160px 112px;
+}
+.spray [data-bud] {
+  transform-origin: 160px 104px;
 }
 
 .miniature {
-  flex: none;
   display: block;
-  width: min(86cqw, 41cqh);
-  height: min(86cqw, 41cqh);
+  width: min(100%, 34svh, 350px);
+  margin: 0 auto max(1.3rem, 2.6svh);
+  overflow: visible;
 }
-
-.details h3 {
-  font: 400 clamp(52px, min(21.5cqw, 10.4cqh), 108px)/1.04 var(--script);
-  color: var(--pigment);
-  margin-bottom: 1.25cqh;
-}
-
-.details h3[data-length="medium"] {
-  font-size: min(14cqw, 7cqh);
-}
-.details h3[data-length="small"] {
-  font-size: min(11cqw, 6cqh);
-}
-.details time {
-  font: 600 clamp(17px, min(5.25cqw, 2.8cqh), 27px)/1.15 var(--display);
-}
-
-.details time span {
-  margin-top: 1.1cqh;
-  font-family: var(--font-manrope, sans-serif);
-  font-size: clamp(11px, min(3.15cqw, 1.65cqh), 16px);
-}
-
-.details time span::before,
-.details time span::after {
-  content: "";
-  width: 11cqw;
-  height: 1px;
-  background: linear-gradient(to right, transparent, var(--gold));
-}
-
-.details time span::after {
-  transform: rotate(180deg);
-}
-
-.note {
-  max-width: min(85cqw, 32ch);
-  font: italic 500 clamp(16px, min(4.95cqw, 2.48cqh), 23px)/1.23 var(--display);
-  text-wrap: balance;
-}
-
-.agenda {
-  font: 600 clamp(14px, 4cqw, 19px)/1.35 var(--display);
-  color: var(--pigment);
-  text-wrap: balance;
-}
-.lotus {
-  display: block;
-  width: min(31cqw, 14cqh);
-  height: auto;
-  margin: 0 auto 1.4cqh;
-  color: var(--gold);
-}
-
-.place p:first-of-type {
-  font: 600 clamp(21px, min(6.5cqw, 3.38cqh), 32px)/1.05 var(--display);
-  color: var(--pigment);
-}
-
-.place p + p {
-  margin-top: 1cqh;
-  font-size: clamp(9px, min(2.65cqw, 1.36cqh), 12px);
-  letter-spacing: 0.16em;
-}
-
-.hint {
-  display: none;
+.swatch {
+  display: grid;
+  place-items: center;
   position: absolute;
-  bottom: 2.8cqh;
-  color: #71503a;
-  font-size: clamp(9px, 1.22cqh, 12px);
-  letter-spacing: 0.13em;
+  width: 16%;
+  aspect-ratio: 1/1.25;
+  right: 0;
+  bottom: -1.6%;
+}
+.swatch i {
+  position: absolute;
+  height: 100%;
+  width: 61%;
+  border: 1px solid #ffeecb;
+  border-radius: 50% 50% 12% 12%/25% 25% 6% 6%;
+  transform-origin: 50% 91%;
+  box-shadow: 0 3px 6px #331c1438;
+  background-image: repeating-linear-gradient(55deg, #fff1 0 1px, transparent 1px 3px);
+}
+.swatch i::before {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  background: #ffebbe;
+  mask: var(--lotus) center / contain repeat-y;
+}
+.swatch i:first-child {
+  rotate: -31deg;
+}
+.swatch i:last-child {
+  rotate: 31deg;
+}
+.swatch i:last-child::after {
+  content: "";
+  position: absolute;
+  width: 22%;
+  left: 39%;
+  bottom: 4%;
+  aspect-ratio: 1;
+  border-radius: 100%;
+  background: radial-gradient(ellipse at 40% 20%, #fff6d8, #ae7234);
+}
+.palace {
+  width: 100%;
+  aspect-ratio: 1.5;
+  position: relative;
+  border-radius: 52% 52% 1% 1%/78% 78% 1% 1%;
+  border: 2px solid var(--gold);
+  outline: 1px solid var(--gold);
+  outline-offset: 5px;
+  overflow: hidden;
+  margin: 0 auto 2rem;
+}
+.palace i {
+  position: absolute;
+  inset: 0;
+  background: url("/images/invitation-templates/jaipur/palace.webp") center/cover;
+}
+.birds {
+  width: min(100%, 345px);
+  margin: 0 auto 3rem;
+  overflow: visible;
+}
+.birds [data-bird] {
+  transform-origin: 107px 130px;
+}
+.camera {
+  width: min(50%, 185px);
+  margin: 0 auto 2rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fire {
+    animation: flame 0.85s ease-in-out infinite alternate;
+  }
+  .fire + .fire {
+    animation-duration: 0.51s;
+  }
+  .firework {
+    animation: burst 3s ease-out infinite;
+  }
+  .spark {
+    animation: glint 3.4s ease-in-out infinite;
+  }
+}
+@keyframes flame {
+  from {
+    transform: scale(0.82, 0.63) skewX(6deg);
+    opacity: 0.61;
+  }
+  55% {
+    transform: scale(1, 0.98) skewX(-4deg);
+    opacity: 1;
+  }
+  to {
+    transform: scale(0.92, 0.87) skewX(5deg);
+    opacity: 0.86;
+  }
+}
+@keyframes burst {
+  0% {
+    transform: scale(0.1);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  47%,
+  100% {
+    transform: translateY(3px) scale(1.4);
+    opacity: 0;
+  }
+}
+@keyframes glint {
+  0%,
+  57%,
+  100% {
+    opacity: 0;
+    transform: scale(0.12) rotate(-12deg);
+  }
+  76% {
+    opacity: 1;
+    transform: scale(1) rotate(9deg);
+  }
 }
 
-/* By default each sheet sits in reading order. Only bind the book when
-   the viewport has room for it and the reader has enabled motion. */
-@media screen {
-  .programme[data-turns] {
-    height: calc(100dvh + 100svh * var(--turns));
-  }
-
-  .programme[data-turns] .book {
-    height: 100dvh;
-    position: sticky;
-    top: 0;
-    overflow: hidden;
-  }
-
-  .programme[data-turns] .leaf {
-    position: absolute;
-    inset: 0;
-    height: 100%;
-    perspective: 350cqw;
-    opacity: var(--alpha, 1);
-    pointer-events: var(--hit, auto);
-  }
-
-  .programme[data-turns] .paper {
-    transform-origin: left center;
-    transform: rotateY(var(--angle, 0deg));
-    backface-visibility: hidden;
-  }
-
-  /* The shadow falls on the flat page below. A second, much narrower
-     highlight travels across the gilt of the page being turned. */
-  .programme[data-turns] .leaf::before,
-  .programme[data-turns] .paper::after {
-    content: "";
-    pointer-events: none;
-    position: absolute;
-    inset: 0;
-    opacity: var(--shade, 0);
-  }
-
-  .programme[data-turns] .leaf::before {
-    transform: translateX(var(--edge, 100%));
-    background: linear-gradient(to right, #451c0c6e, #481d101f 7%, transparent 22%);
-  }
-
-  .programme[data-turns] .paper::after {
-    background:
-      linear-gradient(92deg, transparent 25%, #ffedbf52 49%, transparent 60%)
-        calc(100% * var(--turn, 0)) center / 230% 100%,
-      linear-gradient(to right, transparent, #5926081a 70%, #5e2e0a33 98%, #ffdb88);
-  }
-
-  .programme[data-turns] .hint {
-    display: block;
-  }
-}
-
-@media print {
-  .leaf {
-    break-inside: avoid;
-  }
+[data-resting] .miniature * {
+  animation-play-state: paused !important;
 }

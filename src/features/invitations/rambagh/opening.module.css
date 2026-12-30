@@ -300,35 +300,54 @@
   text-wrap: balance;
 }
 
+/* Move the two original cards together inside the first viewport. */
+.prelude {
+  position: relative;
+  display: grid;
+  inline-size: min(96%, calc((100svh - 8rem) * 9 / 16), 40rem);
+  margin-inline: auto;
+}
+.prelude .card {
+  grid-area: 1/1;
+}
+.prelude[data-open="true"] figure {
+  transform: translateY(-110svh);
+}
+.prelude[data-open="false"] .scrollCard {
+  transform: translateY(110svh);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .prelude .card {
+    transition: transform 640ms cubic-bezier(0.4, 0, 0.14, 1);
+  }
+  .scrollCard[data-open="true"] .sheetDetails {
+    transition-delay: 570ms, 0s;
+  }
+  .scrollCard[data-open="true"] .detailContent > :is(p, h1, button) {
+    transition-delay: 890ms, 860ms;
+  }
+  .prelude .scrollCard[data-open="true"] .petals span {
+    animation-delay: calc(var(--delay) + 570ms);
+  }
+}
 .open {
   position: absolute;
+  inset: 0;
   z-index: 3;
-  inset: 0 0 -13cqw;
-  display: grid;
-  align-items: end;
-  justify-items: center;
-  inline-size: 100%;
-  padding: 0;
-  border: 0;
-  color: var(--olive-soft);
-  background: transparent;
-  font: inherit;
-  font-size: 3.08cqw;
-  font-style: italic;
-  line-height: 1.2;
   cursor: pointer;
+  display: grid;
+  justify-content: center;
+  align-content: end;
+  padding-bottom: 5%;
 }
-
-.open span::before {
-  display: block;
-  inline-size: 2.58cqw;
-  aspect-ratio: 1;
-  margin: 0 auto 1.32cqw;
-  border-radius: 50%;
-  background: #b59b58;
-  content: "";
+.open span {
+  color: #41361c;
+  background: #fffae8ef;
+  border: 1px solid #b19556;
+  padding: 0.7rem 1.2rem;
+  border-radius: 2rem;
+  font: 600 0.8rem/1.4 var(--font-manrope, sans-serif);
 }
-
 .petals {
   position: absolute;
   z-index: 2;

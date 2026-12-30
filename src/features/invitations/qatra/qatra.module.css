@@ -22,19 +22,26 @@
   --display: "Qatra Garamond", Georgia, serif;
   --script: "Qatra Script", "Brush Script MT", cursive;
   isolation: isolate;
-  position: fixed;
-  inset: 0;
-  overscroll-behavior: none;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
+  min-height: 100svh;
   background: #01151c;
   color: var(--cream);
   font-family: var(--font-manrope, Arial), sans-serif;
   text-align: center;
   -webkit-font-smoothing: antialiased;
 }
-.page::before {
+.page > p {
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+}
+.cover {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.cover::before {
   content: "";
   position: absolute;
   inset: -12%;
@@ -49,8 +56,8 @@
   overflow: hidden;
   height: 100vh;
   width: min(100vw, 56.15vh);
-  height: 100dvh;
-  width: min(100vw, 56.15dvh);
+  height: 100svh;
+  width: min(100vw, 56.15svh);
   container-type: size;
   background: #052632 var(--scene) center/cover no-repeat;
   box-shadow: 0 0 90px #0008;
@@ -87,7 +94,7 @@
   pointer-events: none;
 }
 .controls button,
-.tools button {
+.music {
   position: relative;
   display: grid;
   place-items: center;
@@ -95,7 +102,8 @@
   height: 44px;
   width: 44px;
 }
-.controls button::before {
+.controls button::before,
+.music::before {
   content: "";
   position: absolute;
   inset: 3px;
@@ -105,7 +113,14 @@
   backdrop-filter: blur(8px);
   z-index: -1;
 }
-.controls button {
+.music {
+  position: fixed;
+  z-index: 10;
+  top: max(env(safe-area-inset-top), 2.1svh);
+  right: max(14px, env(safe-area-inset-right));
+}
+.controls button,
+.music {
   isolation: isolate;
   color: var(--cream);
 }
@@ -309,110 +324,8 @@
     inset 0 0 0 1px #fff5ce88,
     0 4px 18px #0020277d;
 }
-.stage[data-phase="petals"] .cta {
-  animation: enable 0s 1.55s both;
-}
-.dialog {
-  overflow-wrap: anywhere;
-  overscroll-behavior: contain;
-  position: fixed;
-  inset: 0;
-  padding: 0;
-  margin: auto;
-  max-height: 89dvh;
-  width: min(90vw, 50dvh, 430px);
-  border: 0;
-  border-radius: 15px;
-  color: #073542;
-  background: #fff7e7;
-  box-shadow: 0 15px 72px #00131dc2;
-}
-.dialog::backdrop {
-  background: #00161d96;
-  backdrop-filter: blur(7px);
-}
-.dialog section {
-  position: relative;
-  padding: 37px 20px 23px;
-}
-.dialog[open] {
-  animation: rise 0.42s both;
-}
-.dialog section:before {
-  position: absolute;
-  content: "";
-  pointer-events: none;
-  inset: 7px;
-  border: 1px solid #c8974966;
-  border-radius: 10px;
-}
-.tools {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: sticky;
-  z-index: 1;
-  top: 6px;
-  margin: -31px -14px -13px;
-  pointer-events: none;
-}
-.tools button {
-  border-radius: 50%;
-  background: #fff7e7ef;
-}
-.dialog .flourish {
-  color: #99632b;
-  width: 103px;
-  margin-bottom: 11px;
-}
-.dialog h2,
-.dialog h3 {
-  font: 600 clamp(26px, 4.45dvh, 39px)/1.1 var(--display);
-}
-.dialog p {
-  font: 500 clamp(15px, 2.1dvh, 19px)/1.35 var(--display);
-  margin: 7px auto;
-  max-width: 29ch;
-}
-.dialog .label {
-  color: #895519;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  margin-top: 24px;
-}
-.dialog h3 {
-  margin-top: 5px;
-  font-size: 23px;
-}
-.dialog h3 + p {
-  margin-top: 4px;
-}
-.links {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin: 22px 0 16px;
-}
-.links a,
-.links button {
-  border: 1px solid #0c3a3f77;
-  font-size: 12px;
-  font-weight: 600;
-  min-height: 44px;
-  border-radius: 25px;
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  padding: 0 12px;
-}
-.links a:first-child {
-  background: #103d42;
-  color: #fff7e7;
-}
-.signature {
-  font: 400 36px/1 var(--script);
-  color: #8d5921;
+.cta:disabled {
+  visibility: hidden;
 }
 .sample {
   display: flex;
@@ -447,13 +360,9 @@
   top: max(8.4cqh, 62px);
 }
 .stage[data-editing] {
-  height: calc(100dvh - var(--editor-covered, 0px));
-  width: min(100vw, calc((100dvh - var(--editor-covered, 0px)) * 0.5615));
+  height: calc(100svh - var(--editor-covered, 0px));
+  width: min(100vw, calc((100svh - var(--editor-covered, 0px)) * 0.5615));
   align-self: start;
-}
-.stage[data-editing] .dialog {
-  bottom: var(--editor-covered, 0px);
-  max-height: calc(92dvh - var(--editor-covered, 0px));
 }
 .names,
 .where,
@@ -496,14 +405,6 @@
     transform: none;
   }
 }
-@keyframes enable {
-  from {
-    visibility: hidden;
-  }
-  to {
-    visibility: visible;
-  }
-}
 @keyframes shine {
   from {
     opacity: 0.52;
@@ -515,9 +416,6 @@
   }
 }
 @media (max-height: 520px) {
-  .dialog {
-    width: min(90vw, 380px);
-  }
   .invite .label {
     font-size: 2.6cqw;
   }

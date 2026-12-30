@@ -23,6 +23,7 @@
 }
 
 .invitation {
+  position: relative;
   --font-rambagh-display: "Rambagh Display", Georgia, serif;
   --font-rambagh-body: "Rambagh Body", Georgia, serif;
   --rambagh-card-width: 40rem;
@@ -36,6 +37,10 @@
 }
 
 .sampleHeader {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+  font: 650 0.83rem var(--font-manrope, sans-serif);
   display: flex;
   inline-size: min(100%, 53rem);
   min-block-size: 4rem;
@@ -76,26 +81,6 @@
   background: #fffbef;
 }
 
-.content {
-  display: block;
-  inline-size: min(100%, 53rem);
-  margin-inline: auto;
-  padding: clamp(0.7rem, 2.8vw, 1.4rem) clamp(1.3rem, 7.7vw, 4rem) 0;
-}
-
-.content > :not(:first-child) {
-  margin-block-start: var(--rambagh-card-gap);
-}
-
-.previewTools {
-  display: grid;
-  justify-items: center;
-  gap: 0.55rem;
-  padding: 1.5rem 1rem 2.4rem;
-  text-align: center;
-}
-
-.previewTools a,
 .invalid a {
   display: inline-block;
   padding: 0.48rem 0.85rem;
@@ -104,19 +89,6 @@
   text-underline-offset: 0.22em;
   font-size: 1.075rem;
   font-weight: 600;
-}
-
-.previewTools > a {
-  border: 1px solid #927f50;
-  border-radius: 999px;
-  background: #f6f1de;
-  text-decoration: none;
-}
-
-.previewTools nav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
 }
 
 .invalid {

@@ -1,0 +1,27 @@
+.deck {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+.record {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.arm {
+  transform-box: view-box;
+  transform-origin: 351px 67px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .record {
+    animation: spin 12s linear infinite;
+  }
+  .arm {
+    transform: rotate(calc(var(--travel, 0) * 20deg));
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}

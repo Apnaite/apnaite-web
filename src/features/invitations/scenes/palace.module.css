@@ -1,0 +1,931 @@
+/* The stage stays still against the viewport. Only the artwork inside it moves. */
+.book[data-design] {
+  --body: var(--display, Journey), Georgia, serif;
+  --heading: var(--script, Journey), cursive;
+  --size: clamp(2.65rem, 11vw, 4.2rem);
+  --measure: min(86vw, 500px);
+  --edge: color-mix(in srgb, var(--gold) 45%, transparent);
+  font-size: clamp(1.12rem, 2.3vw, 1.35rem);
+  line-height: 1.32;
+}
+.book section:not([data-still]) .leaf {
+  width: var(--measure);
+}
+.book .text :is(h2, h3) {
+  text-wrap: balance;
+  margin: 0.19em auto 0.24em;
+}
+.book .text small:not(span small) {
+  letter-spacing: 0.2em;
+  margin-bottom: 0.76rem;
+}
+.book .text p {
+  margin-block: 0.48em;
+  max-width: 34ch;
+}
+.book .text form p {
+  font-size: 1rem;
+  line-height: 1.46;
+}
+.book .text :is(a, button, label) {
+  text-shadow: none;
+}
+.book .text :is(button, a):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.book .text dialog button {
+  color: #412220;
+}
+.book [data-act="album"] .text button[data-photo] {
+  min-width: 0;
+}
+.book [data-act="album"] .text button[data-photo]:hover {
+  outline-color: var(--gold);
+}
+.book :is([data-act="reply"], [data-act="wishes"]) .text h2 {
+  line-height: 1.15;
+}
+.book :is([data-act="reply"], [data-act="wishes"]) .text input,
+.book :is([data-act="reply"], [data-act="wishes"]) .text textarea {
+  color: #2e2323;
+}
+.book :is([data-act="reply"], [data-act="wishes"]) .text small {
+  color: inherit;
+}
+.book :is([data-act="reply"], [data-act="wishes"]) .text form button:disabled {
+  cursor: default;
+}
+.setting,
+.backdrop,
+.dust,
+.sides,
+.heavens,
+.halo,
+.garlands {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.setting {
+  --p: var(--travel, 0);
+  overflow: hidden;
+}
+.dust i {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff6ca;
+  box-shadow: 0 0 7px 2px #ffbe5988;
+}
+.dust i:nth-child(3n) {
+  width: 2px;
+  height: 2px;
+}
+.dust i:nth-child(5n)::before,
+.dust i:nth-child(5n)::after {
+  position: absolute;
+  content: "";
+  inset: -5px 1px;
+  background: #ffeed2;
+  border-radius: 100%;
+}
+.dust i:nth-child(5n)::after {
+  rotate: 90deg;
+}
+@keyframes flicker {
+  from {
+    opacity: 0.17;
+    transform: translateY(12px) scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-18px) scale(1.05);
+  }
+}
+@keyframes drift {
+  0% {
+    opacity: 0;
+    transform: translate(0, -8svh);
+  }
+  12%,
+  82% {
+    opacity: 0.82;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift), 108lvh) rotate(440deg);
+  }
+}
+@keyframes breeze {
+  from {
+    rotate: -4deg;
+  }
+  to {
+    rotate: 4deg;
+  }
+}
+@keyframes passing {
+  from {
+    opacity: 0.25;
+    transform: translateX(-12%);
+  }
+  to {
+    opacity: 0.85;
+    transform: translateX(12%);
+  }
+}
+@keyframes turn {
+  to {
+    rotate: 360deg;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dust i {
+    animation: flicker ease-in-out infinite alternate;
+  }
+  .setting[data-setting="shubh"] .dust i,
+  .setting[data-setting="aks"] .dust i {
+    animation-name: drift;
+    animation-direction: normal;
+    animation-timing-function: linear;
+  }
+  .garlands > div {
+    animation: breeze 3s ease-in-out alternate infinite;
+  }
+  .garlands > div:nth-child(2n) {
+    animation-delay: -2.4s;
+  }
+  .halo {
+    animation: passing 5s ease-in-out alternate infinite;
+  }
+  .heavens i::before {
+    animation: turn 35s linear infinite;
+  }
+}
+
+/* Shubh Vivah. A sheet of warm stationery lifts out of its folded pocket. */
+.book[data-design="shubh"] {
+  --heading: Journey, Georgia, serif;
+  --size: clamp(2.2rem, 8.6vw, 3.6rem);
+  --ink: #364025;
+  --gold: #835319;
+  --paper: #fff8e5;
+  --reply-ink: #384227;
+  --reply-paper: #fffaec;
+}
+.setting[data-setting="shubh"] {
+  background: #d4c5a1;
+}
+.setting[data-setting="shubh"] .backdrop {
+  background:
+    linear-gradient(#2830141c, #50461a31),
+    url(/images/invitation-templates/shubh-vivah/mandap-mobile.webp) center/cover;
+  transform: scale(calc(1.2 - var(--p) * 0.2));
+}
+@media (min-aspect-ratio: 4/5) {
+  .setting[data-setting="shubh"] .backdrop {
+    background-image:
+      linear-gradient(#28301421, #50461a31),
+      url(/images/invitation-templates/shubh-vivah/mandap.webp);
+  }
+}
+.garlands {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  padding-inline: 2vw;
+}
+.garlands > div {
+  display: grid;
+  justify-items: center;
+  transform-origin: 50% 0;
+}
+.garlands > div:nth-child(2) {
+  margin-right: 58vw;
+}
+.garlands > div > i {
+  width: clamp(14px, 1.65vw, 26px);
+  aspect-ratio: 1;
+  border-radius: 43% 52% 47% 51%;
+  margin-top: -2px;
+  background:
+    repeating-conic-gradient(#ffdb6322 0 16deg, #54241640 17deg 26deg),
+    radial-gradient(circle at 35% 30%, #ffdf66, #e7900e 43%, #ca5a01 73%);
+  box-shadow: 0 2px 4px #7c390350;
+}
+.garlands i:nth-child(4n) {
+  background: #ffedbd;
+  scale: 0.84;
+  box-shadow: inset -3px -2px 3px #dcab63;
+}
+.garlands i:nth-child(5n) {
+  background: #7f813d;
+  scale: 1.15 0.7;
+}
+.garlands > div::after {
+  content: "";
+  width: 15px;
+  height: 28px;
+  background: linear-gradient(85deg, #3b522d, #8ba254);
+  border-radius: 100% 0 90% 10%;
+  rotate: -17deg;
+}
+.setting[data-setting="shubh"] .dust i,
+.setting[data-setting="aks"] .dust i {
+  top: 0 !important;
+  border-radius: 80% 0 90% 18%;
+  width: 9px;
+  height: 15px;
+  background: linear-gradient(40deg, #e66d07, #ffcd4b);
+  box-shadow: none;
+}
+.setting:is([data-setting="shubh"], [data-setting="aks"]) .dust i::before,
+.setting:is([data-setting="shubh"], [data-setting="aks"]) .dust i::after {
+  display: none;
+}
+.book[data-design="shubh"] section:not([data-still]) .leaf {
+  background: linear-gradient(111deg, #fffef3, #fff8e7 64%, var(--tint, #f8edcd));
+  border: 1px solid #9b7539;
+  box-shadow:
+    0 12px 34px #33260342,
+    inset 0 0 0 8px #fff8e988,
+    inset 0 0 0 9px #d6be91;
+  padding: 2.1rem min(7vw, 42px) 3.6rem;
+}
+.book[data-design="shubh"] [data-print="haldi"] {
+  --tint: #fad36c;
+}
+.book[data-design="shubh"] [data-print="mehendi"] {
+  --tint: #c1d182;
+}
+.book[data-design="shubh"] [data-print="sangeet"] {
+  --tint: #eab2a1;
+}
+.book[data-design="shubh"] .text :is(h2, h3) {
+  font-style: italic;
+  line-height: 1.05;
+}
+.book[data-design="shubh"] .text :is(button:not([data-photo]), a) {
+  border-radius: 5px;
+}
+.seal {
+  width: min(184px, 82%);
+  overflow: visible;
+  margin: 0 auto 1.25rem;
+}
+.seal [data-seal] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.pocket {
+  position: absolute;
+  pointer-events: none;
+  bottom: -11px;
+  left: -3%;
+  width: 106%;
+  height: min(30%, 138px);
+  transform-origin: bottom;
+  overflow: hidden;
+}
+.pocket i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(18deg, #e6c98b, #fbebc7 45%, #cba468);
+  clip-path: polygon(0 0, 56% 100%, 0 100%);
+  transform-origin: bottom;
+}
+.pocket i + i {
+  transform: scaleX(-1);
+  background: linear-gradient(38deg, #e2bf80, #f9edd1 55%, #cea574);
+}
+.book[data-design="shubh"] .text {
+  position: relative;
+}
+
+/* Sheesh Mahal. Facets reflect amber light above a midnight courtyard. */
+.book[data-design="sheesh"] {
+  --body: var(--sheesh-serif);
+  --heading: var(--sheesh-script);
+  --gold: #eacf92;
+  --ink: var(--sheesh-ink);
+  --paper: #201431;
+  --reply-ink: #fff3e8;
+  --reply-paper: #241937;
+  --reply-gold: #e5ba76;
+  --size: clamp(3.1rem, 12vw, 4.8rem);
+}
+.setting[data-setting="sheesh"] {
+  background: #201630 url(/images/invitation-templates/sheesh-mahal/paper.jpg);
+}
+.setting[data-setting="sheesh"] .backdrop {
+  background:
+    linear-gradient(#170e2f48, #160f2f94),
+    url(/images/invitation-templates/sheesh-mahal/opening-last.webp) center top/100% 115% no-repeat;
+  mask-image: linear-gradient(#000, #0009 46%, transparent 92%);
+  transform: scale(calc(1.12 - 0.11 * var(--p)));
+}
+.halo {
+  background: radial-gradient(ellipse at 50% 0%, #ffe09645, transparent 50%);
+}
+.book[data-design="sheesh"] .leaf {
+  --measure: min(87%, 456px);
+  text-shadow: 0 2px 11px #14091d;
+}
+.book[data-design="sheesh"] section:not([data-still]) .leaf::before {
+  content: "";
+  position: absolute;
+  inset: -22% -33%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse closest-side, #181027 33%, #1b102bd6 63%, transparent 99%);
+}
+.book[data-design="sheesh"] .text :is(button:not([data-photo]), a) {
+  background: #ead193;
+  color: #25152d;
+}
+.book[data-design="sheesh"] .text form span button {
+  background: transparent;
+  color: inherit;
+}
+.book[data-design="sheesh"] .text [data-photo] {
+  border-radius: 50% 50% 4px 4px/35% 35% 4px 4px;
+}
+.hall {
+  margin-bottom: 1.2rem;
+}
+.facets {
+  width: 142px;
+  margin: auto;
+  overflow: visible;
+}
+.facets [data-mirror] {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.divider {
+  margin: 0.6rem auto 0;
+  width: 133px;
+  aspect-ratio: 5;
+  background: url(/images/invitation-templates/sheesh-mahal/divider.webp) center/contain no-repeat;
+}
+.facets + .divider {
+  display: none;
+}
+.arch {
+  width: min(45%, 20svh);
+  aspect-ratio: 1;
+  margin: auto;
+  background: var(--plate) center/contain no-repeat;
+  position: relative;
+  overflow: hidden;
+}
+[data-act="venue"] .arch {
+  width: min(100%, 317px);
+  aspect-ratio: 2/1;
+  background-size: cover;
+  mask-image: radial-gradient(ellipse closest-side, #000 74%, transparent 128%);
+}
+.arch i {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 62%, #ffec91a8, transparent 49%);
+  opacity: 0;
+}
+.book[data-design="sheesh"] [data-act="welcome"] .text small:first-child {
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+}
+
+/* Aks. The enamel leaves meet at the centre of the jewelled glass. */
+.book[data-design="aks"] {
+  --ink: #fff0db;
+  --gold: #ffcf8e;
+  --paper: #551226;
+  --reply-ink: #541426;
+  --reply-paper: #fff2d8;
+  --reply-gold: #965731;
+}
+.setting[data-setting="aks"] {
+  background: #410815;
+}
+.setting[data-setting="aks"] .backdrop {
+  background:
+    linear-gradient(#30030ecc, #5707186b, #27020670),
+    url(/images/invitation-templates/jaipur/velvet.webp) center/cover;
+  transform: scale(calc(1.15 - 0.14 * var(--p)));
+}
+.setting[data-setting="aks"] .dust i {
+  background: linear-gradient(30deg, #82142e, #ec7074);
+  width: 11px;
+  height: 16px;
+}
+.sides i {
+  position: absolute;
+  top: -22%;
+  height: 140%;
+  width: 24%;
+  border: 3px double #ffc36952;
+  outline: 1px solid #ffc36935;
+  outline-offset: 14px;
+  border-radius: 50%;
+  transform: translateX(calc(18% * var(--p)));
+}
+.sides i:first-child {
+  left: -20%;
+}
+.sides i:last-child {
+  right: -20%;
+  scale: -1 1;
+}
+.book[data-design="aks"] .leaf {
+  --measure: min(85vw, 530px);
+  text-shadow: 0 1px 8px #330300;
+}
+.book[data-design="aks"] .text :is(h2, h3) {
+  color: #ffdfa4;
+  line-height: 1.17;
+}
+.book[data-design="aks"] [data-still] .text h2 {
+  color: #58142a;
+}
+.book[data-design="aks"] .text [data-photo] {
+  border-radius: 50%;
+}
+.mirror {
+  position: relative;
+  width: clamp(130px, min(53vw, 24svh), 245px);
+  aspect-ratio: 1;
+  margin: 0 auto clamp(1.4rem, 3.2svh, 2rem);
+  border-radius: 50%;
+  padding: 10px;
+  border: 3px double #ffce71;
+  box-shadow:
+    0 10px 26px #20020299,
+    0 0 0 1px #5b2215;
+  background: repeating-conic-gradient(
+    #f2c279 0 1deg,
+    #671e0d 1deg 3deg,
+    #ffcb71 3deg 4deg,
+    #b96b22 5deg 6deg
+  );
+}
+.mirror::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border: 1px dashed #d39951;
+  border-radius: inherit;
+}
+.enamel {
+  position: relative;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  isolation: isolate;
+  background: #e9b971 var(--plate) center/cover;
+  border: 2px solid #ffdc98;
+}
+.gleam {
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(
+    105deg,
+    transparent 32%,
+    #fffcec44 39%,
+    #fffbe2bd 46%,
+    transparent 54%
+  );
+  opacity: 0;
+}
+.ruby {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50% -50%;
+  width: 14%;
+  aspect-ratio: 1;
+  rotate: 45deg;
+  border: 4px double #ffe29f;
+  border-radius: 58% 10%;
+  background: radial-gradient(circle at 25% 42%, #ffac7c, #af1428 40%, #3c0314 69%);
+  box-shadow: 0 0 4px #69250b;
+}
+.ruby:last-child {
+  top: 100%;
+  width: 11%;
+}
+.shutter {
+  position: absolute;
+  width: 50.3%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  background: radial-gradient(ellipse at 100% 50%, #c98535, #710e17 46%, #411123);
+  border-right: 2px solid #ffd380;
+  transform-origin: left center;
+  transform: perspective(420px) rotateY(92deg);
+}
+.shutter::after {
+  content: "";
+  position: absolute;
+  inset: 12% -70% 12% 30%;
+  border: 4px double #f9c575;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#f4bb564d 0 4deg, transparent 4deg 15deg);
+}
+.shutter:last-child {
+  left: 100%;
+  scale: -1 1;
+}
+@media (min-width: 850px) {
+  .book[data-design="aks"] section:not([data-still]) .leaf {
+    --measure: min(80vw, 980px);
+    display: grid;
+    align-items: center;
+    grid-template-columns: 42% minmax(0, 1fr);
+    gap: 6%;
+  }
+  .book[data-design="aks"] section:not([data-still]) .mirror {
+    width: min(30vw, 37svh);
+    margin: auto;
+  }
+  .book[data-design="aks"] section:nth-child(odd):not([data-still]) .leaf {
+    grid-template-columns: minmax(0, 1fr) 42%;
+  }
+  .book[data-design="aks"] section:nth-child(odd) .mirror {
+    order: 2;
+  }
+}
+
+/* Waqt. Each pocket watch comes to rest at the local time of its event. */
+.book[data-design="waqt"] {
+  --ink: #faf2db;
+  --gold: #ecc581;
+  --paper: #111a41;
+  --reply-ink: #fff2ce;
+  --reply-paper: #111834;
+  --reply-gold: #e8b464;
+}
+.setting[data-setting="waqt"] {
+  background: radial-gradient(ellipse at 50% 26%, #242a55, #090a23 80%);
+}
+.setting[data-setting="waqt"] .backdrop {
+  background: url(/images/invitation-templates/jaipur/night.webp) center bottom/100% 100% no-repeat;
+  width: min(100%, 91lvh);
+  margin: auto;
+  transform: scale(calc(1.05 + 0.23 * var(--p))) translateY(calc(var(--p) * -8%));
+}
+.heavens {
+  background: radial-gradient(ellipse at 50% 46%, #070b24eb 10%, #08102bbb 39%, transparent 69%);
+}
+.heavens i {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  translate: -50% -50%;
+  width: max(55vw, 92svh);
+  aspect-ratio: 1;
+  border: 1px solid #ebc1724a;
+  border-radius: 50%;
+  transform: rotate(calc(var(--p) * 465deg));
+}
+.heavens i:last-child {
+  width: max(78vw, 118svh);
+  border-style: dashed;
+  transform: rotate(calc(130deg - var(--p) * 455deg));
+}
+.heavens i::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 1%, #fffbc9 0 0.5%, #ebca7244 0.8%, transparent 2.5%);
+}
+.heavens i::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  translate: -50% -50%;
+  width: 23px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow:
+    inset 6px -4px 1px #ffe997,
+    0 0 18px #f7c87883;
+}
+.book[data-design="waqt"] .leaf {
+  text-shadow: 0 2px 8px #00082d;
+}
+.book[data-design="waqt"] .text :is(h2, h3) {
+  font: italic 500 clamp(2rem, 8vw, 3.55rem)/1.14 var(--display);
+  color: #ffe6ae;
+}
+.book[data-design="waqt"] .text [data-photo] {
+  border-radius: 100%;
+  aspect-ratio: 1;
+}
+.orbit {
+  position: relative;
+  width: clamp(135px, min(47vw, 24svh), 236px);
+  aspect-ratio: 1;
+  margin: 0 auto 1.35rem;
+}
+.orbit > i {
+  position: absolute;
+  inset: 12% 0 -5%;
+  border: 1px solid #ebc17252;
+  border-radius: 50%;
+}
+.orbit > i::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  translate: -50% -50%;
+  width: 9px;
+  aspect-ratio: 1;
+  rotate: 45deg;
+  background: #fff1ac;
+  box-shadow: 0 0 12px 4px #fff6c699;
+}
+.watch {
+  position: absolute;
+  inset: 0;
+  background: url(/images/invitation-templates/jaipur/clock.webp) center/contain no-repeat;
+}
+.watch svg {
+  width: 66%;
+  position: absolute;
+  left: 16.6%;
+  top: 25.2%;
+  overflow: visible;
+}
+.watch path {
+  transform-origin: center;
+  transform-box: view-box;
+}
+.dance {
+  position: absolute;
+  inset: 10% 5% 0;
+  background: url(/images/invitation-templates/jaipur/moonlight.webp) center 12% / cover;
+  border-radius: 50%;
+  border: 4px double #ffd684;
+}
+@media (min-aspect-ratio: 1/1) {
+  .setting[data-setting="waqt"] .backdrop {
+    mask-image: linear-gradient(90deg, transparent, #000 22% 78%, transparent);
+  }
+}
+
+/* First Print. Frames feed through the sprockets while the paper develops. */
+.book[data-design="first-print"] {
+  --ink: #39251d;
+  --gold: #945421;
+  --paper: #fffaef;
+  --reply-ink: #193c33;
+  --reply-paper: #fff5e0;
+  --reply-gold: #9d5224;
+  --size: clamp(2rem, 7.6vw, 3rem);
+  --heading: var(--display);
+  font-size: clamp(1.07rem, 2.15vw, 1.23rem);
+}
+.setting[data-setting="first-print"] {
+  background: #aa7d55;
+}
+.setting[data-setting="first-print"] .backdrop {
+  background:
+    linear-gradient(100deg, #66320d29, #e0c48c44),
+    url(/images/invitation-templates/jaipur/camera-silk.webp) center/cover;
+  transform: scale(calc(1.15 - var(--p) * 0.14));
+}
+.reel {
+  position: absolute;
+  top: -34lvh;
+  left: max(-8%, calc(50% - 520px));
+  width: clamp(155px, 25vw, 320px);
+  background: #231b16;
+  display: grid;
+  grid-template-rows: repeat(12, 1fr);
+  row-gap: 8px;
+  padding-inline: 21px;
+  box-shadow: 0 1px 8px #30140052;
+  transform: rotate(-11deg) translateY(calc(-1 * var(--p) * (100% - 163lvh)));
+}
+.reel::before,
+.reel::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 5px;
+  width: 10px;
+  background: repeating-linear-gradient(#dcc1a0 0 7px, transparent 7px 16px);
+}
+.reel::after {
+  left: auto;
+  right: 5px;
+}
+.reel div {
+  aspect-ratio: 0.85;
+  background: center/cover;
+  opacity: 0.82;
+}
+.book[data-design="first-print"] section:not([data-still]) .leaf {
+  --measure: min(82vw, 424px);
+  padding: min(4vw, 22px) min(4vw, 22px) 2rem;
+  background: linear-gradient(124deg, #fffef5, #fff4dc);
+  box-shadow:
+    0 2px 3px #51290055,
+    0 18px 32px #35130659;
+  rotate: -1.8deg;
+}
+.book[data-design="first-print"] section:nth-child(odd):not([data-still]) .leaf {
+  rotate: 2.25deg;
+}
+.book[data-design="first-print"] .text {
+  padding-inline: 0.38rem;
+}
+.book[data-design="first-print"] .text :is(h2, h3) {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.book[data-design="first-print"] .text :is(button:not([data-photo]), a) {
+  border-radius: 4px;
+}
+.book[data-design="first-print"] .text small:not(span small) {
+  font-family: ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+}
+.book[data-design="first-print"] .text [data-photo] {
+  outline-offset: 2px;
+  rotate: -4deg;
+}
+.book[data-design="first-print"] .text [data-photo] + [data-photo] {
+  rotate: 3deg;
+}
+.book[data-design="first-print"] .text > button,
+.book[data-design="first-print"] .text form > button,
+.book[data-design="first-print"] .text a {
+  background: #17463e;
+  color: #fff8e8;
+}
+.develop {
+  position: relative;
+  margin: 0 auto 1.35rem;
+  transform-origin: top;
+}
+.exposure {
+  position: relative;
+  height: clamp(142px, 26svh, 282px);
+  background: #291e17 var(--plate) center/cover;
+}
+[data-print] .exposure {
+  height: clamp(124px, 21svh, 230px);
+  background-position: center 58%;
+}
+[data-act="photos"] .exposure,
+[data-act="album"] .exposure {
+  background-color: #e8cca1;
+  background-size: contain;
+  background-repeat: no-repeat;
+  height: clamp(104px, 16svh, 156px);
+}
+.exposure i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(140deg, #ffeecc, #826b52);
+  opacity: 0;
+}
+.tape {
+  position: absolute;
+  top: 0;
+  left: 48%;
+  width: 30%;
+  height: 28px;
+  background: #e3cf99ac;
+  rotate: -7deg;
+  translate: -50% -85%;
+  border-inline: 1px dashed #ddc894;
+}
+@media (min-width: 860px) {
+  .book[data-design="first-print"] section:not([data-still]) .leaf {
+    --measure: min(78vw, 860px);
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1fr);
+    gap: 1.8rem;
+    padding: 1.6rem 2rem;
+  }
+  .book[data-design="first-print"] .develop {
+    width: 100%;
+    margin: 0;
+  }
+  .book[data-design="first-print"] .exposure {
+    height: auto;
+    aspect-ratio: 4/5;
+  }
+  .book[data-design="first-print"] [data-act="album"] .exposure,
+  .book[data-design="first-print"] [data-act="photos"] .exposure {
+    aspect-ratio: 1;
+  }
+  .book[data-design="first-print"] .tape {
+    height: 32px;
+    translate: -50% -114%;
+  }
+}
+@media (max-width: 360px) {
+  .book[data-design] .text small:not(span small) {
+    font-size: 0.59rem;
+    letter-spacing: 0.14em;
+  }
+  .book[data-design] .text form span:first-child {
+    font-size: 0.88rem;
+  }
+  .book[data-design] .text form span small {
+    font-size: 0.74rem;
+  }
+  .book[data-design] .text form span button {
+    height: 38px;
+    width: 38px;
+  }
+  .book[data-design="first-print"] .text :is(a, button) {
+    padding-inline: 0.8rem;
+  }
+}
+
+.inside {
+  position: absolute;
+  inset: 25.5% 17.5% 9.8% 17%;
+  border-radius: 50%;
+  background: var(--plate) center/cover;
+  border: 2px double #e3a64c;
+  box-shadow: inset 0 0 14px #4d270876;
+}
+.book[data-design="aks"] :is([data-act="photos"], [data-act="album"], [data-act="finale"]) .enamel,
+.book[data-design="waqt"] :is([data-act="album"], [data-act="photos"]) .inside {
+  background-position: center 14%;
+}
+.book[data-design="first-print"] [data-act="welcome"] .exposure {
+  background-position: center 10%;
+}
+.book[data-design="first-print"] [data-act="finale"] .exposure {
+  background-position: center 41%;
+}
+.book[data-design="shubh"] [data-photo]:last-child {
+  background-position: 64% center;
+}
+.book[data-design="shubh"] .text [data-photo] {
+  border: 5px solid #fffef9;
+  box-shadow: 0 3px 6px #5a43083d;
+  rotate: -3deg;
+}
+.book[data-design="shubh"] .text [data-photo] + [data-photo] {
+  rotate: 4deg;
+}
+.book[data-design="shubh"] [data-print="mehendi"] .seal path {
+  color: #55753e;
+}
+.book[data-design="shubh"] [data-print="wedding"] .seal path {
+  color: #9b3920;
+}
+.book[data-design="sheesh"] .text a.song {
+  background: none;
+  color: #f8d695;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 1.04rem;
+  display: inline-block;
+  margin-top: 0.6rem;
+}
+@keyframes lightLeak {
+  0%,
+  15% {
+    opacity: 0;
+    transform: translateX(-80%);
+  }
+  42% {
+    opacity: 0.45;
+  }
+  76%,
+  100% {
+    opacity: 0;
+    transform: translateX(90%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .book [data-act="finale"] .exposure {
+    overflow: hidden;
+  }
+  .book [data-act="finale"]:not([data-backstage]) .exposure::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(107deg, transparent 25%, #ffda7b9f, #fff2cead 49%, transparent 67%);
+    animation: lightLeak 5s ease-in-out infinite;
+  }
+}

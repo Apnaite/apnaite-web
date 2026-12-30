@@ -1,122 +1,189 @@
-import type { Chapter } from "./content";
 import { createLake } from "./art/lake";
 
-// The scene clock is independent from form updates. Keep it alive even
-// when the host edits the date or changes a function's title mid-transition.
+// Map actual sections, not a fixed wedding itinerary. A guest may have just
+// one event, or several at the same stop, and the RSVP can grow as they fill it.
+const views: Record<string, number> = {
+  welcome: 1,
+  story: 1.32,
+  date: 1.64,
+  gathering: 2,
+  dance: 3,
+  vows: 4,
+  venue: 5,
+  album: 5.23,
+  reply: 5.52,
+  wishes: 5.62,
+  photos: 5.72,
+  contact: 5.87,
+  finale: 6,
+};
+const arrivalTime = 2.15;
+const smooth = (x: number) => x * x * (3 - 2 * x);
+
 export function voyage(
   canvas: HTMLCanvasElement,
   texture: HTMLElement,
-  words: HTMLElement,
-  onStop: (stop: number) => void,
+  book: HTMLElement,
   onReady: (success: boolean) => void,
+  onArrival: () => void,
 ) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let frame = 0,
+    last = 0,
+    clock = 0,
     ready = false,
+    visible = true,
     disposed = false,
+    arrived = false;
+  let position = 0,
     dirty = true,
-    current = 0,
-    shown = 0;
-  const lake = createLake(canvas, texture, () => {
-    dirty = true;
-  });
-  let clock = 0,
-    last = performance.now(),
-    start = 0,
-    duration = 0,
-    pos = 0,
-    target = 0,
-    from = 0;
+    stops: { y: number; scene: number }[] = [];
+  const lake = createLake(canvas, texture, schedule);
+
+  function schedule() {
+    if (!frame && !disposed && ready && visible && !document.hidden)
+      frame = requestAnimationFrame(render);
+  }
+
   function resize() {
     lake.resize();
-    dirty = true;
+    measure();
   }
-  const observer = new ResizeObserver(resize);
-  observer.observe(canvas);
-  function render(t: number) {
-    frame = requestAnimationFrame(render);
-    const dt = Math.min(80, Math.max(0, t - last));
-    last = t;
-    if (document.hidden || !ready || (reduced.matches && !dirty && !duration)) return;
-    clock += dt / 1000;
-    const smooth = (v: number) => {
-      const x = Math.min(1, Math.max(0, v));
-      return x * x * (3 - 2 * x);
-    };
-    const q = reduced.matches || !duration ? 1 : Math.max(0, Math.min(1, (t - start) / duration));
-    const u = q < 0.5 ? 4 * q ** 3 : 1 - (-2 * q + 2) ** 3 / 2;
-    pos = from + (target - from) * u;
-    const direction = Math.sign(target - from);
-    const alpha = q < 0.48 ? 1 - smooth(q / 0.25) : smooth((q - 0.49) / 0.46);
-    words.style.opacity = String(alpha);
-    words.style.transform =
-      "translateX(" + (q < 0.48 ? -1 : 1) * direction * 28 * (1 - alpha) + "px)";
-    if (shown !== current && q >= 0.48) {
-      shown = current;
-      onStop(current);
+
+  function measure() {
+    // Read only the static slots when the layout changes, never a moving card.
+    const height = window.innerHeight;
+    stops = [{ y: 0, scene: 0 }];
+    for (const slot of book.querySelectorAll<HTMLElement>("#journey section[data-act]")) {
+      const rect = slot.getBoundingClientRect();
+      if (!rect.height) continue;
+      const scene = views[slot.dataset.act!] ?? stops[stops.length - 1].scene;
+      // Hold the same view throughout tall chapters.
+      const start = window.scrollY + rect.top;
+      const end = start + rect.height - height;
+      stops.push({ y: start, scene });
+      if (end > start) stops.push({ y: end, scene });
     }
-    if (q >= 1) duration = 0;
-    lake.render(
-      clock,
-      pos,
-      reduced.matches ? 1 : smooth(clock / 2.15),
-      Math.sin(q * Math.PI) * direction,
-      reduced.matches,
-    );
     dirty = false;
+    schedule();
   }
-  function jump(index: number, stop: Chapter, immediate = false) {
-    current = index;
-    start = performance.now();
-    from = pos;
-    target = stop.scene;
-    duration =
-      immediate || reduced.matches
-        ? 0
-        : from === target
-          ? 600
-          : 1600 + Math.abs(target - from) * 215;
-    if (immediate) {
-      shown = index;
-      onStop(index);
+
+  function camera(y: number) {
+    for (let i = 1; i < stops.length; i++) {
+      const a = stops[i - 1],
+        b = stops[i];
+      if (y > b.y) continue;
+      const p = Math.max(0, (y - a.y) / Math.max(1, b.y - a.y));
+      const t = reduced.matches ? Math.round(p) : smooth(p);
+      return a.scene + (b.scene - a.scene) * t;
     }
-    dirty = true;
+    return stops[stops.length - 1].scene;
   }
+
+  function render(now: number) {
+    frame = 0;
+    if (disposed || document.hidden || !visible) return;
+    if (dirty) measure();
+    const dt = last ? Math.min(0.064, Math.max(0, (now - last) / 1000)) : 0;
+    last = now;
+    if (!reduced.matches) clock += dt;
+    const to = camera(window.scrollY);
+    const before = position;
+    // A small amount of inertia on the boat only. The text follows the finger.
+    position =
+      reduced.matches || Math.abs(to - position) < 0.0001
+        ? to
+        : position + (to - position) * (1 - Math.exp(-dt * 20));
+    const night = position >= 2.6;
+    const wasNight = before >= 2.6;
+    if (night !== wasNight) book.toggleAttribute("data-night", night);
+    const wake = dt > 0 && !reduced.matches ? Math.tanh(((position - before) / dt) * 0.55) : 0;
+    const intro = arrived || reduced.matches ? 1 : smooth(Math.min(1, clock / arrivalTime));
+    lake.render(clock, position, intro, wake, reduced.matches);
+    if (!arrived && intro >= 1) {
+      arrived = true;
+      onArrival();
+    }
+    if (!reduced.matches) schedule();
+  }
+
+  function visibility() {
+    last = 0;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    schedule();
+  }
+  const visibilityObserver = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    visibility();
+  });
+  visibilityObserver.observe(canvas);
+  const viewport = new ResizeObserver(resize);
+  viewport.observe(canvas);
+  const layout = new ResizeObserver(measure);
+  layout.observe(book);
+  // A host can replace an event without changing the height of the page.
+  const edits = new MutationObserver((records) => {
+    if (
+      records.every(
+        (change) =>
+          change.type === "childList" &&
+          ![...change.addedNodes, ...change.removedNodes].some((node) => node instanceof Element),
+      )
+    )
+      return;
+    dirty = true;
+    schedule();
+  });
+  const timeline = book.querySelector("#journey");
+  if (timeline)
+    edits.observe(timeline, {
+      childList: true,
+      attributes: true,
+      subtree: true,
+      attributeFilter: ["data-act"],
+    });
+  window.addEventListener("scroll", schedule, { passive: true });
+  document.addEventListener("visibilitychange", visibility);
+  reduced.addEventListener("change", visibility);
   resize();
-  reduced.addEventListener("change", resize);
   lake.ready.then(
     () => {
       if (disposed) return;
       ready = true;
-      last = performance.now();
-      render(last);
       onReady(true);
+      schedule();
     },
     () => {
       if (!disposed) onReady(false);
     },
   );
   return {
-    get busy() {
-      return duration > 0;
+    replay() {
+      clock = position = last = 0;
+      book.removeAttribute("data-night");
+      arrived = false;
+      schedule();
     },
-    get index() {
-      return current;
-    },
-    jump,
-    replay(stop: Chapter) {
-      clock = 0;
-      jump(0, stop, true);
+    finish() {
+      arrived = true;
+      clock = Math.max(clock, arrivalTime);
+      schedule();
     },
     lamp(x: number, y: number) {
       lake.floatLight(x, y, clock);
-      dirty = true;
+      schedule();
     },
     dispose() {
       disposed = true;
       cancelAnimationFrame(frame);
-      observer.disconnect();
-      reduced.removeEventListener("change", resize);
+      layout.disconnect();
+      viewport.disconnect();
+      visibilityObserver.disconnect();
+      edits.disconnect();
+      document.removeEventListener("visibilitychange", visibility);
+      window.removeEventListener("scroll", schedule);
+      reduced.removeEventListener("change", visibility);
     },
   };
 }
