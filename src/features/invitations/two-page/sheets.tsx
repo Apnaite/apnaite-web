@@ -1,9 +1,13 @@
 "use client";
 
-import { ArrowDown, MapPin, MessageCircle } from "lucide-react";
+import { ArrowDown, MapPin, MessageCircle, Send } from "lucide-react";
 import Image from "next/image";
-import { useId, useRef, type Ref } from "react";
+import { useId, useRef, useState, type Ref } from "react";
 
+import { Dialog } from "@/components/ui/dialog";
+import { useGuestMode } from "../components/editor-preview";
+import { useRsvpLink } from "../events/guest-rsvp";
+import { LiveReply } from "../scenes/live-reply";
 import { scheduleTime } from "../bloom/calendar";
 import type { CardDesign } from "./content";
 import { coverDate, type CardDetails } from "./details";
@@ -25,6 +29,10 @@ export function CardDetailSheet({
   headingAs?: "h2" | "p";
 }) {
   const headingId = useId();
+  const { framed } = useGuestMode(false);
+  const saved = useRsvpLink();
+  const link = framed ? null : saved;
+  const [replyOpen, setReplyOpen] = useState(false);
   const location = details.venue + ", " + details.address;
   const maps = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(location);
   const reply = encodeURIComponent(
@@ -71,6 +79,16 @@ export function CardDetailSheet({
         </dl>
         {details.note && <p className={styles.note}>{details.note}</p>}
         <div className={styles.detailActions}>
+          {link && (
+            <button
+              className={styles.rsvp}
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => setReplyOpen(true)}
+            >
+              <Send size={15} aria-hidden /> RSVP
+            </button>
+          )}
           <a href={maps} target="_blank" rel="noreferrer">
             <MapPin size={15} aria-hidden /> Directions
           </a>
@@ -80,11 +98,22 @@ export function CardDetailSheet({
               target="_blank"
               rel="noreferrer"
             >
-              <MessageCircle size={15} aria-hidden /> RSVP on WhatsApp
+              <MessageCircle size={15} aria-hidden /> {link ? "WhatsApp host" : "RSVP on WhatsApp"}
             </a>
           )}
         </div>
       </div>
+      {link && (
+        <Dialog
+          open={replyOpen}
+          onOpenChange={setReplyOpen}
+          aria-label="RSVP"
+          closeLabel="Close RSVP"
+          className={styles.replyDialog}
+        >
+          {replyOpen && <LiveReply key={link.token} link={link} hostPhone={details.whatsapp} />}
+        </Dialog>
+      )}
     </section>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { isPreviewFrame } from "../components/editor-preview";
 import { reportOpened } from "./api";
 import type { InvitationViewer } from "./types";
 
@@ -22,7 +23,7 @@ export function GuestArrival({
 
   useEffect(() => {
     // Once per page load, also under React's development double-run.
-    if (!reported.has(linkToken)) {
+    if (!isPreviewFrame() && !reported.has(linkToken)) {
       reported.add(linkToken);
       reportOpened(linkToken);
     }

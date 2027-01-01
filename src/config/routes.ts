@@ -48,6 +48,8 @@ export const routes = {
    */
   manageInvitation: (eventId: string, manageToken?: string) =>
     `/manage/${eventId}` + (manageToken ? `#key=${manageToken}` : ""),
+  manageRsvps: (eventId: string, manageToken?: string) =>
+    `/manage/${eventId}?tab=rsvps` + (manageToken ? `#key=${manageToken}` : ""),
   /** The signed-in host's drafts, invitations and recently viewed designs. */
   dashboard: "/dashboard",
   /** The old address of the dashboard; it redirects there. */

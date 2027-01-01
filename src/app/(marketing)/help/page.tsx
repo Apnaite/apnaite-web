@@ -17,8 +17,12 @@ export default function HelpPage() {
           text: "Once your invitation is saved, use its share link to invite guests on WhatsApp or another messaging app. Check the link before sending and share management links only with trusted people.",
         },
         {
+          title: "Track RSVPs",
+          text: "Open your private edit link and select RSVPs. Choose a function for its adult and child counts, or choose Pending to prepare a WhatsApp reminder. Use personal links to track each household. Shared links only show households once they reply.",
+        },
+        {
           title: "Respond to an invitation",
-          text: "Open the link sent by your host, review the event details and follow the RSVP prompts. If you have a question about the event or need a new link, contact your host.",
+          text: "Open the link sent by your host, review the event details and follow the RSVP prompts. Reopen your link to update your reply. For a shared invitation, use the same browser on the same device. If you have a question about the event or need a new link, contact your host.",
         },
         {
           title: "Sign in or find your invitations",

@@ -1,7 +1,7 @@
 "use client";
 
 import { track } from "@/lib/analytics";
-import { Check, KeyRound, Link2, MessageCircle, Trash2 } from "lucide-react";
+import { Check, KeyRound, Link2, MessageCircle, Trash2, UsersRound } from "lucide-react";
 import { Link } from "@/components/ui/link";
 import { useId, useRef, useState } from "react";
 
@@ -186,6 +186,15 @@ export function PublishPanel({ publishing, content, shareMessage, isLocal, onDel
         <MessageCircle aria-hidden /> Share on WhatsApp
       </Button>
       <CopyField label="Guest link" value={guestUrl} />
+      <Button
+        href={routes.manageRsvps(saved.eventId, saved.manageToken)}
+        target="_blank"
+        rel="noreferrer"
+        prefetch={false}
+        variant="outline"
+      >
+        <UsersRound aria-hidden /> View RSVP dashboard
+      </Button>
       {/* Opened from the account, there is no key to show: the account is the way back in. */}
       {saved.manageToken ? (
         <div className="grid gap-2 rounded-md border border-border p-3">

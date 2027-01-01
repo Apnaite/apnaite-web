@@ -1,8 +1,11 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { CalendarPlus, Camera, Download, Minus, Plus, Send, Share2 } from "lucide-react";
+import { CalendarPlus, Camera, Minus, Plus, Send } from "lucide-react";
 import { scheduleTime, weddingCalendar } from "../bloom/calendar";
 import type { BloomInvitation } from "../bloom/content";
 import { useGuestMode } from "../components/editor-preview";
+import { useRsvpLink } from "../events/guest-rsvp";
+import { LiveReply } from "./live-reply";
+import { ReplyActions } from "./reply-actions";
 import s from "./journey.module.css";
 
 export function Countdown({
@@ -89,54 +92,16 @@ function previousReply(key: string, events: BloomInvitation["events"]): Draft | 
   return null;
 }
 
-function ReplyActions({ text }: { text: string }) {
-  const [status, setStatus] = useState("");
-  async function share() {
-    setStatus("");
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: "Wedding RSVP", text });
-        setStatus("Check your conversation to confirm delivery.");
-        return;
-      } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError") return;
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(text);
-      setStatus("Reply copied. Paste it into a message to share it.");
-    } catch {
-      setStatus("Select and copy the reply above, or download it to share.");
-    }
-  }
-  return (
-    <>
-      <button type="button" className={s.button} onClick={share}>
-        <Share2 size={16} />
-        Share reply
-      </button>
-      <a
-        className={s.button}
-        download="Wedding-RSVP.txt"
-        href={"data:text/plain;charset=utf-8," + encodeURIComponent(text)}
-      >
-        <Download size={16} />
-        Download reply
-      </a>
-      {status && <p>{status}</p>}
-    </>
-  );
-}
-
 // Read once after hydration. An edit in another tab shouldn't replace a draft in progress.
 const subscribe = () => () => {};
 export function Reply({ inv, sample }: ReplyProps) {
   const { preview, sampleDesign } = useGuestMode(sample);
+  const link = useRsvpLink();
   const ids = inv.events.map((e) => e.id);
   // Reuse the existing event-scoped keys so previous replies still work.
   const storage = sampleDesign
     ? "apnaite:preview:rsvp:" + sampleDesign
-    : !preview && ids.length && ids.every(Boolean)
+    : !link && !preview && ids.length && ids.every(Boolean)
       ? "apnaite:rsvp:" + ids.join(":")
       : "";
   const key = useSyncExternalStore(
@@ -144,6 +109,7 @@ export function Reply({ inv, sample }: ReplyProps) {
     () => storage,
     () => "",
   );
+  if (link && !preview) return <LiveReply key={link.token} link={link} hostPhone={inv.hostPhone} />;
   return <ReplyForm key={key} inv={inv} sample={preview} storage={key} />;
 }
 

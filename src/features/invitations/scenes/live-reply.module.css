@@ -1,0 +1,75 @@
+.functions {
+  text-align: left;
+  font: 500 0.95rem/1.4 var(--font-sans);
+  overflow-wrap: anywhere;
+}
+.function {
+  padding: 1.05rem 0 1.2rem;
+  border-block-start: 1px solid var(--edge);
+}
+.function:last-child {
+  border-block-end: 1px solid var(--edge);
+}
+.function time {
+  display: block;
+  margin-top: 0.18rem;
+  font-size: 0.83rem;
+}
+.counters {
+  margin-top: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem 0.25rem;
+}
+.counter {
+  flex: 1 1 7.1rem;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+.counter > span {
+  display: block;
+}
+.counter > div {
+  margin-top: 0.32rem;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--edge);
+  border-radius: 2rem;
+}
+.counter button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.counter button:enabled:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.counter b {
+  display: block;
+  min-width: 1.8rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.live button:disabled {
+  cursor: default;
+  opacity: 0.48;
+}
+.live fieldset {
+  min-width: 0;
+}
+.live details {
+  font-size: 1rem;
+}
+.live summary {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.live [role="alert"] {
+  font-weight: 700;
+}

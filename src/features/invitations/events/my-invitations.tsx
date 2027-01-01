@@ -1,7 +1,7 @@
 "use client";
 
 import { track } from "@/lib/analytics";
-import { Check, Copy, ExternalLink, PenLine } from "lucide-react";
+import { Check, Copy, ExternalLink, PenLine, UsersRound } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 
@@ -87,6 +87,11 @@ export function InvitationRow({ invitation }: { invitation: MyInvitation }) {
           {canEdit && (
             <Button href={routes.manageInvitation(invitation.id)} size="sm">
               <PenLine aria-hidden /> Edit and manage guests
+            </Button>
+          )}
+          {canEdit && (
+            <Button href={routes.manageRsvps(invitation.id)} variant="outline" size="sm">
+              <UsersRound aria-hidden /> View RSVPs
             </Button>
           )}
           {guestUrl && (

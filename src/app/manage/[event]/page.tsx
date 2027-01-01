@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { ManageInvitation } from "@/features/invitations/events/manage-invitation";
 
-type Props = { params: Promise<{ event: string }> };
+type Props = { params: Promise<{ event: string }>; searchParams: Promise<{ tab?: string }> };
 
 export const metadata: Metadata = {
   title: "Edit your invitation",
@@ -11,7 +11,14 @@ export const metadata: Metadata = {
 };
 
 /** The private edit link: /manage/<event id>#key=<manage token>. */
-export default async function ManageInvitationPage({ params }: Props) {
+export default async function ManageInvitationPage({ params, searchParams }: Props) {
   const { event } = await params;
-  return <ManageInvitation eventId={event} />;
+  const { tab } = await searchParams;
+  return (
+    <ManageInvitation
+      key={event}
+      eventId={event}
+      initialTab={tab === "rsvps" || tab === "guests" ? tab : "invitation"}
+    />
+  );
 }

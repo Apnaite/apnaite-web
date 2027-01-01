@@ -6,6 +6,7 @@ import type {
   GuestList,
   ManagedEvent,
   MyInvitation,
+  RsvpDashboard,
   Side,
 } from "./types";
 
@@ -99,6 +100,10 @@ export function deleteEvent(eventId: string, manageToken: string) {
 
 function eventPath(eventId: string, rest: string) {
   return "/events/" + encodeURIComponent(eventId) + rest;
+}
+
+export function getRsvps(eventId: string, manageToken: string, signal: AbortSignal) {
+  return request<RsvpDashboard>(eventPath(eventId, "/rsvps"), { manageToken, signal });
 }
 
 /** Calls for one event's guest list, all with its manage token. */

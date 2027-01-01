@@ -170,3 +170,16 @@ export type GuestInput = {
   groupIds?: string[];
   overrides?: FunctionOverride[];
 };
+
+export type RsvpAnswer = { functionId: string; adults: number; children: number };
+export type RsvpReply = { name: string; wish: string; answers: RsvpAnswer[]; updatedAt: string };
+export type RsvpHousehold = {
+  id: string;
+  kind: "PERSONAL" | "GROUP" | "OPEN";
+  name: string;
+  phone: string | null;
+  linkToken: string | null;
+  seesFunctionIds: string[];
+  reply: RsvpReply | null;
+};
+export type RsvpDashboard = { functions: GuestListFunction[]; households: RsvpHousehold[] };
