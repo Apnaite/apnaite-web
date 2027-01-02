@@ -1,18 +1,9 @@
 "use client";
 
 import { track, templateAction, type TemplateAction } from "@/lib/analytics";
-import {
-  ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
-  Clapperboard,
-  Eye,
-  Bookmark,
-  Heart,
-  Play,
-  Search,
-} from "lucide-react";
+import { ArrowUpRight, Clapperboard, Eye, Bookmark, Heart, Play, Search, X } from "lucide-react";
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 import { Link } from "@/components/ui/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
@@ -21,6 +12,7 @@ import type { CatalogueTemplate } from "@/features/templates/catalogue";
 import { TemplateReel } from "./template-reel";
 import { CardCover } from "../two-page/cover";
 import { buildLanes, type Format, type Item } from "./content";
+import { catalogueGrid } from "./catalogue-grid";
 import { Featured, featuredItems } from "./featured";
 import { LikeCount, likeDescription } from "./like-count";
 import { useTemplateLikes } from "./use-template-likes";
@@ -28,10 +20,10 @@ import { useShortlist } from "./use-shortlist";
 import styles from "./collection.module.css";
 
 const filters = {
-  all: "All designs",
-  video: "Videos",
+  all: "All",
   animated: "Animated",
-  paper: "Two-page",
+  video: "Videos",
+  paper: "Cards",
 } as const;
 
 function BookmarkButton({
@@ -109,11 +101,7 @@ function Tile({
                 src={item.design.poster}
                 fill
                 alt=""
-                sizes={
-                  item.kind === "video"
-                    ? "(max-width:740px) 44vw, 23vw"
-                    : "(max-width:740px) 38vw, 240px"
-                }
+                sizes="(max-width: 600px) 47vw, (max-width: 960px) 30vw, (max-width: 1200px) 23vw, 18vw"
               />
               {live && item.kind === "animated" && (
                 <video src={item.design.video} autoPlay muted playsInline loop aria-hidden />
@@ -131,116 +119,88 @@ function Tile({
             )}
           </span>
         </span>
-        <span className={styles.caption}>
-          {item.title}
-          <ArrowUpRight size={17} aria-hidden />
-        </span>
+        <span className={styles.caption}>{item.title}</span>
       </button>
       {controls}
     </article>
   );
 }
 
-function Shelf({ title, children }: { title: string; children: ReactNode }) {
-  const track = useRef<HTMLDivElement>(null);
-  const [start, setStart] = useState(true);
-  const [end, setEnd] = useState(true);
-  useEffect(() => {
-    const el = track.current!;
-    const update = () => {
-      setStart(el.scrollLeft < 2);
-      setEnd(el.scrollWidth - el.clientWidth - el.scrollLeft < 2);
-    };
-    const observer = new ResizeObserver(update);
-    observer.observe(el);
-    el.addEventListener("scroll", update);
-    update();
-    return () => {
-      observer.disconnect();
-      el.removeEventListener("scroll", update);
-    };
-  }, [children]);
+type Preview = { items: Item[]; start: number; source?: TemplateAction["source"] };
 
-  function move(direction: number) {
-    const el = track.current!;
-    const [first, second] = el.children;
-    if (!second) return;
-    const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
-    const count = Math.max(1, Math.floor(el.clientWidth / step));
-    el.scrollBy({ left: step * count * direction });
-  }
-
-  return (
-    <section className={styles.shelf} aria-label={title}>
-      <div className={styles.shelfTitle}>
-        <h2>{title}</h2>
-        {!(start && end) && (
-          <>
-            <button
-              type="button"
-              disabled={start}
-              aria-label={"Previous designs in " + title}
-              onClick={() => move(-1)}
-            >
-              <ChevronLeft size={20} />
-            </button>
-            <button
-              type="button"
-              disabled={end}
-              aria-label={"More designs in " + title}
-              onClick={() => move(1)}
-            >
-              <ChevronRight size={20} />
-            </button>
-          </>
-        )}
-      </div>
-      <div ref={track} className={styles.track}>
-        {children}
-      </div>
-    </section>
-  );
+// Replacing just the catalogue filters preserves attribution, scroll and the way back to home.
+function updateFilters(format: Item["kind"], theme?: string) {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("preview");
+  url.searchParams.delete("view");
+  url.searchParams.set("format", format);
+  if (theme) url.searchParams.set("style", theme);
+  else url.searchParams.delete("style");
+  window.history.replaceState(null, "", url);
 }
 
-export function InvitationCollection({
-  initialFormat,
-  initialPreview,
-  templates,
-}: {
-  initialFormat: Format;
-  initialPreview?: string;
-  templates: CatalogueTemplate[];
-}) {
-  const lanes = useMemo(() => buildLanes(templates), [templates]);
-  const items = useMemo(() => lanes.flatMap((lane) => lane.items), [lanes]);
+export function InvitationCollection({ templates }: { templates: CatalogueTemplate[] }) {
+  const { items, byFormat, groups, searchText } = useMemo(
+    () => catalogueGrid(buildLanes(templates)),
+    [templates],
+  );
+  const params = useSearchParams();
+  const gallery = useRef<HTMLDivElement>(null);
+  const search = useRef<HTMLInputElement>(null);
   const shortlistState = useShortlist(items);
   const likes = useTemplateLikes();
   const { saved, saving, toggle, loading, failed, writeError, retry } = shortlistState;
-  const formats = (Object.keys(filters) as Format[]).filter(
-    (f) => f === "all" || items.some((item) => item.kind === f),
-  );
-  const [selected, setFormat] = useState<Format>(initialFormat);
-  const format = formats.includes(selected) ? selected : "all";
   const [query, setQuery] = useState("");
   const [shortlist, setShortlist] = useState(false);
-  const [preview, setPreview] = useState<
-    { items: Item[]; start: number; source?: TemplateAction["source"] } | undefined
-  >(() => {
-    if (!initialPreview) return;
-    const results = items.filter((item) => format === "all" || item.kind === format);
-    const start = results.findIndex(
-      (item) => item.templateId === initialPreview || item.design.id === initialPreview,
-    );
-    if (start !== -1) return { items: results, start };
-  });
+  const [savedFormat, setSavedFormat] = useState<Format>("all");
+  const [opened, setOpened] = useState<Preview>();
+
+  const formats = (Object.keys(byFormat) as Item["kind"][]).filter((kind) => byFormat[kind].length);
+  // Shared previews and dashboard links can identify any format by either its slug or its UUID.
+  const id = params.get("preview");
+  const shared = id
+    ? items.find((item) => item.templateId === id || item.design.id === id)
+    : undefined;
+  const format =
+    shared?.kind ?? formats.find((kind) => kind === params.get("format")) ?? formats[0];
+  const collection = byFormat[format] ?? [];
+  const stylesAvailable = !shortlist && format === "animated" && groups.length > 0;
+  const group = stylesAvailable
+    ? groups.find((group) => group.id === params.get("style"))
+    : undefined;
+  const active = shortlist ? savedFormat : format;
+  const tabs: Format[] = shortlist ? ["all", ...formats] : formats;
+  const q = query.toLowerCase().trim();
+  const results = shortlist
+    ? items.filter(
+        (item) =>
+          (savedFormat === "all" || item.kind === savedFormat) && saved.includes(item.templateId),
+      )
+    : (group?.items ?? collection);
+  const shown = q ? results.filter((item) => searchText.get(item)?.includes(q)) : results;
+  const preview =
+    opened ?? (shared ? { items: collection, start: collection.indexOf(shared) } : undefined);
+
   function closePreview() {
-    setPreview(undefined);
-    if (initialPreview) {
-      const url = new URL(window.location.href);
-      url.searchParams.delete("preview");
-      window.history.replaceState(null, "", url);
-    }
+    setOpened(undefined);
+    if (id) updateFilters(format, group?.id);
   }
+
+  // Keep the controls in view when a visitor refines a long grid from further down the page.
+  function resetGrid() {
+    if (gallery.current && gallery.current.getBoundingClientRect().top < 0)
+      gallery.current.scrollIntoView({ block: "start", behavior: "instant" });
+  }
+
+  const activeStyle = group?.id;
+  const chips = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = chips.current;
+    const selected = row?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+    if (!row || !selected) return;
+    row.scrollLeft = selected.offsetLeft - (row.clientWidth - selected.offsetWidth) / 2;
+  }, [activeStyle, stylesAvailable]);
+
   const notice = likes.error ? (
     <div role="alert" className={styles.notice}>
       {likes.error}
@@ -287,31 +247,16 @@ export function InvitationCollection({
       toggle={() => toggle(item.templateId, templateAction(item, source))}
     />
   );
-  const q = query.toLowerCase().trim();
-  const shown = lanes
-    .map((lane) => ({
-      ...lane,
-      items: lane.items.filter((item) => {
-        if (shortlist && !saved.includes(item.templateId)) return false;
-        if (format !== "all" && item.kind !== format) return false;
-        const style = item.kind === "paper" ? item.design.occasion : item.design.style;
-        return [lane.title, style, item.title, item.design.description]
-          .join(" ")
-          .toLowerCase()
-          .includes(q);
-      }),
-    }))
-    .filter((lane) => lane.items.length);
-  // Freeze the result order while browsing, even if a bookmark is removed in the shortlist.
+  // The reel follows the exact grid order, even if a design is removed while previewing it.
   const gridSource = shortlist ? "catalogue_shortlist" : q ? "catalogue_search" : "catalogue_grid";
   function openPreview(item: Item, source: TemplateAction["source"] = "catalogue_featured") {
-    const results = shown.flatMap((lane) => lane.items);
-    const start = results.indexOf(item);
-    if (start !== -1) setPreview({ items: results, start, source });
+    const slides = source === "catalogue_featured" ? collection : shown;
+    const start = slides.indexOf(item);
+    if (start !== -1) setOpened({ items: slides, start, source });
   }
 
   const featured = featuredItems(items, format);
-  const showHero = !shortlist && !q && featured.length > 0;
+  const showHero = !shortlist && featured.length > 0;
   function emptyMessage() {
     if (shortlist) {
       if (loading) return "Loading your shortlist…";
@@ -324,7 +269,7 @@ export function InvitationCollection({
 
   function reset(onlySaved = false) {
     setShortlist(onlySaved);
-    setFormat("all");
+    setSavedFormat("all");
     setQuery("");
     window.scrollTo(0, 0);
   }
@@ -381,73 +326,130 @@ export function InvitationCollection({
           }}
         />
       )}
-      <div className={styles.gallery}>
+      <div className={styles.gallery} ref={gallery}>
         <div className={styles.filters}>
-          <div role="group" aria-label="Invitation format" className={styles.formats}>
-            {formats.map((f) => (
+          <div className={styles.toolbar}>
+            <div role="group" aria-label="Invitation format" className={styles.formats}>
+              {tabs.map((f) => (
+                <button
+                  key={f}
+                  aria-pressed={active === f}
+                  type="button"
+                  onClick={() => {
+                    resetGrid();
+                    if (shortlist) setSavedFormat(f);
+                    else if (f !== "all") updateFilters(f);
+                    setQuery("");
+                    track("Clicked Format Tab", { source: "catalogue", format: f });
+                  }}
+                >
+                  {filters[f]}
+                  {f !== active && f !== "all" && !shortlist && (
+                    <ArrowUpRight size={16} strokeWidth={1.4} aria-hidden />
+                  )}
+                </button>
+              ))}
+            </div>
+            <div className={styles.search}>
+              <Search size={17} aria-hidden />
+              <input
+                ref={search}
+                type="search"
+                aria-label="Search designs"
+                placeholder="Search designs"
+                value={query}
+                onChange={(e) => {
+                  resetGrid();
+                  setQuery(e.target.value);
+                }}
+              />
               <button
-                key={f}
-                aria-pressed={format === f}
                 type="button"
-                onClick={() => {
-                  setFormat(f);
-                  track("Clicked Format Tab", { source: "catalogue", format: f });
+                aria-label={query ? "Clear search" : "Close search"}
+                onClick={(event) => {
+                  setQuery("");
+                  resetGrid();
+                  search.current?.blur();
+                  event.currentTarget.blur();
                 }}
               >
-                {filters[f]}
-                {f === "video" && (
-                  <span className={styles.newBadge} aria-hidden>
-                    New
-                  </span>
-                )}
+                <X size={16} aria-hidden />
               </button>
-            ))}
+            </div>
           </div>
-          <label className={styles.search}>
-            <Search size={17} aria-hidden />
-            <input
-              type="search"
-              aria-label="Search designs"
-              placeholder="Search designs"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </label>
+          {stylesAvailable && (
+            <div className={styles.chips} role="group" aria-label="Design style" ref={chips}>
+              {[{ id: "", title: "All" }, ...groups].map(({ id, title }) => (
+                <button
+                  type="button"
+                  key={id}
+                  aria-pressed={(activeStyle ?? "") === id}
+                  onClick={() => {
+                    resetGrid();
+                    updateFilters(format, id);
+                  }}
+                >
+                  {title}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
-        {items.some((item) => item.starterLikes) && (
-          <p className={styles.likeNote}>Heart counts include starter likes.</p>
-        )}
-        {shown.map((lane) => (
-          <Shelf key={lane.id} title={lane.title}>
-            {lane.items.map((item) => (
-              <Tile
-                key={item.templateId}
-                item={item}
-                controls={
-                  <>
-                    {reaction(item, gridSource)}
-                    {bookmark(item, gridSource)}
-                  </>
-                }
-                previewing={!!preview}
-                open={() => openPreview(item, gridSource)}
-              />
-            ))}
-          </Shelf>
-        ))}
+        <div className={styles.summary}>
+          <span role="status">
+            {shown.length} {shortlist && "saved "}
+            {shown.length === 1 ? "design" : "designs"}
+          </span>
+          {shown.length > 0 && (
+            <>
+              <span className="pointer-fine:hidden">Tap to preview</span>
+              <span className="hidden pointer-fine:inline">Click to preview</span>
+            </>
+          )}
+        </div>
+        <div className={styles.grid}>
+          {shown.map((item) => (
+            <Tile
+              key={item.templateId}
+              item={item}
+              controls={
+                <>
+                  {reaction(item, gridSource)}
+                  {bookmark(item, gridSource)}
+                </>
+              }
+              previewing={!!preview}
+              open={() => openPreview(item, gridSource)}
+            />
+          ))}
+        </div>
         {!shown.length && (
           <div className={styles.empty}>
             <p role="status">{emptyMessage()}</p>
-            <button type="button" onClick={() => reset()}>
+            <button
+              type="button"
+              onClick={() => {
+                if (shortlist) reset();
+                else {
+                  setQuery("");
+                  resetGrid();
+                }
+                if (format) updateFilters(format);
+              }}
+            >
               Show all designs
             </button>
           </div>
+        )}
+        {items.some((item) => item.starterLikes) && (
+          <p className={styles.likeNote}>Heart counts include starter likes.</p>
         )}
       </div>
       {preview && (
         <TemplateReel
           likes={likes}
           {...preview}
+          fullPreview={params.get("view") === "full" ? shared?.design.id : undefined}
           shortlist={shortlistState}
           onClose={closePreview}
         />

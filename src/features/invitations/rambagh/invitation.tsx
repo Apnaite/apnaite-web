@@ -5,6 +5,7 @@ import { Link } from "@/components/ui/link";
 
 import type { BloomInvitation } from "../bloom/content";
 import { PaperJourney } from "../components/paper-journey";
+import { useIsInvitationFrame } from "../components/editor-preview";
 import { InvitationMusic } from "../components/invitation-music";
 import { useInvitationDetails } from "../components/use-invitation-details";
 
@@ -23,6 +24,7 @@ export function RambaghInvitation({
     invitation: invite,
     isSample,
   } = useInvitationDetails(rambaghSample, saved);
+  const framed = useIsInvitationFrame();
   const baseArt = rambaghDesign.images;
 
   if (!invite) {
@@ -54,7 +56,7 @@ export function RambaghInvitation({
   return (
     <main className={styles.invitation}>
       <InvitationMusic design={rambaghDesign.id} choice={invite.music} sample={isSample} />
-      {isSample && (
+      {isSample && !framed && (
         <header className={styles.sampleHeader}>
           {previewNav ?? (
             <>

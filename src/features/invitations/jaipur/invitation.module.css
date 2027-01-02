@@ -151,6 +151,10 @@
     transform: translate(3.4cqw, -10cqh);
   }
 }
+/* The catalogue supplies its own back and sound buttons above this control. */
+.page[data-sample-frame] .rail {
+  top: calc(72px + env(safe-area-inset-top));
+}
 .rail {
   pointer-events: none;
   display: flex;
@@ -380,6 +384,10 @@
   border-radius: 60px 4px 60px 4px;
   max-height: 88dvh;
   overscroll-behavior: contain;
+}
+.page[data-sample-frame] .menu {
+  inset-block-start: calc(72px + env(safe-area-inset-top));
+  max-height: calc(100dvh - 92px - env(safe-area-inset-top));
 }
 .menu::backdrop {
   background: #220009b5;

@@ -83,6 +83,10 @@
   outline: 2px solid #edb759;
   outline-offset: 2px;
 }
+/* The catalogue supplies its own back and sound buttons above this control. */
+.page[data-sample-frame] .controls {
+  top: calc(72px + env(safe-area-inset-top));
+}
 .controls {
   position: absolute;
   display: flex;

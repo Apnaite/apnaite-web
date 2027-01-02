@@ -240,7 +240,7 @@ export function ManageInvitation({ eventId, initialTab }: { eventId: string; ini
 
   function renderEditor() {
     if (entry?.kind === "animated") {
-      const invitation = eventToBloom(event, entry.sample);
+      const invitation = eventToBloom(event);
       if (invitation) {
         return (
           <BloomEditor

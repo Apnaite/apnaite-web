@@ -5,7 +5,7 @@ import { weddingDateLabel, weddingCalendar } from "../bloom/calendar";
 import type { BloomInvitation } from "../bloom/content";
 import {
   IllustratedJourney,
-  editorSection,
+  editorAttributes,
   type LeafProps,
   type JourneyProps,
 } from "../scenes/illustrated-journey";
@@ -121,7 +121,7 @@ function ClothPanel(props: LeafProps<"neel">) {
       data-still={act === "reply" || act === "wishes" || undefined}
       data-print={shade}
       data-long={(celebration && event.title.length > 15) || undefined}
-      data-editor-section={editorSection(act)}
+      {...editorAttributes(act, event)}
     >
       <div className={shared.frame + " " + base.frame + " " + s.frame}>
         <div className={base.page + " " + s.page} data-leaf="">

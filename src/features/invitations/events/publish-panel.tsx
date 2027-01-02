@@ -3,17 +3,20 @@
 import { track } from "@/lib/analytics";
 import { Check, KeyRound, Link2, MessageCircle, Trash2, UsersRound } from "lucide-react";
 import { Link } from "@/components/ui/link";
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 
 import { Button, Field, Input, Label, Textarea } from "@/components/ui";
 import { routes } from "@/config/routes";
 import { useAuth } from "@/features/auth/auth-provider";
 
+import { ShareInvitation } from "./share-invitation";
 import type { EventContent } from "./types";
 import type { Publishing } from "./use-publishing";
 
 type Props = {
   publishing: Publishing;
+  compact?: boolean;
+  shareTools?: { edit: () => void; music: ReactNode };
   /** The invitation as it is in the preview. */
   content: EventContent;
   /** Default WhatsApp text. The guest link is appended only when ready to share. */
@@ -65,7 +68,15 @@ function CopyField({ label, value, hint }: { label: string; value: string; hint?
 }
 
 /** "Share your invitation": saves it, then offers the guest link and the private edit link. */
-export function PublishPanel({ publishing, content, shareMessage, isLocal, onDeleted }: Props) {
+export function PublishPanel({
+  publishing,
+  content,
+  shareMessage,
+  isLocal,
+  onDeleted,
+  compact,
+  shareTools,
+}: Props) {
   const { saved, busy, error, deleted, isSaved, save, remove } = publishing;
   const { user } = useAuth();
   const messageId = useId();
@@ -88,7 +99,7 @@ export function PublishPanel({ publishing, content, shareMessage, isLocal, onDel
     </p>
   );
 
-  const messageEditor = (
+  const messageFields = (
     <div className="grid min-w-0 gap-1.5">
       <div className="flex flex-wrap items-center justify-between gap-x-2">
         <Label htmlFor={messageId} className="text-sm">
@@ -128,20 +139,41 @@ export function PublishPanel({ publishing, content, shareMessage, isLocal, onDel
     </div>
   );
 
+  const messageEditor = compact ? (
+    <details className="grid gap-3">
+      <summary className="cursor-pointer py-2 font-semibold">Personalise WhatsApp message</summary>
+      {messageFields}
+    </details>
+  ) : (
+    messageFields
+  );
+
   if (!saved || !upToDate) {
     return (
-      <div className="grid gap-3">
+      <div className="grid gap-3" data-publish-panel={compact || undefined}>
         <p>
           {saved
             ? "You changed the invitation. Save to show the changes to guests on the same link."
             : deleted
               ? "The invitation was deleted. Its link no longer opens."
-              : "Create a link for your guests. You can still change the details after sharing."}
+              : compact
+                ? "You can still edit your invitation after sharing."
+                : "Create a link for your guests. You can still change the details after sharing."}
         </p>
         {messageEditor}
-        <Button type="button" fullWidth disabled={busy !== null} onClick={() => save(content)}>
-          {busy === "saving" ? "Saving…" : saved ? "Save changes" : "Create guest link"}
-        </Button>
+        <div className="contents" data-publish={compact || undefined}>
+          <Button
+            type="button"
+            fullWidth
+            disabled={busy !== null}
+            onClick={() => save(content)}
+            variant={compact ? "accent" : "primary"}
+            shape={compact ? "pill" : "rounded"}
+            size={compact ? "lg" : "md"}
+          >
+            {busy === "saving" ? "Saving…" : saved ? "Save changes" : "Create guest link"}
+          </Button>
+        </div>
         {errorMessage}
       </div>
     );
@@ -164,37 +196,8 @@ export function PublishPanel({ publishing, content, shareMessage, isLocal, onDel
     </p>
   );
 
-  return (
-    <div className="grid gap-4">
-      <p className="flex items-center gap-2 text-success">
-        <Check aria-hidden className="size-4 shrink-0" /> Saved. Guests see this version.
-      </p>
-      {isLocal && (
-        <p className="rounded-sm bg-surface-subtle px-3 py-2">
-          This link opens on this computer only. Share from the hosted site to reach guests.
-        </p>
-      )}
-      {messageEditor}
-      <Button
-        onClick={() => track("Started WhatsApp Share", { source: "publish" })}
-        href={"https://wa.me/?text=" + encodeURIComponent(message)}
-        prefetch={false}
-        target="_blank"
-        rel="noreferrer"
-        fullWidth
-      >
-        <MessageCircle aria-hidden /> Share on WhatsApp
-      </Button>
-      <CopyField label="Guest link" value={guestUrl} />
-      <Button
-        href={routes.manageRsvps(saved.eventId, saved.manageToken)}
-        target="_blank"
-        rel="noreferrer"
-        prefetch={false}
-        variant="outline"
-      >
-        <UsersRound aria-hidden /> View RSVP dashboard
-      </Button>
+  const management = (
+    <>
       {/* Opened from the account, there is no key to show: the account is the way back in. */}
       {saved.manageToken ? (
         <div className="grid gap-2 rounded-md border border-border p-3">
@@ -251,6 +254,60 @@ export function PublishPanel({ publishing, content, shareMessage, isLocal, onDel
         </Button>
       )}
       {errorMessage}
+    </>
+  );
+  const whatsappUrl = "https://wa.me/?text=" + encodeURIComponent(message);
+  const rsvpUrl = routes.manageRsvps(saved.eventId, saved.manageToken);
+  if (shareTools) {
+    return (
+      <ShareInvitation
+        content={content}
+        isLocal={isLocal}
+        guestUrl={guestUrl}
+        whatsappUrl={whatsappUrl}
+        rsvpUrl={rsvpUrl}
+        guestsUrl={routes.manageGuests(saved.eventId, saved.manageToken)}
+        messageFields={messageFields}
+        messageChanged={!!messageDraft && messageDraft.source !== shareMessage}
+        needsRecovery={!user && !!saved.manageToken}
+        onEdit={shareTools.edit}
+        busy={busy !== null}
+        onCloseManagement={() => setConfirmingDelete(false)}
+      >
+        {shareTools.music}
+        {management}
+      </ShareInvitation>
+    );
+  }
+
+  return (
+    <div className="grid gap-4">
+      <p className="flex items-center gap-2 text-success">
+        <Check aria-hidden className="size-4 shrink-0" /> Saved. Guests see this version.
+      </p>
+      {isLocal && (
+        <p className="rounded-sm bg-surface-subtle px-3 py-2">
+          This link opens on this computer only. Share from the hosted site to reach guests.
+        </p>
+      )}
+      {messageEditor}
+      <Button
+        shape={compact ? "pill" : "rounded"}
+        variant={compact ? "accent" : "primary"}
+        onClick={() => track("Started WhatsApp Share", { source: "publish" })}
+        href={whatsappUrl}
+        prefetch={false}
+        target="_blank"
+        rel="noreferrer"
+        fullWidth
+      >
+        <MessageCircle aria-hidden /> Share on WhatsApp
+      </Button>
+      <CopyField label="Guest link" value={guestUrl} />
+      <Button href={rsvpUrl} target="_blank" rel="noreferrer" prefetch={false} variant="outline">
+        <UsersRound aria-hidden /> View RSVP dashboard
+      </Button>
+      {management}
     </div>
   );
 }

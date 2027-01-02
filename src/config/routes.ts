@@ -48,6 +48,8 @@ export const routes = {
    */
   manageInvitation: (eventId: string, manageToken?: string) =>
     `/manage/${eventId}` + (manageToken ? `#key=${manageToken}` : ""),
+  manageGuests: (eventId: string, manageToken?: string) =>
+    `/manage/${eventId}?tab=guests` + (manageToken ? `#key=${manageToken}` : ""),
   manageRsvps: (eventId: string, manageToken?: string) =>
     `/manage/${eventId}?tab=rsvps` + (manageToken ? `#key=${manageToken}` : ""),
   /** The signed-in host's drafts, invitations and recently viewed designs. */

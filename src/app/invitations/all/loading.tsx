@@ -14,19 +14,21 @@ export default function Loading() {
           </div>
         </div>
       </div>
-      <div className="px-[1.125rem] py-4 md:px-16">
-        <div className="flex gap-3">
-          <Skeleton className="h-9 w-24 rounded-full" />
-          <Skeleton className="h-9 w-16 rounded-full" />
-          <Skeleton className="h-9 w-20 rounded-full" />
+      <div className="px-5 py-4 md:px-16">
+        <div className="flex gap-7">
+          {[0, 1, 2].map((tab) => (
+            <Skeleton key={tab} className="h-5 w-16" />
+          ))}
         </div>
-        <Skeleton className="mt-12 h-7 w-52" />
-        <div className="mt-6 flex gap-3 overflow-hidden md:gap-[1.125rem]">
-          {[0, 1, 2, 3, 4].map((card) => (
-            <Skeleton
-              key={card}
-              className="aspect-[4/5] w-[9.5rem] shrink-0 rounded-lg md:w-[17.2rem]"
-            />
+        <div className="mt-5 flex gap-2 overflow-hidden">
+          {[0, 1, 2, 3, 4].map((style) => (
+            <Skeleton key={style} className="h-9 w-20 shrink-0 rounded-full" />
+          ))}
+        </div>
+        <Skeleton className="mt-8 mb-4 h-4 w-20" />
+        <div className="grid grid-cols-2 gap-4 min-[601px]:grid-cols-3 min-[961px]:grid-cols-4 min-[1201px]:grid-cols-5 min-[1660px]:grid-cols-6">
+          {[0, 1, 2, 3, 4, 5].map((card) => (
+            <Skeleton key={card} className="aspect-[3/4] rounded-[14px]" />
           ))}
         </div>
       </div>

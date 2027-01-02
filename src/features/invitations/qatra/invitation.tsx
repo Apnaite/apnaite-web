@@ -7,7 +7,7 @@ import { Link } from "@/components/ui/link";
 import { routes } from "@/config/routes";
 import { scheduleTime } from "../bloom/calendar";
 import type { BloomInvitation } from "../bloom/content";
-import { useParentMusic } from "../components/editor-preview";
+import { useIsInvitationFrame } from "../components/editor-preview";
 import { useTemplateMusic } from "../components/music-context";
 import { useInvitationDetails } from "../components/use-invitation-details";
 import { HeritageJourney } from "../scenes/heritage-journey";
@@ -94,9 +94,9 @@ function Qatra({
   const ceremony = events.find((event) => event.date === weddingDate);
   const time = ceremony && scheduleTime(ceremony.date, ceremony.time).toUpperCase();
   const { tracks, recommended } = useTemplateMusic(qatraDesign.id);
-  const parentMusic = useParentMusic();
+  const framed = useIsInvitationFrame();
   const track =
-    editing || parentMusic
+    editing || framed
       ? undefined
       : tracks.find((item) => item.slug === (invitation.music ?? recommended));
   const [phase, setPhase] = useState<Phase>(editing ? "portrait" : "pool");
@@ -274,7 +274,7 @@ function Qatra({
     </>
   );
   return (
-    <main id="main" className={s.page}>
+    <main id="main" className={s.page} data-sample-frame={(framed && sample) || undefined}>
       {musicButton}
       <section
         className={s.cover}
@@ -326,7 +326,7 @@ function Qatra({
             ) : (
               <span />
             )}
-            {sample && (
+            {sample && !framed && (
               <nav className={s.sample}>
                 {previewNav ?? (
                   <>

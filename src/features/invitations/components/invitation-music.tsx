@@ -5,7 +5,7 @@ import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "reac
 import { createPortal } from "react-dom";
 import styles from "./invitation-music.module.css";
 
-import { useIsEditorPreview, useParentMusic } from "./editor-preview";
+import { useIsEditorPreview, useIsInvitationFrame } from "./editor-preview";
 import { startOnInvitationScroll } from "./start-music";
 import type { AudioTrack } from "@/features/templates/catalogue";
 import type { MusicChoice } from "./music";
@@ -22,10 +22,10 @@ type Props = {
 export function InvitationMusic({ design, choice, sample, inDialog, musicSlot }: Props) {
   // The live editor already has an audition button beside the track picker.
   const editing = useIsEditorPreview();
-  const parentMusic = useParentMusic();
+  const framed = useIsInvitationFrame();
   const { tracks, recommended } = useTemplateMusic(design);
   const track = tracks.find((item) => item.slug === (choice ?? recommended));
-  if (editing || parentMusic || !track) return null;
+  if (editing || framed || !track) return null;
   return (
     <div className={inDialog ? styles.preview : styles.floating} data-sample={sample || undefined}>
       <TrackPlayer key={track.slug} track={track} onScroll={!inDialog} musicSlot={musicSlot} />

@@ -11,18 +11,18 @@ import { authMessage } from "./api";
 import { useAuth, useSignedInHint } from "./auth-provider";
 import { authReturnTo } from "./return-to";
 
-type Props = { className?: string };
+type Props = { className?: string; showDashboard?: boolean };
 
 /**
  * The account links in the site header. With sign-in switched off there is nothing to sign in
  * to, so only visitors who already have an (anonymous) account see a link, to their dashboard.
  */
-export function AccountAction({ className }: Props) {
+export function AccountAction({ className, showDashboard = true }: Props) {
   return signInEnabled ? (
-    <SignInLinks className={className} />
-  ) : (
+    <SignInLinks className={className} showDashboard={showDashboard} />
+  ) : showDashboard ? (
     <DashboardLink className={className} />
-  );
+  ) : null;
 }
 
 /** Asks the server nothing: most visitors have no account. */
@@ -35,7 +35,7 @@ function DashboardLink({ className }: Props) {
   ) : null;
 }
 
-function SignInLinks({ className }: Props) {
+function SignInLinks({ className, showDashboard }: Props) {
   const { user, signOut } = useAuth();
   const pathname = usePathname();
   const [pending, setPending] = useState(false);
@@ -65,9 +65,11 @@ function SignInLinks({ className }: Props) {
 
   return (
     <span className="relative inline-flex items-center gap-6">
-      <Link href={routes.dashboard} className={className}>
-        Dashboard
-      </Link>
+      {showDashboard && (
+        <Link href={routes.dashboard} className={className}>
+          Dashboard
+        </Link>
+      )}
       {/* Signing out of an anonymous account would lose it: there is no way back in. */}
       {user.type === "ANONYMOUS" ? (
         signIn

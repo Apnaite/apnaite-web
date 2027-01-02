@@ -60,11 +60,7 @@ export function bloomToEvent(invitation: BloomInvitation): EventContent {
   };
 }
 
-/**
- * `sample` tells which optional parts the design shows (for example the couple's full names),
- * so an edited invitation keeps the same fields as a new one.
- */
-export function eventToBloom(content: EventContent, sample: BloomInvitation) {
+export function eventToBloom(content: EventContent) {
   const celebrants = content.people.filter(({ role }) => role === "CELEBRANT");
   const family = content.story?.family;
   return validateBloomInvitation({
@@ -81,9 +77,7 @@ export function eventToBloom(content: EventContent, sample: BloomInvitation) {
     family: family && {
       hosts: family.hosts,
       blessings: family.blessings,
-      ...(sample.family?.fullNames && {
-        fullNames: [celebrants[0]?.fullName ?? "", celebrants[1]?.fullName ?? ""],
-      }),
+      fullNames: [celebrants[0]?.fullName ?? "", celebrants[1]?.fullName ?? ""],
     },
     events: content.functions.map((item) => ({
       id: item.id,

@@ -163,7 +163,7 @@ function savedPage(
     return <CardInvitation design={entry.design} saved={saved} />;
   }
 
-  const saved = eventToBloom(view, entry.sample);
+  const saved = eventToBloom(view);
   const savedScene = findScene(entry.design.id);
   if (savedScene && saved) return <SceneInvitation scene={savedScene} saved={saved} />;
   const jaipur = findJaipur(entry.design.id);

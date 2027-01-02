@@ -966,3 +966,38 @@
     display: none;
   }
 }
+
+/* In the narrow band above the mobile form, leave the full artwork visible.
+   The expanded preview and guest invitation keep all the opening controls. */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  :global(html[data-guided-preview="wide"]) [data-entry="ayodhya"] .inscription {
+    padding: 2cqh 3cqw;
+    font-size: 1rem;
+  }
+  :global(html[data-guided-preview="wide"]) [data-entry="ayodhya"] .intro {
+    margin-top: 1.5cqh;
+    gap: 0.5rem;
+    white-space: nowrap;
+  }
+  :global(html[data-guided-preview="wide"]) [data-entry="ayodhya"] .intro::before,
+  :global(html[data-guided-preview="wide"]) [data-entry="ayodhya"] .intro::after {
+    width: 1rem;
+  }
+  :global(html[data-guided-preview="wide"]) .actions {
+    display: none;
+  }
+  :global(html[data-guided-preview="wide"]) .venue {
+    margin-bottom: auto;
+  }
+}
+@media (max-height: 270px) and (min-aspect-ratio: 1/1) {
+  :global(html[data-guided-preview="wide"]) .inscription {
+    justify-content: center;
+  }
+  :global(html[data-guided-preview="wide"]) .inscription :is(.blessing, .intro, .venue) {
+    display: none;
+  }
+  :global(html[data-guided-preview="wide"]) [data-entry="ayodhya"] .inscription h1 {
+    font-size: min(8cqw, 17cqh);
+  }
+}

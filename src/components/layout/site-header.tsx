@@ -1,4 +1,4 @@
-import { Menu } from "lucide-react";
+import { ArrowUpRight, Menu } from "lucide-react";
 import { Link } from "@/components/ui/link";
 import type { ReactNode } from "react";
 
@@ -36,7 +36,9 @@ export function SiteHeader({
   className,
 }: SiteHeaderProps) {
   // Renders nothing for a visitor with no account while sign-in is switched off.
-  const account = showSignIn ? <AccountAction className={navLinkClasses} /> : null;
+  const account = showSignIn ? (
+    <AccountAction className={navLinkClasses} showDashboard={variant !== "overlay"} />
+  ) : null;
 
   const phoneLinks = (
     <>
@@ -60,7 +62,7 @@ export function SiteHeader({
     return (
       <header
         className={cn(
-          "scope-inverse relative z-10 grid min-h-16 w-full grid-cols-[1fr_auto] items-center gap-3 px-[18px] md:grid-cols-[1fr_auto_1fr] md:gap-6 md:px-[clamp(22px,5vw,80px)] md:py-5",
+          "scope-inverse relative z-10 grid min-h-16 w-full grid-cols-[1fr_auto_auto] items-center gap-1 px-3 sm:px-[18px] md:grid-cols-[1fr_auto_1fr] md:gap-6 md:px-[clamp(22px,5vw,80px)] md:py-5",
           className,
         )}
       >
@@ -77,7 +79,16 @@ export function SiteHeader({
             {account && <li className="empty:hidden">{account}</li>}
           </ul>
         </nav>
-        <span className="hidden items-center gap-6 justify-self-end md:flex">{action}</span>
+        <div className="flex items-center gap-6 justify-self-end">
+          <Link
+            href={routes.dashboard}
+            prefetch={false}
+            className={cn(navLinkClasses, "gap-1 whitespace-nowrap max-md:text-xs")}
+          >
+            My invitations <ArrowUpRight aria-hidden className="size-4" />
+          </Link>
+          {action && <span className="hidden md:inline-flex">{action}</span>}
+        </div>
         <PhoneMenu
           icon={
             <svg viewBox="0 0 22 10" stroke="currentColor" strokeWidth="1.5" className="w-[22px]">

@@ -107,6 +107,10 @@
   box-shadow: 0 2px 12px #361c101c;
 }
 
+/* The catalogue supplies its own back and sound buttons above this control. */
+.book[data-sample-frame] .cover .round {
+  top: calc(72px + env(safe-area-inset-top));
+}
 .cover .round {
   position: fixed;
   top: max(14px, env(safe-area-inset-top));
@@ -256,6 +260,10 @@
   overflow: auto;
   overflow-wrap: anywhere;
   padding: 40px 22px 20px;
+}
+.book[data-sample-frame] .dialog {
+  inset-block-start: calc(72px + env(safe-area-inset-top));
+  max-height: calc(100dvh - 92px - env(safe-area-inset-top));
 }
 .dialog::backdrop {
   background: #042a30ad;

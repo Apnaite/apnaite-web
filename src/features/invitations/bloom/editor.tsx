@@ -4,11 +4,18 @@ import { hasIllustratedJourney } from "../scenes/heritage";
 import { findScene, journeyFor } from "../scenes/content";
 import { track } from "@/lib/analytics";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Eye, Plus, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type MouseEvent,
+} from "react";
 
 import { Button, Field, Input, Textarea } from "@/components/ui";
 import { routes } from "@/config/routes";
-import { DraftNote } from "@/features/dashboard/draft-note";
 import { RecordDesignView } from "@/features/dashboard/record-view";
 import { useDraft } from "@/features/dashboard/use-draft";
 import { cn } from "@/lib/utils";
@@ -35,13 +42,36 @@ import { PublishPanel } from "../events/publish-panel";
 import { usePublishing, type Published } from "../events/use-publishing";
 import { createInvitationUrl } from "../share-link";
 import { bloomDesign, bloomSample, validateBloomInvitation, type BloomInvitation } from "./content";
+import { chooseSide, partnerLabels, sampleForSide, type InvitingSide } from "./family-order";
 import { weddingMessage } from "./wedding-message";
 import styles from "./editor.module.css";
+import {
+  GuidedEditor,
+  FamilyChoice,
+  Personalise,
+  FunctionPresets,
+  ReviewDetails,
+  FunctionSummary,
+} from "./guided-editor";
+import guidedStyles from "./guided-editor.module.css";
 
-type DraftEvent = BloomInvitation["events"][number] & { key: number };
-type Draft = Omit<BloomInvitation, "events"> & { events: DraftEvent[] };
+type DraftEvent = BloomInvitation["events"][number] & { key: number; hasCustomDate?: boolean };
+type Draft = Omit<BloomInvitation, "events"> & {
+  events: DraftEvent[];
+  invitingSide?: InvitingSide;
+};
+
 type Review = { url: string; frameUrl: string; details: BloomInvitation; isLocal: boolean };
 type InputError = { field: string; message: string };
+
+// The native indicator only covers the icon on some browsers.
+function openPicker(event: MouseEvent<HTMLInputElement>) {
+  try {
+    event.currentTarget.showPicker?.();
+  } catch {
+    // Browsers can restrict programmatic pickers. Keep the native input usable.
+  }
+}
 
 const maxEvents = 6;
 const pair = [0, 1] as const;
@@ -90,7 +120,7 @@ function newFunction(key: number, date: string, title = ""): DraftEvent {
   };
 }
 
-function emptyDraft(sample: BloomInvitation, occasion: string): Draft {
+function emptyDraft(occasion: string, music: MusicChoice): Draft {
   return {
     names: ["", ""],
     weddingDate: "",
@@ -99,13 +129,9 @@ function emptyDraft(sample: BloomInvitation, occasion: string): Draft {
     mapUrl: "",
     hostPhone: "",
     galleryUrl: "",
-    family: sample.family
-      ? {
-          hosts: "",
-          blessings: ["", ""],
-          ...(sample.family.fullNames ? { fullNames: ["", ""] } : {}),
-        }
-      : undefined,
+    invitingSide: "bride",
+    music,
+    family: { hosts: "", blessings: ["", ""], fullNames: ["", ""] },
     events: [newFunction(0, "", `${occasion} ceremony`)],
   };
 }
@@ -117,6 +143,7 @@ function draftFrom(invitation: BloomInvitation): Draft {
     events: invitation.events.map((event, key) => ({
       ...event,
       key,
+      hasCustomDate: event.date !== invitation.weddingDate,
       outfit: event.outfit ?? "",
       location: event.location ?? "",
       subSchedule: event.subSchedule ?? "",
@@ -128,7 +155,7 @@ function draftFrom(invitation: BloomInvitation): Draft {
  * A draft read back from the host's account. It was saved unchecked and may be from an older
  * editor, so every field is read as text and anything else is dropped.
  */
-function readDraft(details: unknown, sample: BloomInvitation, occasion: string): Draft | null {
+function readDraft(details: unknown, occasion: string): Draft | null {
   if (!details || typeof details !== "object" || Array.isArray(details)) return null;
   const saved = details as Record<string, unknown>;
   const text = (value: unknown, max = 300) =>
@@ -146,6 +173,8 @@ function readDraft(details: unknown, sample: BloomInvitation, occasion: string):
       id: /^[0-9a-f-]{36}$/.test(text(item.id)) ? text(item.id) : newId(),
       title: text(item.title),
       date: text(item.date),
+      hasCustomDate:
+        item.hasCustomDate === true || (!!item.date && item.date !== saved.weddingDate),
       time: text(item.time),
       description: text(item.description),
       outfit: text(item.outfit),
@@ -154,6 +183,8 @@ function readDraft(details: unknown, sample: BloomInvitation, occasion: string):
     }));
 
   return {
+    // Apply the default while reading so opening an older draft doesn't trigger a save.
+    invitingSide: saved.invitingSide === "groom" ? "groom" : "bride",
     names: textPair(saved.names),
     weddingDate: text(saved.weddingDate),
     venue: text(saved.venue),
@@ -164,13 +195,11 @@ function readDraft(details: unknown, sample: BloomInvitation, occasion: string):
     storyNote: text(saved.storyNote, 160),
     travel: text(saved.travel, 320),
     music: readMusic(saved.music),
-    family: sample.family
-      ? {
-          hosts: text(family.hosts),
-          blessings: textPair(family.blessings),
-          ...(sample.family.fullNames ? { fullNames: textPair(family.fullNames) } : {}),
-        }
-      : undefined,
+    family: {
+      hosts: text(family.hosts),
+      blessings: textPair(family.blessings),
+      fullNames: textPair(family.fullNames),
+    },
     events: events.length ? events : [newFunction(0, "", `${occasion} ceremony`)],
   };
 }
@@ -200,14 +229,28 @@ function isShareableUrl(value: string, mapsOnly = false) {
 }
 
 /** The first thing still missing or wrong in one part of the form. */
-function stepError(step: EditorSection, draft: Draft, occasion: string): InputError | null {
+function stepError(
+  step: EditorSection,
+  draft: Draft,
+  occasion: string,
+  guided = false,
+): InputError | null {
   const issue = (field: string, message: string) => ({ field, message });
   if (step === "cover") {
-    if (!draft.names[0].trim()) return issue("first-name", "Enter the first name.");
-    if (!draft.names[1].trim()) return issue("second-name", "Enter the second name.");
+    const [first, second] = partnerLabels(draft.invitingSide);
+    if (!draft.names[0].trim())
+      return issue(
+        "first-name",
+        guided ? `Enter the ${first.toLowerCase()}’s name.` : "Enter the first name.",
+      );
+    if (!draft.names[1].trim())
+      return issue(
+        "second-name",
+        guided ? `Enter the ${second.toLowerCase()}’s name.` : "Enter the second name.",
+      );
     if (!isDate(draft.weddingDate))
       return issue("wedding-date", `Choose the ${occasion.toLowerCase()} date.`);
-    if (!draft.venue.trim()) return issue("venue", "Enter a venue name.");
+    if (!guided && !draft.venue.trim()) return issue("venue", "Enter a venue name.");
   }
   if (step === "functions") {
     for (const item of draft.events) {
@@ -295,14 +338,15 @@ export function BloomEditor({
   existing?: { published: Published; invitation: BloomInvitation };
   onDeleted?: () => void;
 }) {
+  // All animated designs share creation. Published invitations keep their edit controls.
+  const guided = !existing;
   const journey = !!journeyFor(findScene(design.id)) || hasIllustratedJourney(design.id);
   const occasion = design.id === "qatra" ? "Engagement" : "Wedding";
-  const { recommended, resolve } = useTemplateMusic(design.id);
+  const { recommended, resolve, tracks } = useTemplateMusic(design.id);
   const [draft, setDraft] = useState<Draft>(() =>
-    existing
-      ? draftFrom(existing.invitation)
-      : { ...emptyDraft(sample, occasion), music: recommended },
+    existing ? draftFrom(existing.invitation) : emptyDraft(occasion, recommended),
   );
+  const invitingSide = draft.invitingSide ?? "bride";
   const publishing = usePublishing(
     templateId,
     existing && { published: existing.published, content: bloomToEvent(existing.invitation) },
@@ -313,13 +357,13 @@ export function BloomEditor({
   // Until the invitation has its guest link, a signed-in host's details are kept as a draft.
   const draftStore = useDraft({
     templateId,
-    enabled: !existing && !publishing.saved,
+    enabled: guided && !publishing.saved,
     value: draft,
     title: draft.names
       .map((name) => name.trim())
       .filter(Boolean)
       .join(" & "),
-    read: (details) => readDraft(details, sample, occasion),
+    read: (details) => readDraft(details, occasion),
     onRestore(saved) {
       nextEventKey.current = saved.events.length;
       setDraft({ ...saved, music: resolve(saved.music) });
@@ -332,6 +376,7 @@ export function BloomEditor({
   const revision = useRef(0);
   const preparingLink = useRef(false);
   const livePreview = useRef<HTMLIFrameElement>(null);
+  const [musicSlot, setMusicSlot] = useState<HTMLSpanElement | null>(null);
   const stepNav = useRef<HTMLElement>(null);
   const pendingFocus = useRef<string>(undefined);
   const [step, setStep] = useState<EditorSection>("cover");
@@ -345,7 +390,15 @@ export function BloomEditor({
   );
   const stepIndex = steps.indexOf(step);
   const lastStep = stepIndex === steps.length - 1;
-  const previewDetails = useMemo(() => previewInvitation(draft, sample), [draft, sample]);
+  const partner = partnerLabels(draft.invitingSide);
+  const orderedSample = useMemo(
+    () => (guided ? sampleForSide(design.id, sample, invitingSide) : sample),
+    [guided, design.id, sample, invitingSide],
+  );
+  const previewDetails = useMemo(
+    () => previewInvitation(draft, orderedSample),
+    [draft, orderedSample],
+  );
   // What the preview frame is told when it loads, read from event handlers only.
   const latest = useRef({ details: previewDetails, step, steps });
 
@@ -360,15 +413,15 @@ export function BloomEditor({
 
   const reviewing = !!review;
   useEffect(() => {
-    if (reviewing) reviewTitle.current?.focus();
-  }, [reviewing]);
+    if (!guided && reviewing) reviewTitle.current?.focus();
+  }, [guided, reviewing]);
 
   // On a phone the sheet covers the lower part of the invitation. The preview is told how much
   // still shows, so the part "in view" is one the host can see.
   useEffect(() => {
     const form = formRef.current;
     const frame = livePreview.current;
-    if (review || !form || !frame) return;
+    if (guided || review || !form || !frame) return;
     const measure = () => {
       const sheet = form.getBoundingClientRect();
       const box = frame.getBoundingClientRect();
@@ -387,7 +440,7 @@ export function BloomEditor({
       observer.disconnect();
       window.visualViewport?.removeEventListener("resize", measure);
     };
-  }, [review, postToPreview]);
+  }, [guided, review, postToPreview]);
 
   useEffect(() => {
     latest.current = { details: previewDetails ?? latest.current.details, step, steps };
@@ -416,22 +469,23 @@ export function BloomEditor({
           section: latest.current.step,
           visible: shown.current,
         });
-      } else if (data.type === "section" && data.section) {
+      } else if (!guided && data.type === "section" && data.section) {
         // The host scrolled the preview: show the fields for the part now in view.
         if (latest.current.steps.includes(data.section)) setStep(data.section);
       }
     }
     window.addEventListener("message", message);
     return () => window.removeEventListener("message", message);
-  }, [postToPreview]);
+  }, [guided, postToPreview]);
 
   // The optional parts are folded disclosures. As the current step they are always open.
   useEffect(() => {
+    if (guided) return;
     const panel = formRef.current?.querySelector<HTMLDetailsElement>(
       'details[data-step="' + step + '"]',
     );
     if (panel) panel.open = true;
-  }, [step, review]);
+  }, [guided, step, review]);
 
   useEffect(() => {
     if (!pendingFocus.current) return;
@@ -441,6 +495,13 @@ export function BloomEditor({
 
   /** Shows one part of the form and brings the same part of the invitation into the preview. */
   function goTo(next: EditorSection) {
+    // Guided creation combines the other editing sections on one screen. Let the
+    // frame resize before it scrolls to the part matching the new screen.
+    if (guided) {
+      setStep(next === "cover" ? "cover" : "venue");
+      requestAnimationFrame(() => postToPreview({ section: next }));
+      return;
+    }
     setStep(next);
     postToPreview({ section: next });
     requestAnimationFrame(() => {
@@ -454,13 +515,13 @@ export function BloomEditor({
     setSheetOpen(true);
     const target = stepOfField(problem.field, step);
     pendingFocus.current = problem.field;
-    if (target !== step) goTo(target);
+    if (target !== step && (!guided || target === "cover" || step === "cover")) goTo(target);
   }
 
   function nextStep() {
-    const problem = stepError(step, draft, occasion);
+    const problem = stepError(step, draft, occasion, guided);
     if (problem) reveal(problem);
-    else goTo(steps[stepIndex + 1]);
+    else goTo(guided ? "venue" : steps[stepIndex + 1]);
   }
 
   function amend<K extends keyof Draft>(key: K, value: Draft[K]) {
@@ -479,16 +540,19 @@ export function BloomEditor({
     setDraft((current) => ({
       ...current,
       weddingDate: date,
-      events: current.events.map((item) =>
-        item.date === current.weddingDate || !item.date ? { ...item, date } : item,
-      ),
+      // Once edited, a function keeps its day even if the wedding later moves to that day.
+      events: current.events.map((item) => (item.hasCustomDate ? item : { ...item, date })),
     }));
   }
 
-  function changeEvent(key: number, field: Exclude<keyof DraftEvent, "key">, value: string) {
+  function changeEvent(key: number, field: keyof BloomInvitation["events"][number], value: string) {
     setDraft((current) => ({
       ...current,
-      events: current.events.map((item) => (item.key === key ? { ...item, [field]: value } : item)),
+      events: current.events.map((item) => {
+        if (item.key !== key) return item;
+        if (field === "date") return { ...item, date: value, hasCustomDate: !!value };
+        return { ...item, [field]: value };
+      }),
     }));
   }
 
@@ -506,12 +570,12 @@ export function BloomEditor({
     }
   }
 
-  function addFunction() {
+  function addFunction(title = "") {
     if (draft.events.length >= maxEvents) return;
     const key = nextEventKey.current++;
     markEdited();
-    amend("events", [...draft.events, newFunction(key, draft.weddingDate)]);
-    requestAnimationFrame(() => focusField("function-" + key + "-title"));
+    amend("events", [...draft.events, newFunction(key, draft.weddingDate, title)]);
+    requestAnimationFrame(() => focusField("function-" + key + (title ? "-time" : "-title")));
   }
 
   function removeFunction(key: number) {
@@ -537,8 +601,10 @@ export function BloomEditor({
     event.preventDefault();
     if (preparingLink.current) return;
 
-    for (const id of steps) {
-      const problem = stepError(id, draft, occasion);
+    if (guided && step === "cover") return nextStep();
+    const order: EditorSection[] = guided ? ["cover", "venue", "functions", "extras"] : steps;
+    for (const id of order) {
+      const problem = stepError(id, draft, occasion, guided);
       if (problem) return reveal(problem);
     }
     const details = validateBloomInvitation({
@@ -615,8 +681,9 @@ export function BloomEditor({
   }
 
   function startOver() {
+    setReview(null);
     publishing.setMessageDraft(undefined);
-    const fresh = { ...emptyDraft(sample, occasion), music: recommended };
+    const fresh = emptyDraft(occasion, recommended);
     nextEventKey.current = 1;
     markEdited();
     void draftStore.discard(fresh);
@@ -626,7 +693,500 @@ export function BloomEditor({
 
   const getError = (field: string) => (error?.field === field ? error.message : undefined);
   /** For fields outside the current step, which are hidden. */
-  const off = (...shownIn: EditorSection[]) => !shownIn.includes(step) && styles.offStep;
+  const off = (...shownIn: EditorSection[]) => !guided && !shownIn.includes(step) && styles.offStep;
+
+  // Both layouts edit the same draft and run the same validation and publishing code.
+  const music = (
+    <MusicPicker
+      design={design.id}
+      choice={draft.music}
+      onChange={(music) => amend("music", music)}
+    />
+  );
+  const couple = (
+    <fieldset className={guided ? guidedStyles.couple : cn(styles.panel, off("cover"))}>
+      {!guided && <legend>{occasion} details</legend>}
+      <div className={styles.twoColumns}>
+        {pair.map((index) => {
+          const field = index === 0 ? "first-name" : "second-name";
+          return (
+            <Field
+              key={field}
+              label={guided ? partner[index] + "’s name" : ["First name", "Second name"][index]}
+              error={getError(field)}
+            >
+              <Input
+                name={field}
+                autoComplete="off"
+                required
+                maxLength={45}
+                placeholder={orderedSample.names[index]}
+                value={draft.names[index]}
+                onChange={(event) => changeName(index, event.currentTarget.value)}
+              />
+            </Field>
+          );
+        })}
+      </div>
+      <Field label={`${occasion} date`} error={getError("wedding-date")}>
+        <Input
+          name="wedding-date"
+          type="date"
+          onClick={openPicker}
+          className={styles.date}
+          required
+          max="9999-12-31"
+          value={draft.weddingDate}
+          onInput={(event) => changeDate(event.currentTarget.value)}
+        />
+      </Field>
+      {!guided && step === "cover" && music}
+    </fieldset>
+  );
+  const mapField = (
+    <Field
+      label="Google Maps link"
+      hint={guided ? undefined : "Optional. Guests tap it for directions."}
+      error={getError("map-url")}
+      className={cn(off("venue"))}
+    >
+      <Input
+        name="map-url"
+        inputMode="url"
+        placeholder="https://maps.app.goo.gl/…"
+        maxLength={256}
+        value={draft.mapUrl}
+        onChange={(event) => amend("mapUrl", event.currentTarget.value)}
+      />
+    </Field>
+  );
+  const venue = (
+    <fieldset className={guided ? guidedStyles.venue : cn(styles.panel, off("cover", "venue"))}>
+      {!guided && <legend>Venue</legend>}
+      <Field label="Venue name" error={getError("venue")}>
+        <Input
+          name="venue"
+          required
+          maxLength={100}
+          placeholder={sample.venue}
+          value={draft.venue}
+          onChange={(event) => amend("venue", event.currentTarget.value)}
+        />
+      </Field>
+      <Field label="Venue address" error={getError("address")} className={cn(off("venue"))}>
+        <Textarea
+          name="address"
+          required
+          rows={guided ? 1 : 2}
+          maxLength={180}
+          placeholder={sample.address}
+          value={draft.address}
+          onChange={(event) => amend("address", event.currentTarget.value)}
+        />
+      </Field>
+      {guided ? (
+        <details className={guidedStyles.maps}>
+          <summary>
+            {draft.mapUrl ? "Google Maps link" : "Add Google Maps link"} <span>Optional</span>
+          </summary>
+          {mapField}
+        </details>
+      ) : (
+        mapField
+      )}
+    </fieldset>
+  );
+  const functions = (
+    <fieldset className={guided ? guidedStyles.functions : cn(styles.panel, off("functions"))}>
+      <legend>{guided ? "Your functions" : "Celebration schedule"}</legend>
+      {draft.events.map((item, index) => {
+        const field = "function-" + item.key;
+        const title = (
+          <Field label="Function name" error={getError(field + "-title")}>
+            <Input
+              name={field + "-title"}
+              required
+              maxLength={64}
+              value={item.title}
+              onChange={(event) => changeEvent(item.key, "title", event.currentTarget.value)}
+            />
+          </Field>
+        );
+        const date = (
+          <Field label="Function date" error={getError(field + "-date")}>
+            <Input
+              name={field + "-date"}
+              type="date"
+              onClick={openPicker}
+              className={styles.date}
+              required
+              max="9999-12-31"
+              value={item.date}
+              onInput={(event) => changeEvent(item.key, "date", event.currentTarget.value)}
+            />
+          </Field>
+        );
+        const time = (
+          <Field label="Start time" error={getError(field + "-time")}>
+            <Input
+              name={field + "-time"}
+              type="time"
+              onClick={openPicker}
+              className={styles.date}
+              required
+              value={item.time}
+              onInput={(event) => changeEvent(item.key, "time", event.currentTarget.value)}
+            />
+          </Field>
+        );
+        return (
+          <fieldset
+            className={guided ? guidedStyles.event : styles.event}
+            key={item.key}
+            data-event={guided ? item.id : undefined}
+          >
+            <legend className={guided ? "sr-only" : undefined}>Function {index + 1}</legend>
+            {guided ? (
+              <FunctionSummary title={item.title} name={title} date={date} time={time} />
+            ) : (
+              <>
+                {title}
+                <div className={styles.twoColumns}>
+                  {date}
+                  {time}
+                </div>
+              </>
+            )}
+            <details className={styles.disclosure}>
+              <summary>Optional function details</summary>
+              <div className={styles.disclosureFields}>
+                <div className={styles.twoColumns}>
+                  <Field label="Dress code">
+                    <Input
+                      name={field + "-outfit"}
+                      maxLength={80}
+                      value={item.outfit}
+                      onChange={(event) =>
+                        changeEvent(item.key, "outfit", event.currentTarget.value)
+                      }
+                    />
+                  </Field>
+                  <Field label="Function location">
+                    <Input
+                      placeholder={guided ? draft.venue || "Main venue" : undefined}
+                      name={field + "-location"}
+                      maxLength={100}
+                      value={item.location}
+                      onChange={(event) =>
+                        changeEvent(item.key, "location", event.currentTarget.value)
+                      }
+                    />
+                  </Field>
+                </div>
+                {journey && (
+                  <Field label="Additional timings" hint="Separate each timing with a |.">
+                    <Input
+                      name={field + "-timings"}
+                      maxLength={140}
+                      value={item.subSchedule}
+                      onChange={(event) =>
+                        changeEvent(item.key, "subSchedule", event.currentTarget.value)
+                      }
+                    />
+                  </Field>
+                )}
+                <Field label="Note for guests">
+                  <Textarea
+                    name={field + "-description"}
+                    rows={2}
+                    maxLength={140}
+                    value={item.description}
+                    onChange={(event) =>
+                      changeEvent(item.key, "description", event.currentTarget.value)
+                    }
+                  />
+                </Field>
+              </div>
+            </details>
+            {draft.events.length > 1 && (
+              <Button
+                variant="link"
+                className={styles.remove}
+                aria-label={"Remove function " + (index + 1)}
+                onClick={() => removeFunction(item.key)}
+              >
+                <Trash2 aria-hidden /> Remove function
+              </Button>
+            )}
+          </fieldset>
+        );
+      })}
+      {guided ? (
+        <FunctionPresets
+          titles={draft.events.map((item) => item.title)}
+          add={addFunction}
+          max={maxEvents}
+        />
+      ) : (
+        <Button
+          className={styles.add}
+          variant="outline"
+          disabled={draft.events.length >= maxEvents}
+          onClick={() => addFunction()}
+        >
+          <Plus aria-hidden /> Add a function
+        </Button>
+      )}
+      {draft.events.length === maxEvents && (
+        <p className={styles.hint}>This invitation can show up to six functions.</p>
+      )}
+    </fieldset>
+  );
+  const story = (
+    <Field label="Our story">
+      <Textarea
+        maxLength={160}
+        name="story-note"
+        value={draft.storyNote ?? ""}
+        onChange={(e) => amend("storyNote", e.currentTarget.value)}
+      />
+    </Field>
+  );
+  const travel = (
+    <Field label="Travel and stay">
+      <Textarea
+        maxLength={320}
+        name="travel"
+        value={draft.travel ?? ""}
+        onChange={(e) => amend("travel", e.currentTarget.value)}
+      />
+    </Field>
+  );
+  const rsvp = (
+    <>
+      <Field
+        label="Host WhatsApp number"
+        hint="Include the country code so guests can reach you."
+        error={getError("host-phone")}
+      >
+        <Input
+          name="host-phone"
+          type="tel"
+          placeholder="+91"
+          maxLength={28}
+          value={draft.hostPhone}
+          onChange={(event) => amend("hostPhone", event.currentTarget.value)}
+        />
+      </Field>
+      <Field label="Photo album link" error={getError("gallery-url")}>
+        <Input
+          name="gallery-url"
+          inputMode="url"
+          placeholder="https://"
+          maxLength={256}
+          value={draft.galleryUrl ?? ""}
+          onChange={(event) => amend("galleryUrl", event.currentTarget.value)}
+        />
+      </Field>
+    </>
+  );
+  const family = draft.family && (
+    <div className={styles.disclosureFields}>
+      <Field label="Invited by">
+        <Input
+          name="family-hosts"
+          maxLength={120}
+          value={draft.family.hosts}
+          onChange={(event) => {
+            const hosts = event.currentTarget.value;
+            setDraft((current) =>
+              current.family ? { ...current, family: { ...current.family, hosts } } : current,
+            );
+          }}
+        />
+      </Field>
+      {draft.family.fullNames && (
+        <div className={styles.twoColumns}>
+          {pair.map((index) => (
+            <Field
+              key={index}
+              label={guided ? partner[index] + "’s formal name" : "Formal name " + (index + 1)}
+            >
+              <Input
+                name={"family-formal-name-" + (index + 1)}
+                maxLength={85}
+                value={draft.family?.fullNames?.[index] ?? ""}
+                onChange={(event) =>
+                  changeFamilyPair("fullNames", index, event.currentTarget.value)
+                }
+              />
+            </Field>
+          ))}
+        </div>
+      )}
+      <div className={styles.twoColumns}>
+        {pair.map((index) => (
+          <Field
+            key={index}
+            label={
+              guided
+                ? "Blessings from the " + partner[index].toLowerCase() + "’s side"
+                : "Blessing name " + (index + 1)
+            }
+          >
+            <Input
+              name={"family-blessing-" + (index + 1)}
+              maxLength={85}
+              value={draft.family?.blessings[index] ?? ""}
+              onChange={(event) => changeFamilyPair("blessings", index, event.currentTarget.value)}
+            />
+          </Field>
+        ))}
+      </div>
+    </div>
+  );
+  const reviewContent = review && bloomToEvent(review.details);
+  // Only show sharing for the saved version. Edits go back through review on the same link.
+  const sharing = !!(guided && reviewContent && publishing.isSaved(reviewContent));
+  const reviewMusic = review && (
+    <>
+      <MusicPicker
+        design={design.id}
+        choice={review.details.music}
+        musicSlot={musicSlot}
+        onChange={changeReviewMusic}
+        disabled={preparing || publishing.busy !== null}
+        review
+      />
+      {error?.field === "music" && <p role="alert">{error.message}</p>}
+    </>
+  );
+  const publish =
+    review &&
+    reviewContent &&
+    (preparing && !sharing ? (
+      <p role="status">Updating music…</p>
+    ) : (
+      <PublishPanel
+        compact={guided}
+        publishing={publishing}
+        content={reviewContent}
+        shareTools={sharing ? { edit: editDetails, music: reviewMusic } : undefined}
+        shareMessage={weddingMessage(review.details, occasion)}
+        isLocal={review.isLocal}
+        onDeleted={onDeleted}
+      />
+    ));
+
+  if (guided) {
+    const stage = review ? 3 : step === "cover" ? 1 : 2;
+    return (
+      <>
+        <RecordDesignView slug={design.id} design={templateId} />
+        <GuidedEditor
+          design={design}
+          stage={stage}
+          invitingSide={invitingSide}
+          draftStore={draftStore}
+          startOver={startOver}
+          livePreview={livePreview}
+          guestPreview={review?.frameUrl}
+          fullPreview={
+            sharing && publishing.saved
+              ? routes.guestInvitation(publishing.saved.linkToken)
+              : review?.url
+          }
+          sharing={sharing}
+          musicSlotRef={setMusicSlot}
+          saved={!!publishing.saved}
+        >
+          {sharing ? (
+            publish
+          ) : review ? (
+            <>
+              <ReviewDetails
+                details={review.details}
+                edit={editDetails}
+                disabled={preparing || !!publishing.busy}
+              />
+              {reviewMusic}
+              {publish}
+            </>
+          ) : (
+            <form
+              ref={formRef}
+              noValidate
+              onSubmit={submit}
+              onInput={markEdited}
+              onFocus={(event) => {
+                keepFieldInView(event);
+                const el = event.target;
+                if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return;
+                const section =
+                  el.name === "travel"
+                    ? "venue"
+                    : el.name === "story-note"
+                      ? "extras"
+                      : stepOfField(el.name, step);
+                const target =
+                  el.closest<HTMLElement>("[data-event]")?.dataset.event ??
+                  (["story-note", "host-phone", "gallery-url"].includes(el.name)
+                    ? el.name
+                    : undefined);
+                postToPreview({ section, target });
+              }}
+            >
+              {stage === 1 ? (
+                <>
+                  <FamilyChoice
+                    side={invitingSide}
+                    onChange={(side) => setDraft((current) => chooseSide(current, side))}
+                  />
+                  {couple}
+                </>
+              ) : (
+                <>
+                  {venue}
+                  {functions}
+                  <Personalise
+                    family={family}
+                    music={tracks.length > 0 && music}
+                    story={story}
+                    travel={travel}
+                    rsvp={rsvp}
+                  />
+                </>
+              )}
+              {getError("form") && (
+                <p className={styles.formError} role="alert">
+                  {getError("form")}
+                </p>
+              )}
+              <div className={guidedStyles.actions}>
+                {stage === 2 && (
+                  <button type="button" onClick={() => goTo("cover")}>
+                    <ArrowLeft aria-hidden size={18} /> Back
+                  </button>
+                )}
+                <button type="submit" disabled={preparing}>
+                  {preparing
+                    ? "Preparing preview…"
+                    : stage === 1
+                      ? "Continue"
+                      : "Preview invitation"}
+                  {stage === 1 ? (
+                    <ArrowRight aria-hidden size={19} />
+                  ) : (
+                    <Eye aria-hidden size={19} />
+                  )}
+                </button>
+              </div>
+            </form>
+          )}
+        </GuidedEditor>
+      </>
+    );
+  }
 
   return (
     <main
@@ -634,7 +1194,6 @@ export function BloomEditor({
       data-mode={review ? "review" : "edit"}
       aria-labelledby="invitation-editor-title"
     >
-      {!existing && <RecordDesignView slug={design.id} design={templateId} />}
       <div className={styles.inner}>
         <header className={cn(styles.intro, !review && sheetStyles.top)}>
           <Button href={routes.invitations} variant="link">
@@ -669,16 +1228,7 @@ export function BloomEditor({
                   Open full preview <ArrowUpRight aria-hidden />
                 </Button>
               </div>
-              <div className={styles.reviewMusic}>
-                <MusicPicker
-                  design={design.id}
-                  choice={review.details.music}
-                  onChange={changeReviewMusic}
-                  disabled={preparing || publishing.busy !== null}
-                  review
-                />
-                {error?.field === "music" && <p role="alert">{error.message}</p>}
-              </div>
+              <div className={styles.reviewMusic}>{reviewMusic}</div>
               <iframe
                 data-invitation-frame
                 title={design.title + " guest preview"}
@@ -691,17 +1241,7 @@ export function BloomEditor({
             <aside className={styles.sidebar} aria-label="Share your invitation">
               <section className={styles.sharing}>
                 <h2>Share your invitation</h2>
-                {preparing ? (
-                  <p role="status">Updating music…</p>
-                ) : (
-                  <PublishPanel
-                    publishing={publishing}
-                    content={bloomToEvent(review.details)}
-                    shareMessage={weddingMessage(review.details, occasion)}
-                    isLocal={review.isLocal}
-                    onDeleted={onDeleted}
-                  />
-                )}
+                {publish}
                 <Button type="button" variant="link" disabled={preparing} onClick={editDetails}>
                   <ArrowLeft aria-hidden /> Edit details
                 </Button>
@@ -745,227 +1285,10 @@ export function BloomEditor({
               </nav>
 
               <div className={cn(styles.fields, sheetStyles.fields)}>
-                <fieldset className={cn(styles.panel, off("cover"))}>
-                  <legend>{occasion} details</legend>
-                  <div className={styles.twoColumns}>
-                    {pair.map((index) => {
-                      const field = index === 0 ? "first-name" : "second-name";
-                      return (
-                        <Field
-                          key={field}
-                          label={index === 0 ? "First name" : "Second name"}
-                          error={getError(field)}
-                        >
-                          <Input
-                            name={field}
-                            autoComplete="off"
-                            required
-                            maxLength={45}
-                            placeholder={sample.names[index]}
-                            value={draft.names[index]}
-                            onChange={(event) => changeName(index, event.currentTarget.value)}
-                          />
-                        </Field>
-                      );
-                    })}
-                  </div>
-                  <Field label={`${occasion} date`} error={getError("wedding-date")}>
-                    <Input
-                      name="wedding-date"
-                      type="date"
-                      className={styles.date}
-                      required
-                      max="9999-12-31"
-                      value={draft.weddingDate}
-                      onInput={(event) => changeDate(event.currentTarget.value)}
-                    />
-                  </Field>
-                  {step === "cover" && (
-                    <MusicPicker
-                      design={design.id}
-                      choice={draft.music}
-                      onChange={(music) => amend("music", music)}
-                    />
-                  )}
-                </fieldset>
-
-                <fieldset className={cn(styles.panel, off("cover", "venue"))}>
-                  <legend>Venue</legend>
-                  <Field label="Venue name" error={getError("venue")}>
-                    <Input
-                      name="venue"
-                      required
-                      maxLength={100}
-                      placeholder={sample.venue}
-                      value={draft.venue}
-                      onChange={(event) => amend("venue", event.currentTarget.value)}
-                    />
-                  </Field>
-                  <Field
-                    label="Venue address"
-                    error={getError("address")}
-                    className={cn(off("venue"))}
-                  >
-                    <Textarea
-                      name="address"
-                      required
-                      rows={2}
-                      maxLength={180}
-                      placeholder={sample.address}
-                      value={draft.address}
-                      onChange={(event) => amend("address", event.currentTarget.value)}
-                    />
-                  </Field>
-                  <Field
-                    label="Google Maps link"
-                    hint="Optional. Guests tap it for directions."
-                    error={getError("map-url")}
-                    className={cn(off("venue"))}
-                  >
-                    <Input
-                      name="map-url"
-                      inputMode="url"
-                      placeholder="https://maps.app.goo.gl/…"
-                      maxLength={256}
-                      value={draft.mapUrl}
-                      onChange={(event) => amend("mapUrl", event.currentTarget.value)}
-                    />
-                  </Field>
-                </fieldset>
-
-                <fieldset className={cn(styles.panel, off("functions"))}>
-                  <legend>Celebration schedule</legend>
-                  {draft.events.map((item, index) => {
-                    const field = "function-" + item.key;
-                    return (
-                      <fieldset className={styles.event} key={item.key}>
-                        <legend>Function {index + 1}</legend>
-                        <Field label="Function name" error={getError(field + "-title")}>
-                          <Input
-                            name={field + "-title"}
-                            required
-                            maxLength={64}
-                            value={item.title}
-                            onChange={(event) =>
-                              changeEvent(item.key, "title", event.currentTarget.value)
-                            }
-                          />
-                        </Field>
-                        <div className={styles.twoColumns}>
-                          <Field label="Function date" error={getError(field + "-date")}>
-                            <Input
-                              name={field + "-date"}
-                              type="date"
-                              className={styles.date}
-                              required
-                              max="9999-12-31"
-                              value={item.date}
-                              onInput={(event) =>
-                                changeEvent(item.key, "date", event.currentTarget.value)
-                              }
-                            />
-                          </Field>
-                          <Field label="Start time" error={getError(field + "-time")}>
-                            <Input
-                              name={field + "-time"}
-                              type="time"
-                              className={styles.date}
-                              required
-                              value={item.time}
-                              onInput={(event) =>
-                                changeEvent(item.key, "time", event.currentTarget.value)
-                              }
-                            />
-                          </Field>
-                        </div>
-                        <details className={styles.disclosure}>
-                          <summary>Optional function details</summary>
-                          <div className={styles.disclosureFields}>
-                            <div className={styles.twoColumns}>
-                              <Field label="Dress code">
-                                <Input
-                                  name={field + "-outfit"}
-                                  maxLength={80}
-                                  value={item.outfit}
-                                  onChange={(event) =>
-                                    changeEvent(item.key, "outfit", event.currentTarget.value)
-                                  }
-                                />
-                              </Field>
-                              <Field label="Function location">
-                                <Input
-                                  name={field + "-location"}
-                                  maxLength={100}
-                                  value={item.location}
-                                  onChange={(event) =>
-                                    changeEvent(item.key, "location", event.currentTarget.value)
-                                  }
-                                />
-                              </Field>
-                            </div>
-                            {journey && (
-                              <Field
-                                label="Additional timings"
-                                hint="Separate each timing with a |."
-                              >
-                                <Input
-                                  name={field + "-timings"}
-                                  maxLength={140}
-                                  value={item.subSchedule}
-                                  onChange={(event) =>
-                                    changeEvent(item.key, "subSchedule", event.currentTarget.value)
-                                  }
-                                />
-                              </Field>
-                            )}
-                            <Field label="Note for guests">
-                              <Textarea
-                                name={field + "-description"}
-                                rows={2}
-                                maxLength={140}
-                                value={item.description}
-                                onChange={(event) =>
-                                  changeEvent(item.key, "description", event.currentTarget.value)
-                                }
-                              />
-                            </Field>
-                          </div>
-                        </details>
-                        {draft.events.length > 1 && (
-                          <Button
-                            variant="link"
-                            className={styles.remove}
-                            aria-label={"Remove function " + (index + 1)}
-                            onClick={() => removeFunction(item.key)}
-                          >
-                            <Trash2 aria-hidden /> Remove function
-                          </Button>
-                        )}
-                      </fieldset>
-                    );
-                  })}
-                  <Button
-                    className={styles.add}
-                    variant="outline"
-                    disabled={draft.events.length >= maxEvents}
-                    onClick={addFunction}
-                  >
-                    <Plus aria-hidden /> Add a function
-                  </Button>
-                  {draft.events.length === maxEvents && (
-                    <p className={styles.hint}>This invitation can show up to six functions.</p>
-                  )}
-                </fieldset>
-
-                {step === "extras" && (
-                  <div className={styles.panel}>
-                    <MusicPicker
-                      design={design.id}
-                      choice={draft.music}
-                      onChange={(music) => amend("music", music)}
-                    />
-                  </div>
-                )}
+                {couple}
+                {venue}
+                {functions}
+                {step === "extras" && <div className={styles.panel}>{music}</div>}
                 <details data-step="extras" className={cn(styles.optionalPanel, off("extras"))}>
                   <summary>
                     {journey ? "Story, travel, RSVP and photos" : "RSVP contact and photos"}
@@ -973,101 +1296,18 @@ export function BloomEditor({
                   <div className={styles.disclosureFields}>
                     {journey && (
                       <>
-                        <Field label="Our story">
-                          <Textarea
-                            maxLength={160}
-                            name="story-note"
-                            value={draft.storyNote ?? ""}
-                            onChange={(e) => amend("storyNote", e.currentTarget.value)}
-                          />
-                        </Field>
-                        <Field label="Travel and stay">
-                          <Textarea
-                            maxLength={320}
-                            name="travel"
-                            value={draft.travel ?? ""}
-                            onChange={(e) => amend("travel", e.currentTarget.value)}
-                          />
-                        </Field>
+                        {story}
+                        {travel}
                       </>
                     )}
-                    <Field
-                      label="Host WhatsApp number"
-                      hint="Include the country code so guests can reach you."
-                      error={getError("host-phone")}
-                    >
-                      <Input
-                        name="host-phone"
-                        type="tel"
-                        placeholder="+91"
-                        maxLength={28}
-                        value={draft.hostPhone}
-                        onChange={(event) => amend("hostPhone", event.currentTarget.value)}
-                      />
-                    </Field>
-                    <Field label="Photo album link" error={getError("gallery-url")}>
-                      <Input
-                        name="gallery-url"
-                        inputMode="url"
-                        placeholder="https://"
-                        maxLength={256}
-                        value={draft.galleryUrl ?? ""}
-                        onChange={(event) => amend("galleryUrl", event.currentTarget.value)}
-                      />
-                    </Field>
+                    {rsvp}
                   </div>
                 </details>
 
-                {draft.family && (
+                {family && (
                   <details data-step="family" className={cn(styles.optionalPanel, off("family"))}>
                     <summary>Family invitation and blessings</summary>
-                    <div className={styles.disclosureFields}>
-                      <Field label="Invited by">
-                        <Input
-                          name="family-hosts"
-                          maxLength={120}
-                          value={draft.family.hosts}
-                          onChange={(event) => {
-                            const hosts = event.currentTarget.value;
-                            setDraft((current) =>
-                              current.family
-                                ? { ...current, family: { ...current.family, hosts } }
-                                : current,
-                            );
-                          }}
-                        />
-                      </Field>
-                      {draft.family.fullNames && (
-                        <div className={styles.twoColumns}>
-                          {pair.map((index) => (
-                            <Field key={index} label={"Formal name " + (index + 1)}>
-                              <Input
-                                name={"family-formal-name-" + (index + 1)}
-                                maxLength={85}
-                                value={draft.family?.fullNames?.[index] ?? ""}
-                                onChange={(event) =>
-                                  changeFamilyPair("fullNames", index, event.currentTarget.value)
-                                }
-                              />
-                            </Field>
-                          ))}
-                        </div>
-                      )}
-                      <div className={styles.twoColumns}>
-                        {pair.map((index) => (
-                          <Field key={index} label={"Blessing name " + (index + 1)}>
-                            <Input
-                              name={"family-blessing-" + (index + 1)}
-                              maxLength={85}
-                              value={draft.family?.blessings[index] ?? ""}
-                              onChange={(event) =>
-                                changeFamilyPair("blessings", index, event.currentTarget.value)
-                              }
-                            />
-                          </Field>
-                        ))}
-                      </div>
-                    </div>
+                    {family}
                   </details>
                 )}
 
@@ -1076,11 +1316,6 @@ export function BloomEditor({
                     {getError("form")}
                   </p>
                 )}
-                <DraftNote
-                  status={draftStore.status}
-                  hasDraft={draftStore.hasDraft}
-                  onStartOver={startOver}
-                />
               </div>
               <div className={cn(styles.submit, sheetStyles.actions)}>
                 {stepIndex > 0 && (

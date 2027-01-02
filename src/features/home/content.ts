@@ -21,21 +21,15 @@ export const weddingHouseScene: ArrivalScene = {
     left: "/images/landing/gate-leaf-left.webp",
     right: "/images/landing/gate-leaf-right.webp",
   },
-  heading: { lead: "Create your invitation", highlight: "for every occasion." },
-  description:
-    "Design your invitation, send it to your people, and plan every function in one place.",
-  createInvitation: "Create invitation",
-  phone: {
-    photo: "/images/landing/courtyard.webp",
-    description: "Pick a design, add your details and share it on WhatsApp.",
-    action: "Choose a design",
-    steps: ["Choose", "Add details", "Share"],
-  },
+  heading: { lead: "Create your", highlight: "invitation" },
+  description: "Pick a design, add your details and share it on WhatsApp.",
+  createInvitation: "Choose a design",
+  phone: { photo: "/images/landing/courtyard.webp" },
   arrival: {
     title: "Make it yours.",
     description:
       "Add your names, wedding date, venue and functions. Preview what your guests will see.",
-    createInvitation: "Create invitation",
+    createInvitation: "Choose a design",
   },
   prompts: { end: "Explore invitation designs" },
 };
@@ -152,7 +146,21 @@ export const invitationShowcase = {
   ],
 } as const;
 
-/** Homepage on phones: the designs on the first screen, and the grid below it. */
+export const homeStart = {
+  preview: "Select a cover to preview",
+  tapPreview: "Tap a cover to preview",
+  start: "Start without signing in",
+  resume: {
+    lead: "Finish your",
+    description: "Review your details and share it when you’re ready.",
+    label: "Your latest draft",
+    untitled: "Untitled invitation",
+    action: "Continue editing",
+    another: "Choose another design",
+  },
+};
+
+/** The designs on the first screen and the phone gallery below. */
 export const phoneHome = {
   /** The first one is in the middle, then left and right. */
   picks: ["sheesh-mahal", "ram-mandir", "shikara-lake"],
@@ -291,6 +299,6 @@ export const faq = {
 export const planPanel = {
   title: "Start with an",
   highlight: "invitation.",
-  action: "Explore designs",
+  action: "Choose a design",
   description: "Personalise a sample design and see what your guests would receive.",
 };

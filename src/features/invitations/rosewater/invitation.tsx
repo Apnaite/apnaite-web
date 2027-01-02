@@ -4,6 +4,7 @@ import { Link } from "@/components/ui/link";
 
 import type { BloomInvitation } from "../bloom/content";
 import { PaperJourney } from "../components/paper-journey";
+import { useIsInvitationFrame } from "../components/editor-preview";
 import { InvitationMusic } from "../components/invitation-music";
 import { useInvitationDetails } from "../components/use-invitation-details";
 import { rosewaterDesign, rosewaterSample } from "./content";
@@ -21,6 +22,7 @@ export function RosewaterInvitation({
     invitation: invite,
     isSample,
   } = useInvitationDetails(rosewaterSample, saved);
+  const framed = useIsInvitationFrame();
   const baseArt = rosewaterDesign.images;
 
   if (!invite) {
@@ -54,7 +56,7 @@ export function RosewaterInvitation({
   return (
     <main className={styles.invitation}>
       <InvitationMusic design={rosewaterDesign.id} choice={invite.music} sample={isSample} />
-      {isSample && (
+      {isSample && !framed && (
         <header className={styles.header}>
           {previewNav ?? (
             <>

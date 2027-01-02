@@ -10,11 +10,12 @@ type Props = {
   design: string;
   choice?: MusicChoice;
   review?: boolean;
+  musicSlot?: HTMLSpanElement | null;
   disabled?: boolean;
   onChange: (choice?: MusicChoice) => void | Promise<void>;
 };
 
-export function MusicPicker({ design, choice, review, disabled, onChange }: Props) {
+export function MusicPicker({ design, choice, review, musicSlot, disabled, onChange }: Props) {
   const { tracks, resolve } = useTemplateMusic(design);
   const playPreview = useRef<() => void>(null);
   const [pending, setPending] = useState<MusicChoice>();
@@ -66,6 +67,7 @@ export function MusicPicker({ design, choice, review, disabled, onChange }: Prop
           track={selected}
           previewRef={playPreview}
           onScroll={review}
+          musicSlot={musicSlot}
         />
       )}
     </div>

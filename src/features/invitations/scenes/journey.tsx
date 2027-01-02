@@ -566,7 +566,7 @@ export function Journey({
     ),
     story: story && (
       <Passage place={place} act="story">
-        <section className={s.story}>
+        <section className={s.story} data-editor-target="story-note">
           <div aria-hidden="true" className={s.portrait}>
             <span>
               {names[0].slice(0, 1)} <i>&amp;</i> {names[1].slice(0, 1)}
@@ -583,7 +583,11 @@ export function Journey({
     ),
     album: (sample || galleryUrl) && (
       <Passage place={place} act="album">
-        <section className={s.gallery} data-editor-section="extras">
+        <section
+          className={s.gallery}
+          data-editor-target="gallery-url"
+          data-editor-section="extras"
+        >
           <small>Little moments</small>
           <h2>Our photo album</h2>
           {sample && <Album images={photos} />}
@@ -639,7 +643,7 @@ export function Journey({
           key={e.id ?? i}
           act={ceremony ? "vows" : dancing ? "dance" : "gathering"}
         >
-          <article data-editor-section="functions" className={s.function}>
+          <article data-editor-target={e.id} data-editor-section="functions" className={s.function}>
             {images && (
               <div
                 className={s.picture}
@@ -728,7 +732,7 @@ export function Journey({
         </Passage>
         {(sample || hostPhone) && (
           <Passage place={place} act="contact">
-            <div className={s.contact}>
+            <div className={s.contact} data-editor-target="host-phone">
               <small>Need a hand?</small>
               <h3>Contact the hosts</h3>
               {sample ? (
@@ -765,7 +769,7 @@ export function Journey({
           <small>{captions[3]}</small>
           <h2 data-reflection={place === "lake" ? "Thank you" : undefined}>Thank you</h2>
           <p>With love, {names.join(" & ")}</p>
-          <button className={s.button} onClick={replay}>
+          <button type="button" data-replay-opening className={s.button} onClick={replay}>
             <RotateCcw size={15} />
             Replay opening
           </button>

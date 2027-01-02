@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import {
   IllustratedJourney,
-  editorSection,
+  editorAttributes,
   type JourneyProps,
   type LeafProps,
 } from "./illustrated-journey";
@@ -109,7 +109,7 @@ function Leaf(props: LeafProps<PalaceDesign>) {
     <section
       className={shared.passage}
       data-act={act}
-      data-editor-section={editorSection(act)}
+      {...editorAttributes(act, event)}
       data-still={still || undefined}
       data-print={illustration || undefined}
     >
