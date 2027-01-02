@@ -5,7 +5,8 @@ import { phoneHome } from "./content";
 
 export type PhoneFormat = "all" | Item["kind"];
 export type PhoneGallery = { format: PhoneFormat; items: Item[] }[];
-export type PhonePick = { id: string; title: string; poster: string };
+export type DraftDesign = { slug: string; editor: string; poster: string };
+export type HeroPick = { id: string; title: string; poster: string };
 
 const perFormat = 6;
 
@@ -15,15 +16,15 @@ function choose(items: Item[], ids: readonly string[], count: number) {
   return [...new Set([...chosen, ...items])].slice(0, count);
 }
 
-/** Designs for the phone homepage: three for the first screen, and a few of each format. */
-export function phoneDesigns(templates: CatalogueTemplate[]) {
+/** Reuse the enabled catalogue for the hero, draft shortcuts and phone gallery. */
+export function homeDesigns(templates: CatalogueTemplate[]) {
   const items = buildLanes(templates).flatMap((lane) => lane.items);
 
   const picks = choose(
     items.filter((item) => item.kind === "animated"),
     phoneHome.picks,
     3,
-  ).flatMap(({ kind, design, title }): PhonePick[] =>
+  ).flatMap(({ kind, design, title }): HeroPick[] =>
     kind === "paper" ? [] : [{ id: design.id, title, poster: design.poster }],
   );
 
@@ -39,5 +40,13 @@ export function phoneDesigns(templates: CatalogueTemplate[]) {
     }))
     .filter((group) => group.items.length > 0);
 
-  return { picks, gallery };
+  const draftDesigns: Record<string, DraftDesign> = {};
+  for (const { templateId, kind, design } of items) {
+    draftDesigns[templateId] = {
+      slug: design.id,
+      editor: design.editor,
+      poster: kind === "paper" ? design.artwork : design.poster,
+    };
+  }
+  return { picks, gallery, draftDesigns };
 }

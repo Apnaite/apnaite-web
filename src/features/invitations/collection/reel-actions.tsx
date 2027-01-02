@@ -1,6 +1,6 @@
 import { routes } from "@/config/routes";
 import { track, type TemplateAction } from "@/lib/analytics";
-import { Bookmark, Heart, PencilLine, Play, Send } from "lucide-react";
+import { ArrowUpRight, Bookmark, Expand, Heart, PencilLine, Play, Send } from "lucide-react";
 import { Link } from "@/components/ui/link";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 
@@ -122,6 +122,7 @@ function ShareDesign({ item, context }: { item: Item; context: () => TemplateAct
 }
 
 export function ReelActions({
+  preview,
   item,
   art,
   liked,
@@ -131,6 +132,7 @@ export function ReelActions({
   shortlist,
 }: {
   item: Item;
+  preview?: "quick" | "full";
   art: string;
   liked: boolean;
   total: number;
@@ -140,42 +142,78 @@ export function ReelActions({
 }) {
   const { templateId, title, kind } = item;
   const saved = shortlist.saved.includes(templateId);
+
+  function openFullPreview() {
+    track("Opened Template", context());
+    const url = new URL(window.location.href);
+    url.searchParams.set("preview", item.design.id);
+    url.searchParams.set("view", "full");
+    window.history.pushState({ fromQuickPreview: true }, "", url);
+  }
   return (
     <>
-      <div className={styles.details}>
-        <div className={styles.identity}>
-          <span
-            className={styles.avatar}
-            data-initial={kind === "paper" ? title[0] : undefined}
-            aria-hidden
-            style={{ backgroundImage: "url(" + art + ")" }}
-          />
-          <h2 id="preview-title" aria-live="polite">
+      {preview ? (
+        <>
+          <h2
+            className={styles.title}
+            id="preview-title"
+            aria-live="polite"
+            data-length={title.length >= 15 ? "long" : title.length > 10 ? "medium" : undefined}
+          >
             {title}
           </h2>
-          {kind === "video" ? (
-            <a
-              onClick={() => track("Opened Template", context())}
-              href={item.design.video}
-              target="_blank"
-              rel="noopener"
-              aria-label="Open video"
-            >
-              Open
-            </a>
-          ) : (
+          <div className={styles.actions}>
+            {preview === "quick" && (
+              <button type="button" onClick={openFullPreview}>
+                <Expand size={17} aria-hidden />
+                Full preview
+              </button>
+            )}
             <Link
-              onClick={() => track("Opened Template", context())}
-              href={item.design.guest}
+              href={item.design.editor}
               prefetch={false}
-              aria-label="Open invitation"
+              onClick={() => track("Clicked Use", context())}
             >
-              Open
+              Use this design <ArrowUpRight size={18} aria-hidden />
             </Link>
-          )}
+          </div>
+        </>
+      ) : (
+        <div className={styles.details}>
+          <div className={styles.identity}>
+            <span
+              className={styles.avatar}
+              data-initial={kind === "paper" ? title[0] : undefined}
+              aria-hidden
+              style={{ backgroundImage: "url(" + art + ")" }}
+            />
+            <h2 id="preview-title" aria-live="polite">
+              {title}
+            </h2>
+            {kind === "video" ? (
+              <a
+                onClick={() => track("Opened Template", context())}
+                href={item.design.video}
+                target="_blank"
+                rel="noopener"
+                aria-label="Open video"
+              >
+                Open
+              </a>
+            ) : (
+              <Link
+                onClick={() => track("Opened Template", context())}
+                href={item.design.guest}
+                prefetch={false}
+                aria-label="Open invitation"
+              >
+                Open
+              </Link>
+            )}
+          </div>
+          <p>{item.design.description}</p>
         </div>
-        <p>{item.design.description}</p>
-      </div>
+      )}
       <div className={styles.rail}>
         <button
           type="button"
@@ -188,16 +226,18 @@ export function ReelActions({
           <Heart aria-hidden fill={liked ? "currentColor" : "none"} />
           <LikeCount total={total} />
         </button>
-        <Link
-          onClick={() => track("Clicked Use", context())}
-          href={item.design.editor}
-          prefetch={false}
-          aria-label={kind === "video" ? "Use this video" : "Use this design"}
-        >
-          <PencilLine aria-hidden />
-          Use
-        </Link>
-        <ShareDesign item={item} context={context} />
+        {!preview && (
+          <Link
+            onClick={() => track("Clicked Use", context())}
+            href={item.design.editor}
+            prefetch={false}
+            aria-label={kind === "video" ? "Use this video" : "Use this design"}
+          >
+            <PencilLine aria-hidden />
+            Use
+          </Link>
+        )}
+        {!preview && <ShareDesign item={item} context={context} />}
         <button
           type="button"
           title={saved ? "Remove from shortlist" : "Add to shortlist"}
@@ -209,6 +249,7 @@ export function ReelActions({
           <Bookmark aria-hidden fill={saved ? "currentColor" : "none"} />
           {saved ? "Saved" : "Save"}
         </button>
+        {preview && <ShareDesign item={item} context={context} />}
       </div>
     </>
   );

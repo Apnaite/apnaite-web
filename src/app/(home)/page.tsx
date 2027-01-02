@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+
 import { getCatalogue } from "@/features/templates/server";
 import { SiteHeader } from "@/components/layout";
 import {
@@ -10,7 +12,7 @@ import {
   PlanSection,
   SampleDialogProvider,
   SampleRsvpSection,
-  phoneDesigns,
+  homeDesigns,
   weddingHouseScene,
 } from "@/features/home";
 
@@ -19,8 +21,8 @@ import {
  * To use the other hero, swap `weddingHouseScene` for `underTheLightsScene`.
  */
 export default async function HomePage() {
-  const templates = await getCatalogue();
-  const phone = templates && phoneDesigns(templates);
+  const [templates, requestCookies] = await Promise.all([getCatalogue(), cookies()]);
+  const designs = templates && homeDesigns(templates);
   return (
     <SampleDialogProvider>
       <a
@@ -31,11 +33,13 @@ export default async function HomePage() {
       </a>
       <ArrivalHero
         scene={weddingHouseScene}
-        header={<SiteHeader variant="overlay" action={null} />}
-        phonePicks={phone?.picks}
+        header={<SiteHeader variant="overlay" />}
+        picks={designs?.picks}
+        draftDesigns={designs?.draftDesigns}
+        hasSession={requestCookies.has("apnaite_session")}
       />
-      {templates && phone && (
-        <InvitationShowcase templates={templates} phoneGallery={phone.gallery} />
+      {templates && designs && (
+        <InvitationShowcase templates={templates} phoneGallery={designs.gallery} />
       )}
       <InvitationOccasions />
       <HostReviews />

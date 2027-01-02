@@ -7,6 +7,7 @@ import { Link } from "@/components/ui/link";
 import { routes } from "@/config/routes";
 
 import type { BloomInvitation } from "../bloom/content";
+import { useIsInvitationFrame } from "../components/editor-preview";
 import { InvitationMusic } from "../components/invitation-music";
 import { useInvitationDetails } from "../components/use-invitation-details";
 import { useInvitationReveal } from "../components/use-invitation-reveal";
@@ -71,6 +72,7 @@ function Stationery({
   sample: boolean;
   previewNav?: React.ReactNode;
 }) {
+  const framed = useIsInvitationFrame();
   const { stage, title, open, openFromTap, locked, skip, play, replay } = useInvitationReveal(3670);
   const names = invitation.names.join(" & ");
   const monogram = invitation.names
@@ -93,7 +95,7 @@ function Stationery({
         data-opening={(locked && open) || undefined}
         data-long={names.length > 32 ? "extra" : names.length > 20 ? "long" : undefined}
       >
-        {sample && (
+        {sample && !framed && (
           <header className={s.navigation}>
             {previewNav ?? (
               <>

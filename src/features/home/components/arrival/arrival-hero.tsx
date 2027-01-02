@@ -1,21 +1,24 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import Image, { getImageProps } from "next/image";
 import { useEffect, useRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 
 import { Button, Heading, Highlight, Text } from "@/components/ui";
+import { Link } from "@/components/ui/link";
 import { routes } from "@/config/routes";
 import { cn } from "@/lib/utils";
 
-import { sections } from "../../content";
-import type { PhonePick } from "../../phone-designs";
+import { homeStart, sections } from "../../content";
+import type { DraftDesign, HeroPick } from "../../home-designs";
 import { PHONE_QUERY } from "../../use-phone";
 import styles from "./arrival.module.css";
 import { PhotoFxLayer } from "./atmosphere/photo-fx-layer";
 import { WindPetals } from "./atmosphere/wind-petals";
 import { motionAllowed } from "./atmosphere/wind";
 import { LotusLine } from "../palace/lotus-line";
-import { PhonePicks } from "./phone-picks";
+import { HeroPicks } from "./hero-picks";
+import { DraftCard, useHomeDraft } from "./home-draft";
 import type { ArrivalScene } from "./types";
 import { scrollToSceneEnd, useArrivalProgress } from "./use-arrival-progress";
 
@@ -23,8 +26,9 @@ type ArrivalHeroProps = {
   scene: ArrivalScene;
   /** The site header, drawn over the photo. */
   header: ReactNode;
-  /** Designs shown on the first screen on phones. */
-  phonePicks?: PhonePick[];
+  picks?: HeroPick[];
+  draftDesigns?: Record<string, DraftDesign>;
+  hasSession: boolean;
 };
 
 /**
@@ -32,7 +36,13 @@ type ArrivalHeroProps = {
  * courtyard and a caption card fades in. Pick the scene with the `scene` prop.
  * With `scene.phone`, phones get a still first screen with real designs instead.
  */
-export function ArrivalHero({ scene, header, phonePicks = [] }: ArrivalHeroProps) {
+export function ArrivalHero({
+  scene,
+  header,
+  picks = [],
+  draftDesigns,
+  hasSession,
+}: ArrivalHeroProps) {
   // Photos are served as-is (`unoptimized`): they are already compressed 1536px WebP files,
   // and on-the-fly resizing would only delay the first frame.
   const wrapperRef = useRef<HTMLElement>(null);
@@ -71,6 +81,7 @@ export function ArrivalHero({ scene, header, phonePicks = [] }: ArrivalHeroProps
     scrollToSceneEnd(wrapper, stage);
   };
 
+  const { draft, registered } = useHomeDraft(hasSession, draftDesigns);
   const isLightCard = scene.id === "under-the-lights";
   const { phone } = scene;
   const { createInvitation } = scene.arrival;
@@ -146,47 +157,41 @@ export function ArrivalHero({ scene, header, phonePicks = [] }: ArrivalHeroProps
 
         {header}
 
-        <div className={styles.copy}>
-          {phone && <LotusLine className={styles.lotus} />}
-          <Heading id="hero-title" size="display">
-            {scene.heading.lead} <Highlight>{scene.heading.highlight}</Highlight>
-          </Heading>
-          <Text size="lg" weight="medium" className="text-foreground">
-            {phone ? (
-              <>
-                <span className="max-md:hidden">{scene.description}</span>
-                <span className="md:hidden">{phone.description}</span>
-              </>
-            ) : (
-              scene.description
-            )}
-          </Text>
-          {phone && phonePicks.length > 0 && <PhonePicks picks={phonePicks} />}
+        <div className={styles.copy} data-copy-action data-resume={draft ? "" : undefined}>
+          <div className={styles.intro}>
+            {phone && <LotusLine className={styles.lotus} />}
+            <Heading id="hero-title" size="display">
+              {draft ? homeStart.resume.lead : scene.heading.lead}{" "}
+              <Highlight>{scene.heading.highlight}</Highlight>
+            </Heading>
+            <Text size="lg" weight="medium" className="text-foreground">
+              {draft ? homeStart.resume.description : scene.description}
+            </Text>
+          </div>
+          {draft ? <DraftCard draft={draft} /> : picks.length > 0 && <HeroPicks picks={picks} />}
           {scene.createInvitation && (
-            <Button
-              href={routes.catalogue("home_hero")}
-              variant="accent"
-              size="lg"
-              shape="pill"
-              data-copy-action
-              className={cn(styles.copyAction, "px-7 font-extrabold md:h-14 md:px-9 md:text-base")}
-            >
-              {phone ? (
-                <>
-                  <span className="max-md:hidden">{scene.createInvitation}</span>
-                  <span className="md:hidden">{phone.action}</span>
-                </>
+            <div className={styles.actions}>
+              <Button
+                href={draft?.editor ?? routes.catalogue("home_hero")}
+                variant="accent"
+                size="lg"
+                shape="pill"
+                className={cn(
+                  styles.copyAction,
+                  "px-7 font-extrabold md:h-14 md:px-9 md:text-base",
+                )}
+              >
+                {draft ? homeStart.resume.action : scene.createInvitation}
+                <ArrowRight aria-hidden />
+              </Button>
+              {draft ? (
+                <Link className={styles.another} href={routes.catalogue("home_hero")}>
+                  {homeStart.resume.another}
+                </Link>
               ) : (
-                scene.createInvitation
+                !registered && <span className={styles.startNote}>{homeStart.start}</span>
               )}
-            </Button>
-          )}
-          {phone && (
-            <ol className={styles.steps}>
-              {phone.steps.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
+            </div>
           )}
         </div>
 

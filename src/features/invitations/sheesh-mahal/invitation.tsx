@@ -11,7 +11,7 @@ import type { BloomInvitation } from "../bloom/content";
 import { InvitationMusic } from "../components/invitation-music";
 import { useInvitationDetails } from "../components/use-invitation-details";
 import { useScrollOpening } from "../components/use-scroll-opening";
-import { useIsEditorPreview } from "../components/editor-preview";
+import { useIsEditorPreview, useIsInvitationFrame } from "../components/editor-preview";
 import { PalaceJourney } from "../scenes/palace-journey";
 import { sheeshMahalDesign, sheeshMahalSample } from "./content";
 import styles from "./invitation.module.css";
@@ -232,6 +232,7 @@ export function SheeshMahalInvitation({
   saved,
   previewNav,
 }: { saved?: BloomInvitation; previewNav?: React.ReactNode } = {}) {
+  const framed = useIsInvitationFrame();
   const { payload, invitation, isSample, pending, unsupported } = useInvitationDetails(
     sheeshMahalSample,
     saved,
@@ -269,7 +270,7 @@ export function SheeshMahalInvitation({
           choice={invitation.music}
           sample={isSample}
         />
-        {isSample && (
+        {isSample && !framed && (
           <header className={styles.toolbar}>
             {previewNav ?? (
               <>

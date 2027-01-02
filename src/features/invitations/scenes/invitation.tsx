@@ -3,6 +3,7 @@
 import { Link } from "@/components/ui/link";
 import { useState, type CSSProperties } from "react";
 import type { BloomInvitation } from "../bloom/content";
+import { useIsInvitationFrame } from "../components/editor-preview";
 import { InvitationMusic } from "../components/invitation-music";
 import { useInvitationDetails } from "../components/use-invitation-details";
 import { useScrollOpening } from "../components/use-scroll-opening";
@@ -69,6 +70,7 @@ export function SceneInvitation({
   previewNav?: React.ReactNode;
 }) {
   const { invitation, isSample, pending, unsupported } = useInvitationDetails(scene.sample, saved);
+  const framed = useIsInvitationFrame();
   const [play, setPlay] = useState(0);
   // The letter starts 350 ms later than the doors. Hold until the last panel clears.
   const holdMs = scene.id === "lotus-dawn" ? 2650 : 2300;
@@ -125,7 +127,7 @@ export function SceneInvitation({
       style={theme}
     >
       <InvitationMusic design={scene.id} choice={invitation.music} sample={isSample} />
-      {isSample && (
+      {isSample && !framed && (
         <header className={s.bar}>
           {previewNav ?? (
             <>

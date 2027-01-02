@@ -23,6 +23,7 @@ export function useSheetAboveKeyboard() {
     if (!viewport) return;
     const root = document.documentElement;
 
+    let scrollTimer: number | undefined;
     const update = () => {
       // Pinch zoom shrinks the visual viewport too. Only a keyboard should lift the sheet.
       const zoomed = viewport.scale > 1.01;
@@ -34,11 +35,22 @@ export function useSheetAboveKeyboard() {
       );
     };
 
+    const resize = () => {
+      update();
+      window.clearTimeout(scrollTimer);
+      if (!window.matchMedia(phone).matches || viewport.scale > 1.01) return;
+      scrollTimer = window.setTimeout(() => {
+        const field = document.activeElement;
+        if (field?.matches("input, textarea")) field.scrollIntoView({ block: "nearest" });
+      }, 100);
+    };
+
     update();
-    viewport.addEventListener("resize", update);
+    viewport.addEventListener("resize", resize);
     viewport.addEventListener("scroll", update);
     return () => {
-      viewport.removeEventListener("resize", update);
+      window.clearTimeout(scrollTimer);
+      viewport.removeEventListener("resize", resize);
       viewport.removeEventListener("scroll", update);
       root.style.removeProperty("--editor-keyboard");
       root.style.removeProperty("--editor-visible");

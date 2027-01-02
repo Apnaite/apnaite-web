@@ -203,15 +203,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-export function useAuth() {
+export function useAuth({ checkSession = true } = {}) {
   const auth = useContext(AuthContext);
   if (!auth) throw new Error("useAuth must be used within AuthProvider.");
 
   const { refreshSession } = auth;
-  // Guest pages without an account control never need a session request.
+  // Public pages can skip the lookup when the request had no session cookie.
   useEffect(() => {
-    void refreshSession();
-  }, [refreshSession]);
+    if (checkSession) void refreshSession();
+  }, [checkSession, refreshSession]);
 
   return auth;
 }

@@ -12,7 +12,7 @@ import { invitationTemplates } from "@/features/invitations/gallery/content";
 import { TemplateGrid } from "@/features/invitations/gallery/template-grid";
 
 import { invitationShowcase, sections } from "../../content";
-import type { PhoneGallery as Gallery } from "../../phone-designs";
+import type { PhoneGallery as Gallery } from "../../home-designs";
 import { usePhone } from "../../use-phone";
 
 import styles from "./entrance.module.css";

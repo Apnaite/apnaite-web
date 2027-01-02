@@ -5,7 +5,7 @@ import { ArrowDown, ChevronRight, Menu, Music2, VolumeX, RotateCcw, X } from "lu
 import { Link } from "@/components/ui/link";
 import { routes } from "@/config/routes";
 import type { BloomInvitation } from "../bloom/content";
-import { useParentMusic } from "../components/editor-preview";
+import { useIsInvitationFrame } from "../components/editor-preview";
 import { useTemplateMusic } from "../components/music-context";
 import { useInvitationDetails } from "../components/use-invitation-details";
 import { PalaceJourney } from "../scenes/palace-journey";
@@ -145,9 +145,9 @@ function InvitationBook({
 }) {
   const Opening = openings[design.id];
   const { tracks, recommended } = useTemplateMusic(design.id);
-  const parentMusic = useParentMusic();
+  const framed = useIsInvitationFrame();
   const track =
-    editing || parentMusic
+    editing || framed
       ? undefined
       : tracks.find((t) => t.slug === (invitation.music ?? recommended));
   const cover = coverDetails(invitation, sample);
@@ -356,6 +356,7 @@ function InvitationBook({
   return (
     <main
       className={s.page}
+      data-sample-frame={(framed && sample) || undefined}
       data-phase={phase}
       data-design={design.id}
       data-editing={editing || undefined}
@@ -387,7 +388,7 @@ function InvitationBook({
           ) : (
             <span />
           )}
-          {sample && (
+          {sample && !framed && (
             <nav className={s.sample}>
               {previewNav ?? (
                 <>

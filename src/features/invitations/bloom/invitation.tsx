@@ -5,6 +5,7 @@ import { PaperJourney, type PaperReveal } from "../components/paper-journey";
 import Image from "next/image";
 import { Link } from "@/components/ui/link";
 
+import { useIsInvitationFrame } from "../components/editor-preview";
 import { InvitationMusic } from "../components/invitation-music";
 import { useInvitationDetails } from "../components/use-invitation-details";
 
@@ -21,6 +22,7 @@ export function BloomInvitationPage({
   saved,
   previewNav,
 }: { saved?: BloomInvitation; previewNav?: React.ReactNode } = {}) {
+  const framed = useIsInvitationFrame();
   const { payload, pending, unsupported, invitation, isSample } = useInvitationDetails(
     bloomSample,
     saved,
@@ -58,7 +60,7 @@ export function BloomInvitationPage({
   return (
     <main className={styles.invitation}>
       <InvitationMusic design={bloomDesign.id} choice={invitation.music} sample={isSample} />
-      {isSample && (
+      {isSample && !framed && (
         <div className={styles.utility}>
           {previewNav ?? (
             <>

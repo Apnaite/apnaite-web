@@ -35,17 +35,25 @@ export type JourneyProps<D> = {
   sample: boolean;
   replay: () => void;
 };
-export function editorSection(act: string) {
-  return act === "welcome"
-    ? "family"
-    : act === "venue"
-      ? "venue"
-      : ["vows", "dance", "gathering"].includes(act)
-        ? "functions"
-        : act === "date"
-          ? undefined
-          : "extras";
+// Each illustrated layout draws its own page, but the editor can focus the
+// same event or optional detail in all of them. The countdown also receives
+// an event, so only mark actual function pages with the event id.
+export function editorAttributes(act: string, event?: BloomInvitation["events"][number]) {
+  if (act === "date") return {};
+  if (act === "welcome") return { "data-editor-section": "family" };
+  if (act === "venue") return { "data-editor-section": "venue" };
+  if (event) return { "data-editor-section": "functions", "data-editor-target": event.id };
+  const target =
+    act === "story"
+      ? "story-note"
+      : act === "album"
+        ? "gallery-url"
+        : act === "contact"
+          ? "host-phone"
+          : undefined;
+  return { "data-editor-section": "extras", "data-editor-target": target };
 }
+
 function eventArt(title: string) {
   if (/meh[ae]?ndi|henna/i.test(title)) return "mehendi";
   if (/haldi|turmeric/i.test(title)) return "haldi";
@@ -241,7 +249,7 @@ export function IllustratedJourney<D extends IllustratedDesign>({
         <small>{theme.closing}</small>
         <h2>Thank you</h2>
         <p>With love, {names.join(" & ")}</p>
-        <button type="button" className={shared.button} onClick={replay}>
+        <button type="button" data-replay-opening className={shared.button} onClick={replay}>
           <RotateCcw size={15} />
           Replay opening
         </button>

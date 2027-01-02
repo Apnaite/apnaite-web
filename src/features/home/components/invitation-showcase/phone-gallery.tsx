@@ -11,7 +11,7 @@ import { CardCover } from "@/features/invitations/two-page/cover";
 import { cn } from "@/lib/utils";
 
 import { phoneHome } from "../../content";
-import type { PhoneFormat, PhoneGallery as Gallery } from "../../phone-designs";
+import type { PhoneFormat, PhoneGallery as Gallery } from "../../home-designs";
 import { ArchFrame } from "../palace/arch-frame";
 import { LotusLine } from "../palace/lotus-line";
 import styles from "./phone-gallery.module.css";

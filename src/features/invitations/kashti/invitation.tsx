@@ -6,6 +6,7 @@ import { Link } from "@/components/ui/link";
 import { routes } from "@/config/routes";
 import type { BloomInvitation } from "../bloom/content";
 import { useInvitationDetails } from "../components/use-invitation-details";
+import { useIsInvitationFrame } from "../components/editor-preview";
 import { InvitationMusic } from "../components/invitation-music";
 import { HeritageJourney } from "../scenes/heritage-journey";
 import { kashtiDesign, kashtiSample, chaptersFor, type Chapter } from "./content";
@@ -89,6 +90,7 @@ function Lake({
   editing: boolean;
   previewNav?: ReactNode;
 }) {
+  const framed = useIsInvitationFrame();
   const stops = chaptersFor(inv);
   const [status, setStatus] = useState<boolean | null>(null);
   const [arrived, setArrived] = useState(false);
@@ -158,6 +160,7 @@ function Lake({
     <main
       ref={book}
       className={s.book}
+      data-sample-frame={(framed && sample) || undefined}
       data-loaded={status ?? undefined}
       onClick={(event) => {
         if (
@@ -186,7 +189,7 @@ function Lake({
               <Menu />
             </button>
           )}
-          {sample && !editing && (
+          {sample && !editing && !framed && (
             <nav className={s.sample} aria-label="Sample invitation">
               {previewNav ?? (
                 <>

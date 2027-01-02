@@ -9,20 +9,12 @@ export const metadata: Metadata = {
     "Explore video invitations, animated invitations and two-page cards, preview a design and make it your own.",
 };
 
-export default async function AllInvitationsPage({ searchParams }: PageProps<"/invitations/all">) {
-  const [{ format, preview }, templates] = await Promise.all([searchParams, getCatalogue()]);
+export default async function AllInvitationsPage() {
+  const templates = await getCatalogue();
   if (!templates?.length) return <CatalogueNotice unavailable={!templates} />;
-  const initialFormat =
-    format === "video" || format === "animated" || format === "paper" ? format : "all";
-  const initialPreview = typeof preview === "string" ? preview : undefined;
   return (
     <main id="main">
-      <InvitationCollection
-        templates={templates}
-        key={initialFormat + (initialPreview ?? "")}
-        initialPreview={initialPreview}
-        initialFormat={initialFormat}
-      />
+      <InvitationCollection templates={templates} />
     </main>
   );
 }

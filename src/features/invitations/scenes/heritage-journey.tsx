@@ -5,7 +5,7 @@ import { heritageDesigns, type HeritageDesign } from "./heritage";
 import { Emblem, HeritageStage } from "./heritage-art";
 import {
   IllustratedJourney,
-  editorSection,
+  editorAttributes,
   type JourneyProps,
   type LeafProps,
 } from "./illustrated-journey";
@@ -80,11 +80,11 @@ function Leaf({
   act,
   design,
   illustration,
+  event,
   children,
   original = false,
 }: LeafProps<HeritageDesign>) {
   const calm = original || act === "reply" || act === "wishes";
-  const editor = editorSection(act);
   let print;
   if (design === "rambagh")
     print = asset(
@@ -98,7 +98,7 @@ function Leaf({
     <section
       className={shared.passage}
       data-act={act}
-      data-editor-section={editor}
+      {...editorAttributes(act, event)}
       data-still={calm || undefined}
       data-original={original || undefined}
       data-print={illustration || undefined}
