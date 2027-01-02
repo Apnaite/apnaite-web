@@ -11,6 +11,7 @@ import type { BloomInvitation } from "@/features/invitations/bloom/content";
 import { BloomInvitationPage } from "@/features/invitations/bloom/invitation";
 import { eventToBloom, eventToCard } from "@/features/invitations/events/adapters";
 import { findDesign, isLinkToken, previewImage } from "@/features/invitations/events/designs";
+import { GuestRsvp } from "@/features/invitations/events/guest-rsvp";
 import { GuestArrival } from "@/features/invitations/events/guest-arrival";
 import { NoFunctionsYet } from "@/features/invitations/events/no-functions";
 import { getInvitation } from "@/features/invitations/events/server";
@@ -127,7 +128,22 @@ export default async function InvitationPage({ params }: Props) {
     <>
       {/* The no-functions page greets the guest itself. */}
       <GuestArrival linkToken={segment} viewer={view.functions.length ? view.viewer : null} />
-      <TemplateMusic value={view.audioTracks}>{savedPage(segment, view, entry)}</TemplateMusic>
+      <GuestRsvp
+        link={{
+          token: segment,
+          title: view.title,
+          viewer: view.viewer,
+          // The invitation API always includes stable IDs on published functions.
+          functions: view.functions.map(({ id, name, date, startTime }) => ({
+            id: id!,
+            name,
+            date,
+            startTime,
+          })),
+        }}
+      >
+        <TemplateMusic value={view.audioTracks}>{savedPage(segment, view, entry)}</TemplateMusic>
+      </GuestRsvp>
     </>
   );
 }

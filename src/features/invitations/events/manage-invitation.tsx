@@ -15,6 +15,7 @@ import { CardEditor } from "../two-page/editor";
 import { eventToBloom, eventToCard } from "./adapters";
 import { getEvent, InvitationApiError } from "./api";
 import { findDesign } from "./designs";
+import { RsvpPanel } from "./rsvp-panel";
 import { GuestsPanel } from "./guests-panel";
 import type { ManagedEvent } from "./types";
 
@@ -48,11 +49,12 @@ function Message({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-type Tab = "invitation" | "guests";
+type Tab = "invitation" | "guests" | "rsvps";
 
 const tabs: { id: Tab; label: string }[] = [
   { id: "invitation", label: "Invitation" },
   { id: "guests", label: "Guests & links" },
+  { id: "rsvps", label: "RSVPs" },
 ];
 
 /** Switches between the editor and the guest list. The editor stays mounted, keeping unsaved edits. */
@@ -68,7 +70,7 @@ function TabBar({
   return (
     <nav
       aria-label="Manage invitation"
-      className="sticky top-0 z-40 flex justify-center gap-1 border-b border-border bg-surface/95 px-4 py-2 backdrop-blur"
+      className="sticky top-0 z-40 flex justify-center gap-1 border-b border-border bg-surface/95 px-1 py-2 backdrop-blur"
     >
       {signedIn && (
         <Button
@@ -84,6 +86,7 @@ function TabBar({
       {tabs.map(({ id, label }) => (
         <Button
           key={id}
+          className="max-[370px]:px-2"
           type="button"
           size="sm"
           shape="pill"
@@ -98,11 +101,24 @@ function TabBar({
   );
 }
 
-export function ManageInvitation({ eventId }: { eventId: string }) {
+export function ManageInvitation({ eventId, initialTab }: { eventId: string; initialTab: Tab }) {
   const key = useSyncExternalStore(subscribe, readKey, () => null);
   const { status: session } = useAuth();
   const [state, setState] = useState<State>({ status: "loading" });
-  const [tab, setTab] = useState<Tab>("invitation");
+  const [tab, setTab] = useState<Tab>(initialTab);
+  const [openedEditor, setOpenedEditor] = useState(initialTab === "invitation");
+
+  function changeTab(next: Tab) {
+    if (next === "invitation") setOpenedEditor(true);
+    setTab(next);
+    const url = new URL(window.location.href);
+    if (next === "invitation") url.searchParams.delete("tab");
+    else url.searchParams.set("tab", next);
+    // Keep the private key in the fragment. The editor can have unsaved changes.
+    window.history.replaceState(null, "", url);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
   // Without a key, a signed-in owner or editor opens the invitation with their account.
   const useAccount = key === "" && session === "signed-in";
 
@@ -137,7 +153,9 @@ export function ManageInvitation({ eventId }: { eventId: string }) {
         </Text>
         {signInEnabled && (
           <Button
-            href={signInHref(routes.manageInvitation(eventId))}
+            href={signInHref(
+              tab === "rsvps" ? routes.manageRsvps(eventId) : routes.manageInvitation(eventId),
+            )}
             variant="outline"
             className="justify-self-center"
           >
@@ -198,11 +216,22 @@ export function ManageInvitation({ eventId }: { eventId: string }) {
 
   return (
     <>
-      <TabBar tab={tab} onChange={setTab} signedIn={session === "signed-in"} />
+      <TabBar tab={tab} onChange={changeTab} signedIn={session === "signed-in"} />
       {/* The editor keeps its live preview clear of the tab bar above it. */}
-      <div hidden={tab !== "invitation"} className="[--editor-top:3.25rem]">
-        <TemplateMusic value={event.audioTracks}>{editor}</TemplateMusic>
-      </div>
+      {openedEditor && (
+        <div hidden={tab !== "invitation"} className="[--editor-top:3.25rem]">
+          <TemplateMusic value={event.audioTracks}>{editor}</TemplateMusic>
+        </div>
+      )}
+      {tab === "rsvps" && (
+        <RsvpPanel
+          key={key}
+          eventId={event.id}
+          manageToken={key}
+          title={event.title}
+          onManageGuests={() => changeTab("guests")}
+        />
+      )}
       {tab === "guests" && (
         <GuestsPanel eventId={event.id} manageToken={key ?? ""} title={event.title} />
       )}

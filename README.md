@@ -26,6 +26,20 @@ Shortlists and draft details are account records, including for people using an 
 Video edits live in the same drafts as cards. The server renders an MP4 on demand and deletes its
 temporary files after the response. Hosts must reselect music uploaded from their device.
 
+## Live RSVPs
+
+Apply the backend migration `20261230010000_live_rsvps` and run the updated API before the web app.
+Open a saved invitation and select **RSVPs**, or open `/manage/<event>?tab=rsvps` with the same
+host session or private edit fragment. The visible tab refreshes every ten seconds. Export Excel
+includes all invited households and functions, even when a search or filter is active.
+
+Personal links identify one household across devices. A shared link uses a browser-local key.
+Using another browser or clearing site storage starts a separate reply. Previous device-only
+drafts and WhatsApp messages are never uploaded automatically. Samples and previews remain separate.
+
+To check the headcount rules with Node 22.6 or newer, run
+`node --experimental-strip-types --test test/rsvp-summary.test.mjs`.
+
 ## Local sign-in
 
 Start the NestJS API with `npm run dev` in the sibling `../backend` checkout. Its README

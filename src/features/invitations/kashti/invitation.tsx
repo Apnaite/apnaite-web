@@ -54,6 +54,10 @@ function CoverText({ inv }: { inv: BloomInvitation }) {
   const { names, events, venue, weddingDate } = inv;
   const date = (iso: string) => new Date(iso + "T00:00:00Z");
   const days = [weddingDate, ...events.map((e) => e.date)].sort();
+  // Browser and server date formatters can disagree on spacing around the range dash.
+  const range = dateFormat
+    .formatRange(date(days[0]), date(days[days.length - 1]))
+    .replace(/\s*–\s*/g, "–");
   const together = names.join(" & ");
   return (
     <>
@@ -68,7 +72,7 @@ function CoverText({ inv }: { inv: BloomInvitation }) {
       >
         {names[0]} <span>&amp;</span> {names[1]}
       </h1>
-      <p>{dateFormat.formatRange(date(days[0]), date(days[days.length - 1]))}</p>
+      <p>{range}</p>
       <div className={s.locale}>{venue}</div>
     </>
   );

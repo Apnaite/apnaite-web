@@ -47,6 +47,11 @@ function parentControlsMusic() {
   return window.frameElement?.hasAttribute("data-invitation-frame") ?? false;
 }
 
+/** Check synchronously before a guest request, even during the first frame of hydration. */
+export function isPreviewFrame() {
+  return readPreview() || parentControlsMusic();
+}
+
 // The review frame shows the actual guest design. Its parent owns the single music player.
 export function useParentMusic() {
   return useSyncExternalStore(subscribe, parentControlsMusic, () => false);

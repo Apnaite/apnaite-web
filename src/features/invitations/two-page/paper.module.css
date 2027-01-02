@@ -264,7 +264,8 @@
   gap: 0.5rem;
 }
 
-.detailActions a {
+.detailActions a,
+.detailActions .rsvp {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
@@ -275,6 +276,49 @@
   color: var(--paper-ink);
   font-size: 0.78rem;
   font-weight: 800;
+}
+
+.detailActions .rsvp {
+  background: var(--paper-ink);
+  color: var(--paper);
+  padding-inline: 1.1rem;
+  cursor: pointer;
+}
+
+.replyDialog {
+  --ink: var(--paper-ink);
+  --edge: color-mix(in srgb, var(--ink) 36%, transparent);
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+  overscroll-behavior: contain;
+}
+
+.replyDialog > div {
+  padding: 0.75rem clamp(1rem, 5vw, 2rem) 2rem;
+}
+
+/* Keep the close control within reach after submitting on a small screen. */
+.replyDialog > div > button {
+  position: sticky;
+  margin: 0 0 0.55rem auto;
+}
+
+.replyDialog small {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--paper-accent);
+  font-weight: 700;
+  font-size: 0.72rem;
+}
+
+.replyDialog h2 {
+  margin: 0.4em auto;
+  font: 500 2.2rem/1.1 var(--font-serif);
+}
+
+.replyDialog p {
+  margin: 0.6rem auto;
 }
 
 .detailActions a:hover {
